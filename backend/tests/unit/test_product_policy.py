@@ -77,12 +77,16 @@ def test_non_gambling_defaults_are_fail_closed():
 @pytest.mark.parametrize(
     "flag",
     [
+        "ENABLE_FIAT_PAYMENTS",
+        "ENABLE_CRYPTO_CHECKOUT",
         "ENABLE_PAID_GAMEPLAY",
+        "ENABLE_GAMEPLAY_TOKEN_REWARDS",
         "ENABLE_JACKPOT",
         "ENABLE_PURCHASED_RANDOM_REWARDS",
         "ENABLE_TOKEN_CASHOUT",
         "ENABLE_PLAYER_TOKEN_TRANSFERS",
         "ENABLE_CLIENT_REPORTED_REWARDS",
+        "ENABLE_PROMOTIONAL_TOKEN_REWARDS",
         "ENABLE_ADMIN_TOKEN_MINTS",
         "ENABLE_ADMIN_BALANCE_ADJUSTMENTS",
         "ENABLE_PASSIVE_TOKEN_REWARDS",
@@ -130,27 +134,22 @@ def test_dev_payments_require_explicit_legacy_local_sandbox():
     assert local.ALLOW_DEV_PAYMENTS is True
 
 
-def test_commerce_requires_legal_surfaces_and_adult_gate():
-    with pytest.raises(ValidationError, match="LEGAL_ENTITY_NAME"):
-        build_settings(ENABLE_CRYPTO_CHECKOUT=True)
-
-    with pytest.raises(ValidationError, match="REQUIRE_ADULT_FOR_COMMERCE"):
+@pytest.mark.parametrize(
+    "flag, extra",
+    [
+        ("ENABLE_CRYPTO_CHECKOUT", {}),
+        ("ENABLE_FIAT_PAYMENTS", {"PAYMENT_GATEWAY_PROVIDER": "real-provider"}),
+    ],
+)
+def test_legal_metadata_cannot_unlock_legacy_commerce(flag, extra):
+    with pytest.raises(ValidationError, match=flag):
         build_settings(
-            ENABLE_CRYPTO_CHECKOUT=True,
-            REQUIRE_ADULT_FOR_COMMERCE=False,
+            **{flag: True},
             LEGAL_ENTITY_NAME="Axolotto Test",
             TERMS_VERSION="2026-07",
             PRIVACY_NOTICE_VERSION="2026-07",
-        )
-
-
-def test_fiat_payments_reject_mock_gateway():
-    with pytest.raises(ValidationError, match="pasarela real"):
-        build_settings(
-            ENABLE_FIAT_PAYMENTS=True,
-            LEGAL_ENTITY_NAME="Axolotto Test",
-            TERMS_VERSION="2026-07",
-            PRIVACY_NOTICE_VERSION="2026-07",
+            KYC_PROVIDER="test-provider",
+            **extra,
         )
 
 

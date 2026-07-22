@@ -281,12 +281,20 @@ class Settings(BaseSettings):
             return self
 
         prohibited = {
+            # The current payment/checkout routers sell legacy AXF packs and
+            # still lack the new fixed-catalog order ledger, receipt finality,
+            # reconciliation and launch approval flow.  They are simulation
+            # tooling, not the future creator-commerce implementation.
+            "ENABLE_FIAT_PAYMENTS": self.ENABLE_FIAT_PAYMENTS,
+            "ENABLE_CRYPTO_CHECKOUT": self.ENABLE_CRYPTO_CHECKOUT,
             "ENABLE_PAID_GAMEPLAY": self.ENABLE_PAID_GAMEPLAY,
+            "ENABLE_GAMEPLAY_TOKEN_REWARDS": self.ENABLE_GAMEPLAY_TOKEN_REWARDS,
             "ENABLE_JACKPOT": self.ENABLE_JACKPOT,
             "ENABLE_PURCHASED_RANDOM_REWARDS": self.ENABLE_PURCHASED_RANDOM_REWARDS,
             "ENABLE_TOKEN_CASHOUT": self.ENABLE_TOKEN_CASHOUT,
             "ENABLE_PLAYER_TOKEN_TRANSFERS": self.ENABLE_PLAYER_TOKEN_TRANSFERS,
             "ENABLE_CLIENT_REPORTED_REWARDS": self.ENABLE_CLIENT_REPORTED_REWARDS,
+            "ENABLE_PROMOTIONAL_TOKEN_REWARDS": self.ENABLE_PROMOTIONAL_TOKEN_REWARDS,
             "ENABLE_ADMIN_TOKEN_MINTS": self.ENABLE_ADMIN_TOKEN_MINTS,
             "ENABLE_ADMIN_BALANCE_ADJUSTMENTS": self.ENABLE_ADMIN_BALANCE_ADJUSTMENTS,
             "ENABLE_PASSIVE_TOKEN_REWARDS": self.ENABLE_PASSIVE_TOKEN_REWARDS,

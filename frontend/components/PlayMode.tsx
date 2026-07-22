@@ -623,7 +623,7 @@ export default function PlayMode({
               setSelectedAxo(axo);
               // Pre-load saved budget for any mode
               if (axo) {
-                const saved = loadBudget(userId, axo.id);
+                const saved = loadBudget(userId, Number(axo.id));
                 setBudget(saved.budget);
                 setLossLimitPct(saved.lossLimitPct);
                 setProfitLimitPct(saved.profitLimitPct);

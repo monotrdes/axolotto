@@ -1,28 +1,35 @@
 ---
 tags: [ai-context, onboarding]
 description: "Stack completo + reglas críticas para AI agents en menos de 1000 tokens"
-last_modified: "2026-06-07"
+last_modified: "2026-07-18"
 source_files: ["CLAUDE.md", "memory/project_architecture.md"]
 ---
 
 # Quick Start para AI Agents
+
+> **Antes de actuar:** leer `docs/ADR-001-NON_GAMBLING_PRODUCT_MODEL.md`.
+> `PRODUCT_MODE=non_gambling` es gratuito y no económico. La economía descrita
+> en páginas antiguas sólo existe para simulación local legacy.
 
 ## Stack (30 segundos)
 | Capa | Tecnología | Puerto |
 |------|-----------|--------|
 | Backend | FastAPI (async) · SQLModel ORM · Alembic · PostgreSQL 16 | 8001 |
 | Frontend | Next.js 16.2 App Router · React 19 · TypeScript 5 · Tailwind CSS 4 | 3000 |
-| Contratos | Solidity · Foundry · Anvil local / Plasma Testnet (chain 9746) | 8545 |
-| Auth | Privy JWT via header `X-Privy-Token` | — |
+| Contratos | Solidity · Foundry · Anvil local / Polygon Amoy staging | 8545 |
+| Auth | Privy JWT via `Authorization: Bearer …` | — |
 | Web3 FE | Viem 2.47 (NO ethers.js) | — |
 | Proxy | Nginx → `api.axolot.to` → localhost:8001 | — |
 | DB | PostgreSQL en Docker, expuesto en `127.0.0.1:5433` | 5433 |
 
-## Monedas (renombradas 2026-06)
-| Moneda | Símbolo | Alias en código | Uso | Cómo obtener |
-|--------|---------|----------------|-----|-------------|
-| Axofichas | AXF | `axg`, `axofichas`, `axf` | Premium: compras reales, VIP | MoonPay / USDC |
-| Frijolitos | FRJ | `gal`, `frijolitos`, `frj` | Gameplay: salas, cápsulas, staking | Jugar, staking, daily rewards |
+## Unidades de valor
+
+| Unidad | Alias legacy | Estado vigente |
+|--------|--------------|----------------|
+| AXF, crédito cerrado | `axg`, `axofichas`, `axf` | Compras apagadas; no transferible ni retirable |
+| FRJ, utilidad de progresión | `gal`, `frijolitos`, `frj` | Recompensas tokenizadas apagadas en el baseline |
+| Creator Earnings MXN | ninguno | Dominio futuro aún no implementado |
+| Starter de práctica | ninguno | DB-only, gratuito y sin valor |
 
 **CRÍTICO**: En modelos Python: `AxgPurchaseRecord = AxfPurchaseRecord` (alias de compatibilidad). Usar `AxfPurchaseRecord` en código nuevo.
 
@@ -37,7 +44,7 @@ source_files: ["CLAUDE.md", "memory/project_architecture.md"]
 ## Archivos Más Importantes
 | Propósito | Archivo |
 |-----------|---------|
-| Configuración economía (VIP, precios base) | `backend/app/core/config.py` |
+| Política vigente + constantes económicas legacy | `backend/app/core/config.py` |
 | Lógica de juego (patrones, miss chance, lucky save) | `backend/app/services/game_logic.py` |
 | Operaciones de wallet | `backend/app/services/bank_service.py` |
 | Integración blockchain / replay protection | `backend/app/services/web3_service.py` |
@@ -54,16 +61,13 @@ router → @router.post → Depends(get_current_user) → service → commit
 service: SELECT FOR UPDATE → business logic → db.add(TransactionLedger) → commit
 ```
 
-## Precios de Referencia (economy.py / HANDOFF)
-| Item | Precio |
-|------|--------|
-| Partida fácil (clásica) | 10 AXF |
-| Partida difícil / 5 tablas | 50 AXF |
-| Booster pure (más barato) | 60 AXF + 800 FRJ |
-| Booster regular | 100 AXF + 1300 FRJ |
-| VIP Coral | 100 AXF |
-| VIP Dorado | 250 AXF |
-| VIP Axolite | 500 AXF |
+## Baseline de producto
+
+- CPU y tutorial: gratuitos, sin wallet, ledger, mint ni premio tokenizado.
+- Paid gameplay, VIP/yield, jackpot, P2P, checkout, promociones tokenizadas y
+  random rewards comprados: apagados y prohibidos en `non_gambling`.
+- Los precios legacy no son oferta comercial vigente.
+- El futuro catálogo fijo/Creator Earnings requiere rutas y ledger nuevos.
 
 ## MCP Servers disponibles (usar antes de leer archivos)
 - **axolotto-kb**: `get_architecture`, `get_economy`, `get_conventions` — evita 20-50K tokens de exploración manual

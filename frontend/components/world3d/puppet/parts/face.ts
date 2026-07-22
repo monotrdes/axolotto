@@ -105,9 +105,12 @@ function mouth(p: PartCtx, x: number, y: number, s: number): void {
       break;
     }
     default: {
-      // smile
+      // smile estilo Hora de Aventura (:3)
       ctx.beginPath();
-      ctx.arc(x, y, 16 * s, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.arc(x - 5 * s, y + 4, 6 * s, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(x + 5 * s, y + 4, 6 * s, 0.1 * Math.PI, 0.9 * Math.PI);
       ctx.stroke();
     }
   }

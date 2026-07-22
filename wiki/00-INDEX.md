@@ -1,7 +1,7 @@
 ---
 tags: [index, ai-context, jugadores]
 description: "Índice maestro del vault Obsidian Axolotto. Leer antes de cualquier otro archivo."
-last_modified: "2026-06-07"
+last_modified: "2026-07-18"
 ---
 
 # Axolotto — Índice Maestro
@@ -9,7 +9,14 @@ last_modified: "2026-06-07"
 > **AI agents:** Este es el primer archivo a leer. En <400 tokens sabrás exactamente qué archivo abrir para cada tema — sin explorar `docs/` ni el codebase.
 
 ## Qué es Axolotto
-Juego de lotería Web3 multijugador. Los jugadores coleccionan cartas de Lotería Mexicana (54 cartas NFT), arman tablas 4×4, y compiten en salas de juego. Tienen Axolotitos (mascotas NFT) con stats que afectan el juego. Economía dual: **AXF** (moneda premium, dinero real) y **FRJ** (moneda de juego, se gana jugando).
+Juego gratuito de colección, mascotas y partidas inspirado en la Lotería
+mexicana. El baseline vigente no tiene entradas pagadas, premios con valor,
+cashout, jackpot, yield, marketplace ni artículos aleatorios comprados.
+
+> **Corte normativo 2026-07-15:** `docs/ADR-001-NON_GAMBLING_PRODUCT_MODEL.md`
+> prevalece sobre las páginas económicas anteriores. Los enlaces marcados como
+> legacy describen el sistema histórico apagado y no son especificaciones para
+> implementar o lanzar.
 
 ## Navegación por Tema
 
@@ -24,13 +31,15 @@ Juego de lotería Web3 multijugador. Los jugadores coleccionan cartas de Loterí
 ### Para Mecánicas y Economía
 | Tarea | Archivo |
 |-------|---------|
-| Precios de TODO (items, boosters, salas, VIP) | [[economia/tablas_precios]] |
-| AXF vs FRJ: diferencias y cómo obtenerlas | [[economia/monedas]] |
-| Comparativa VIP Coral / Dorado / Axolite | [[economia/vip_tiers]] |
-| House edge, jackpot, modelo 80/20 | [[economia/economia_general]] |
+| Modelo vigente sin apuestas | `docs/ADR-001-NON_GAMBLING_PRODUCT_MODEL.md` |
+| Estado y bloqueos actuales | `docs/IMPLEMENTATION_STATUS_2026-07-15.md` |
+| Precios/economía anteriores (legacy) | [[economia/tablas_precios]] |
+| AXF/FRJ históricos y aliases | [[economia/monedas]] |
+| VIP anterior (legacy, apagado) | [[economia/vip_tiers]] |
+| House edge/jackpot (legacy, prohibido) | [[economia/economia_general]] |
 | Patrones ganadores del juego (con grids) | [[mecanicas/patrones_ganadores]] |
 | Stats de Axolotito y sus fórmulas | [[mecanicas/estadisticas_axolotito]] |
-| Staking: ganancias pasivas de FRJ | [[mecanicas/staking]] |
+| Staking/yield anterior (legacy, prohibido) | [[mecanicas/staking]] |
 | Expansión de cueva (8 niveles) | [[mecanicas/expansion_cueva]] |
 | Incubación e imprinting de huevos | [[mecanicas/incubacion_imprinting]] |
 | Cápsulas Gashapon y sistema pity | [[mecanicas/gashapon]] |

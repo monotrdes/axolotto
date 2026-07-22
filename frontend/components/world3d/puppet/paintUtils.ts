@@ -59,7 +59,7 @@ export function blob(
   ry: number,
   fill: string,
   rot = 0,
-  stroke: string | null = EDGE,
+  stroke: string | null = INK,
 ): void {
   ctx.beginPath();
   ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2);

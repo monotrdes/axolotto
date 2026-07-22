@@ -5,6 +5,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { usePrivy } from '@privy-io/react-auth';
 import CodeEntryPanel from '@/components/CodeEntryPanel';
 import LoteriaCard from '@/components/ui/LoteriaCard';
+import { useProductPolicy } from '@/hooks/useProductPolicy';
 import { 
   Coins, 
   Flame, 
@@ -51,14 +52,22 @@ function JoinPageInner() {
   const codeFromUrl = searchParams.get('code') ?? '';
   const showStarterKitFromUrl = searchParams.get('show_reward') ?? '';
   const router = useRouter();
-  const { ready, authenticated, login } = usePrivy();
+  const { ready, authenticated } = usePrivy();
+  const { capabilities, loading: productPolicyLoading } = useProductPolicy();
+  const promotionalRewardsEnabled = capabilities.safety.promotional_token_rewards;
+  const effectiveCodeFromUrl = promotionalRewardsEnabled ? codeFromUrl : '';
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [panelMode, setPanelMode] = useState<'join' | 'redeem'>('join');
   const [showStarterKitPreview, setShowStarterKitPreview] = useState(false);
 
   // Si hay código en draft pendiente y ya está autenticado, abrir el panel de redeem
   useEffect(() => {
-    if (!ready || !authenticated) return;
+    if (
+      !ready
+      || !authenticated
+      || productPolicyLoading
+      || !promotionalRewardsEnabled
+    ) return;
 
     const draft = localStorage.getItem('corcholata_code_draft');
     if (!draft) return;
@@ -69,11 +78,17 @@ function JoinPageInner() {
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [ready, authenticated]);
+  }, [authenticated, productPolicyLoading, promotionalRewardsEnabled, ready]);
 
   // Si viene de un reset de tutorial, mostrar el kit interno de prueba
   useEffect(() => {
-    if (!ready || !authenticated || showStarterKitFromUrl !== '1') return;
+    if (
+      !ready
+      || !authenticated
+      || productPolicyLoading
+      || !promotionalRewardsEnabled
+      || showStarterKitFromUrl !== '1'
+    ) return;
 
     localStorage.removeItem('dev_show_reward');
     const timer = window.setTimeout(() => {
@@ -81,11 +96,33 @@ function JoinPageInner() {
     }, 0);
 
     return () => window.clearTimeout(timer);
-  }, [ready, authenticated, showStarterKitFromUrl]);
+  }, [
+    authenticated,
+    productPolicyLoading,
+    promotionalRewardsEnabled,
+    ready,
+    showStarterKitFromUrl,
+  ]);
+
+  // Descarta promociones pendientes únicamente después de conocer la política.
+  useEffect(() => {
+    if (productPolicyLoading || promotionalRewardsEnabled) return;
+    localStorage.removeItem('corcholata_code_draft');
+    localStorage.removeItem('dev_show_reward');
+  }, [productPolicyLoading, promotionalRewardsEnabled]);
 
   const handleOpenPanel = (mode: 'join' | 'redeem') => {
     setPanelMode(mode);
     setIsPanelOpen(true);
+  };
+
+  const handleStartPlaying = () => {
+    if (!ready) return;
+    if (authenticated) {
+      router.push('/play');
+      return;
+    }
+    handleOpenPanel('join');
   };
 
   return (
@@ -107,12 +144,14 @@ function JoinPageInner() {
         </div>
         <button 
           onClick={() => {
-            if (ready && authenticated) {
+            if (!ready) return;
+            if (authenticated) {
               router.push('/play');
             } else {
-              login();
+              handleOpenPanel('join');
             }
           }}
+          disabled={!ready}
           className="px-6 py-2.5 bg-gradient-to-r from-[#E4007C]/10 to-purple-600/10 border border-[#E4007C]/30 hover:border-[#E4007C]/60 hover:bg-[#E4007C]/20 rounded-full text-sm font-bold transition-all shadow-[0_0_15px_rgba(228,0,124,0.15)] hover:shadow-[0_0_20px_rgba(228,0,124,0.3)] hover:scale-105"
         >
           {ready && authenticated ? 'Ir al juego →' : 'Iniciar sesión'}
@@ -124,7 +163,7 @@ function JoinPageInner() {
         <div className="relative text-center space-y-8 max-w-3xl">
 
           {/* ── Starter kit preview (dev reset flow) ───────────────────────── */}
-          {showStarterKitPreview ? (
+          {promotionalRewardsEnabled && showStarterKitPreview ? (
             <div className="bg-yellow-500/5 border border-yellow-500/20 rounded-3xl p-8 sm:p-12 space-y-6 max-w-lg mx-auto shadow-[0_0_50px_rgba(234,179,8,0.1)] backdrop-blur-md">
               <div className="text-7xl animate-bounce">🔒</div>
               <div className="inline-block px-4 py-1 bg-yellow-500/20 border border-yellow-500/40 rounded-full text-yellow-400 text-xs font-black tracking-wider uppercase">
@@ -177,21 +216,27 @@ function JoinPageInner() {
                 El clásico juego de la <span className="text-[#FF8DA1] font-bold">lotería mexicana</span> convertido en una experiencia social gratuita. Colecciona Axolotitos, personaliza tus tableros y juega con tu comunidad sin pagar por entrar.
               </p>
 
-              {codeFromUrl && (
+              {effectiveCodeFromUrl && (
                 <div className="max-w-md mx-auto bg-[#E4007C]/10 border border-[#E4007C]/30 p-4 rounded-2xl backdrop-blur-md animate-fade-in">
                   <p className="text-sm text-gray-300 font-bold mb-1.5">🎉 ¡Código de Corcholata Detectado!</p>
                   <div className="font-mono text-xl font-black text-[#FF8DA1] tracking-widest uppercase">
-                    {codeFromUrl}
+                    {effectiveCodeFromUrl}
                   </div>
                 </div>
               )}
 
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
                 <button
-                  onClick={() => handleOpenPanel(codeFromUrl ? 'redeem' : 'join')}
+                  onClick={() => {
+                    if (effectiveCodeFromUrl) {
+                      handleOpenPanel('redeem');
+                    } else {
+                      handleStartPlaying();
+                    }
+                  }}
                   className="w-full sm:w-auto px-10 py-4.5 bg-gradient-to-r from-[#E4007C] to-[#B30062] hover:from-[#FF1493] hover:to-[#E4007C] rounded-full font-black text-lg shadow-[0_0_40px_rgba(228,0,124,0.4)] hover:shadow-[0_0_50px_rgba(228,0,124,0.6)] transition-all transform hover:scale-105 active:scale-95 text-white flex items-center justify-center gap-2"
                 >
-                  {codeFromUrl ? 'Canjear mi Regalo →' : 'Comenzar a Jugar →'}
+                  {effectiveCodeFromUrl ? 'Canjear mi Regalo →' : 'Comenzar a Jugar →'}
                 </button>
                 <button
                   onClick={() => {
@@ -590,7 +635,7 @@ function JoinPageInner() {
             Entra, completa el tutorial gratuito y recibe un Webito de prueba para comenzar tu colección. No necesitas comprar créditos ni artículos.
           </p>
           <button
-            onClick={() => handleOpenPanel('join')}
+            onClick={handleStartPlaying}
             disabled={!ready}
             className="w-full py-4.5 bg-gradient-to-r from-[#E4007C] to-[#B30062] hover:from-[#FF1493] hover:to-[#E4007C] rounded-full font-black text-lg shadow-[0_0_40px_rgba(228,0,124,0.4)] transition-all transform hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed text-white flex items-center justify-center gap-2"
           >
@@ -607,6 +652,7 @@ function JoinPageInner() {
       </section>
 
       {/* Code Redemption CTA (Corcholata) */}
+      {promotionalRewardsEnabled && (
       <section id="canjear" className="py-24 px-6 relative z-10">
         <div className="max-w-md mx-auto">
           <div className="bg-white/[0.02] border border-white/10 rounded-3xl p-8 sm:p-10 text-center backdrop-blur-md shadow-2xl">
@@ -616,7 +662,7 @@ function JoinPageInner() {
               </div>
               <h2 className="text-2xl sm:text-3xl font-black mb-3 tracking-tight">Regalo de Corcholata</h2>
               <p className="text-gray-400 text-sm leading-relaxed">
-                {codeFromUrl
+                {effectiveCodeFromUrl
                   ? 'Tienes un código promocional enlazado. Inicia sesión para ver su contenido interno antes de canjearlo.'
                   : 'Si tienes un código promocional único de nuestras corcholatas físicas, canjéalo aquí para recibir un kit de inicio de uso exclusivo dentro del juego.'}
               </p>
@@ -629,7 +675,7 @@ function JoinPageInner() {
               Ingresar código promocional
             </button>
 
-            {!codeFromUrl && (
+            {!effectiveCodeFromUrl && (
               <p className="text-center text-gray-500 text-xs mt-6 font-medium">
                 ¿No tienes una corcholata? Síguenos en redes sociales o visítanos en ferias de tecnología para conseguir la tuya.
               </p>
@@ -637,6 +683,7 @@ function JoinPageInner() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Footer */}
       <footer className="py-16 px-6 border-t border-white/5 text-center bg-[#050509]/80 relative z-10">
@@ -653,9 +700,12 @@ function JoinPageInner() {
 
       {/* Modal CodeEntryPanel */}
       <CodeEntryPanel
+        key={effectiveCodeFromUrl || 'free-join'}
         isOpen={isPanelOpen}
         onClose={() => setIsPanelOpen(false)}
         mode={panelMode}
+        promotionalRewardsEnabled={promotionalRewardsEnabled}
+        initialCode={effectiveCodeFromUrl}
       />
     </div>
   );

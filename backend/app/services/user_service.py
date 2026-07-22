@@ -665,7 +665,7 @@ def claim_vip_frj(
     session: Session, verified_user_id: str
 ) -> dict:
     """Claim accumulated VIP FRJ into the user's wallet."""
-    require_feature(settings.ENABLE_GAMEPLAY_TOKEN_REWARDS, "gameplay_token_rewards")
+    require_feature(settings.ENABLE_PASSIVE_TOKEN_REWARDS, "passive_token_rewards")
     user = session.exec(
         select(User).where(User.privy_did == verified_user_id)
     ).first()
@@ -1067,10 +1067,28 @@ def equip_accessory(
     setattr(axo, f"equipped_{slot}_item_id", item_id)
     session.add(axo)
     session.commit()
+    session.refresh(axo)
+
+    visual_attributes = {
+        "skin_color": axo.skin_color,
+        "gill_type": axo.gill_type,
+        "eye_type": axo.eye_type,
+        "mouth_type": axo.mouth_type,
+        "tail_type": axo.tail_type,
+        "forehead_type": axo.forehead_type,
+        "limb_type": axo.limb_type,
+        "equipped_head_item_id": axo.equipped_head_item_id,
+        "equipped_eyes_item_id": axo.equipped_eyes_item_id,
+        "equipped_body_item_id": axo.equipped_body_item_id,
+    }
 
     return {
         "mensaje": f"Equipaste '{item.name}' en la ranura de {slot}.",
         "equipped_id": item_id,
+        "slot": slot,
+        "axolotito": axo.model_dump(),
+        "visual_attributes": visual_attributes,
+        **visual_attributes,
     }
 
 
@@ -1094,9 +1112,28 @@ def unequip_accessory(
             detail="Slot inválido. Usa 'head', 'eyes' o 'body'.",
         )
 
+    visual_attributes = {
+        "skin_color": axo.skin_color,
+        "gill_type": axo.gill_type,
+        "eye_type": axo.eye_type,
+        "mouth_type": axo.mouth_type,
+        "tail_type": axo.tail_type,
+        "forehead_type": axo.forehead_type,
+        "limb_type": axo.limb_type,
+        "equipped_head_item_id": axo.equipped_head_item_id,
+        "equipped_eyes_item_id": axo.equipped_eyes_item_id,
+        "equipped_body_item_id": axo.equipped_body_item_id,
+    }
+
     item_id = getattr(axo, f"equipped_{slot}_item_id")
     if not item_id:
-        return {"mensaje": f"No hay nada equipado en {slot}."}
+        return {
+            "mensaje": f"No hay nada equipado en {slot}.",
+            "slot": slot,
+            "axolotito": axo.model_dump(),
+            "visual_attributes": visual_attributes,
+            **visual_attributes,
+        }
 
     inv_item = session.exec(
         select(PlayerInventory)
@@ -1115,8 +1152,28 @@ def unequip_accessory(
     setattr(axo, f"equipped_{slot}_item_id", None)
     session.add(axo)
     session.commit()
+    session.refresh(axo)
 
-    return {"mensaje": f"Ranura de {slot} desequipada con éxito."}
+    visual_attributes = {
+        "skin_color": axo.skin_color,
+        "gill_type": axo.gill_type,
+        "eye_type": axo.eye_type,
+        "mouth_type": axo.mouth_type,
+        "tail_type": axo.tail_type,
+        "forehead_type": axo.forehead_type,
+        "limb_type": axo.limb_type,
+        "equipped_head_item_id": axo.equipped_head_item_id,
+        "equipped_eyes_item_id": axo.equipped_eyes_item_id,
+        "equipped_body_item_id": axo.equipped_body_item_id,
+    }
+
+    return {
+        "mensaje": f"Ranura de {slot} desequipada con éxito.",
+        "slot": slot,
+        "axolotito": axo.model_dump(),
+        "visual_attributes": visual_attributes,
+        **visual_attributes,
+    }
 
 
 # ---------------------------------------------------------------------------

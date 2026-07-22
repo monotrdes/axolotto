@@ -1055,12 +1055,15 @@ export function buildTianguisScene3D(
       const x = (i - (boosters.length - 1) / 2) * spacing;
       const theme = (booster.item_metadata?.pack_theme as string) || "pure";
       const colors = packTheme3DColor(theme);
+      const hasAxf = booster.price_axg != null;
+      const hasFrj = booster.price_gal != null && booster.price_gal > 0;
+      const preferredCurrency = hasAxf ? "axoficha" : "frijolito";
 
       // Main envelope box
       const packMesh = box(0.26, 0.36, 0.05, colors.mainColor, 0.15);
       packMesh.position.set(x, 1.05, 0.46);
       packMesh.rotation.x = -0.18;
-      packMesh.userData.stallId = `buy-booster:${booster.id}:axoficha`;
+      packMesh.userData.stallId = `buy-booster:${booster.id}:${preferredCurrency}`;
 
       hotspots.push(packMesh);
       dynamicHotspots.push(packMesh);
@@ -1076,9 +1079,6 @@ export function buildTianguisScene3D(
       packMesh.add(nameTag);
 
       // Price Badges
-      const hasAxf = booster.price_axg != null;
-      const hasFrj = booster.price_gal != null && booster.price_gal > 0;
-
       if (hasAxf && hasFrj) {
         // Render two price badges (AXF left, FRJ right)
         const axfBadge = sign(`💎 ${booster.price_axg}`, 0.10, 0x1c1c35, "#e4007c");
@@ -1145,6 +1145,9 @@ export function buildTianguisScene3D(
       const x = (i - (eggs.length - 1) / 2) * spacing;
       const isAstral = egg.item_metadata?.is_astral;
       const color = isAstral ? 0xf59e0b : 0xe4007c; // gold/amber for astral, pink/magenta for normal
+      const hasAxf = egg.price_axg != null;
+      const hasFrj = egg.price_gal != null && egg.price_gal > 0;
+      const preferredCurrency = hasAxf ? "axoficha" : "frijolito";
 
       const eggGeometry = new THREE.SphereGeometry(0.11, 16, 12);
       const eggMaterial = new THREE.MeshStandardMaterial({
@@ -1156,7 +1159,7 @@ export function buildTianguisScene3D(
       eggMesh.scale.set(1.0, 1.35, 1.0);
       eggMesh.castShadow = true;
       eggMesh.position.set(x, 0.88, 0.35);
-      eggMesh.userData.stallId = `buy-egg:${egg.id}:axoficha`;
+      eggMesh.userData.stallId = `buy-egg:${egg.id}:${preferredCurrency}`;
 
       hotspots.push(eggMesh);
 
@@ -1167,9 +1170,6 @@ export function buildTianguisScene3D(
       eggMesh.add(nameTag);
 
       // Prices
-      const hasAxf = egg.price_axg != null;
-      const hasFrj = egg.price_gal != null && egg.price_gal > 0;
-
       if (hasAxf && hasFrj) {
         const axfBadge = sign(`💎 ${egg.price_axg}`, 0.095, 0x1c1c35, "#e4007c");
         axfBadge.position.set(-0.14, -0.20, 0.12);

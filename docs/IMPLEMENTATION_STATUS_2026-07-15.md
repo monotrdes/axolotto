@@ -44,7 +44,12 @@ La especificación normativa está en `ADR-001-NON_GAMBLING_PRODUCT_MODEL.md`.
 ### Frontend y promesas públicas
 
 - Hook de política pública que falla cerrado si la API no responde.
+- Provider único con retry/revalidación y permisos efectivos
+  `política global AND account_capabilities`; el cambio de identidad Privy
+  remonta el árbol protegido para aislar estado y respuestas tardías.
 - Accesos CPU, paid/multiplayer, staking, VIP, tienda, P2P y recompensas usan capacidades explícitas; el cliente omite wallet y parámetros económicos en modo público.
+- AXF exige `can_purchase`; FRJ de progresión conserva su gate separado. Venta
+  P2P exige publicación, mientras rentas usan el permiso de marketplace.
 - Tienda, Reciclón y marketplace muestran estado no disponible y no disparan flujos apagados.
 - Landing reescrita alrededor de juego gratuito, colección y creación; sin afirmaciones de premio, yield, inversión, cashout o ingreso por jugar.
 
@@ -105,7 +110,8 @@ Estos resultados son suites focales reproducibles, no una afirmación de que tod
 11. Implementar un launch manifest firmado/versionado; la aprobación de dos personas hoy es una regla documental, no un control técnico.
 12. Construir una ruta comercial nueva para catálogo fijo y Creator Earnings MXN; no se deben reactivar los flags de tienda/marketplace legacy.
 13. Añadir idempotency keys persistentes a juego/tutorial y pruebas concurrentes PostgreSQL; los locks actuales evitan lost updates, pero no sustituyen deduplicación de intención.
-14. Antes de habilitar comercio, hacer que el frontend combine capacidades globales con `account_capabilities` (edad, consentimiento, KYC/creator), manteniendo al backend como autoridad.
+14. Antes de beta social, añadir `can_use_social`, `can_chat` y
+    `can_publish_ugc`; no inferirlos de edad o de permisos económicos.
 
 ## Contactos iniciales
 
@@ -133,3 +139,17 @@ El siguiente tramo no debe reactivar funciones económicas. Debe:
 6. preparar un sandbox de catálogo fijo con creadores adultos invitados.
 
 La habilitación futura debe requerir evidencia técnica, legal y operativa; no sólo el cambio de una variable de entorno.
+
+## Continuación del 18 de julio de 2026
+
+La reconstrucción y el siguiente corte de remediación se documentan en
+`CONTINUATION_REVIEW_2026-07-18.md`. Ese corte sella checkout/pagos/P2P legacy
+como simulación local, separa gameplay rewards de yield pasivo y actualiza las
+fuentes de contexto de agentes para que ADR-001 prevalezca sobre el diseño
+económico histórico. El dictamen de lanzamiento no cambia.
+
+También corrige el alta gratuita para no crear wallets, centraliza y revalida la
+política frontend, aísla cambios de cuenta y aplica
+`global AND account_capabilities` —incluido el gate por moneda— a las superficies
+económicas. Siguen pendientes capacidades sociales explícitas y el resto de
+gates legales/operativos descritos en la revisión de continuidad.

@@ -1,7 +1,7 @@
 ---
 tags: [ai-context, agentes, taskboard]
 description: "Qué agente usar por tarea + workflow obligatorio del taskboard (crear tarjeta, badges, doc viewer, columnas)"
-last_modified: "2026-06-07"
+last_modified: "2026-07-18"
 source_files: ["AGENTS.md", ".claude/agents/", "tools/taskboard/bin/taskboard.ps1"]
 ---
 
@@ -10,11 +10,11 @@ source_files: ["AGENTS.md", ".claude/agents/", "tools/taskboard/bin/taskboard.ps
 ## Tabla de Decisión Rápida
 | Tipo de tarea | Agente | Categoría taskboard |
 |--------------|--------|-------------------|
-| FastAPI endpoints, SQLModel, Alembic, wallet/bank, game logic | `backend-dev` | backend |
-| Next.js, React, Tailwind, Privy, Viem, MoonPay UI | `frontend-dev` | frontend |
-| Solidity, Foundry, ABIs, deployment scripts, contratos | `contrato-dev` | contracts |
-| Docker Compose, PM2, Nginx, Anvil, deploy scripts, puertos | `devops` | infra |
-| Simulación de economía, AXF/FRJ emission vs burn, VIP revenue | `economy-analyst` | economy |
+| FastAPI, SQLModel, Alembic, policy/account gates, juego gratuito | `backend-dev` | backend |
+| Next.js, React, accesibilidad, Privy auth, UI fail-closed | `frontend-dev` | frontend |
+| Solidity, Foundry, custody/roles/invariants y ABIs | `contrato-dev` | contracts |
+| Docker, PM2, Nginx, Anvil, migraciones y deploy seguro | `devops` | infra |
+| Pasivos, reservas, ventas fijas y Creator Earnings | `economy-analyst` | economy |
 | Auditoría de seguridad, auth checks, exploits económicos | `security-reviewer` | security |
 | Mecánicas de juego, balanceo, GDD, retention loops | `game-designer` | design |
 | Tests pytest, Playwright E2E, simulate_universe.py, QA | `qa-tester` | qa |
@@ -26,29 +26,29 @@ source_files: ["AGENTS.md", ".claude/agents/", "tools/taskboard/bin/taskboard.ps
 - Si la tarea toca `contracts/` → `contrato-dev`
 - Si la tarea toca `docker-compose.yaml`, `.env`, PM2, Nginx → `devops`
 - Si la tarea mezcla layers → despachar múltiples agentes en paralelo (ver superpowers:dispatching-parallel-agents)
-- Si la tarea involucra fondos, wallets, checkout, market → **SIEMPRE** incluir `security-reviewer` como revisión posterior
+- Si la tarea involucra fondos, wallet, chain o comercio → validar primero ADR-001 y **SIEMPRE** incluir `security-reviewer`
 - Si el contrato cambia ABI → despachar `contrato-dev` + `backend-dev` (el backend necesita actualizar ABIs en `web3_service.py`)
-- Si la economía cambia (precios, emission rates, VIP) → despachar `economy-analyst` para validar impacto antes de implementar
+- Si la economía cambia → despachar `economy-analyst` para validar pasivos, reservas, refunds y ausencia de paid chance/yield
 
 ## Agentes Disponibles (8 especializaciones)
 
 ### `backend-dev`
 **Archivo**: `.claude/agents/backend-dev.md`
 **Herramientas**: Read, Write, Edit, Bash, Grep, Glob
-**Especialidad**: FastAPI, SQLModel ORM, Alembic, Web3.py, dual-currency economy engine, concurrencia con SELECT FOR UPDATE, Privy JWT auth, multiplayer, checkout flows, VIP system
+**Especialidad**: FastAPI, SQLModel, Alembic, policy/account gates, concurrencia, Privy JWT y catálogo futuro separado del legacy
 **Dominios**: `backend/app/api/`, `backend/app/services/`, `backend/app/models/`, `backend/app/core/`
 
 ### `frontend-dev`
 **Archivo**: `.claude/agents/frontend-dev.md`
 **Herramientas**: Read, Write, Edit, Bash, Grep, Glob
-**Especialidad**: Next.js 16.2, React 19, TypeScript, Tailwind 4, Privy login, Viem 2.47 (no ethers.js), MoonPay, WebSocket UI
-**Componentes clave**: PlayMode, LoteriaBoard, BoardEditor, MultiplayerLobby, Criadero, Santuario, Store, Inventory, VipModal, CryptoCheckout, MarketP2P
+**Especialidad**: Next.js 16.2, React 19, TypeScript, Tailwind 4, accesibilidad, Privy auth y capability UI fail-closed
+**Componentes clave**: PlayMode, LoteriaBoard, BoardEditor, Criadero, Santuario e Inventory; Store/VIP/Checkout/P2P son legacy apagado
 **Dominios**: `frontend/app/`, `frontend/components/`, `frontend/hooks/`, `frontend/context/`
 
 ### `contrato-dev`
 **Archivo**: `.claude/agents/contrato-dev.md`
 **Herramientas**: Read, Write, Edit, Bash, Grep, Glob
-**Especialidad**: Solidity 0.8.24, OpenZeppelin, Foundry (forge compile/test/script), despliegue en Anvil/Plasma Testnet
+**Especialidad**: Solidity 0.8.24, OpenZeppelin, Foundry, roles/caps/pause, custody e invariants; Anvil local por defecto
 **Contratos**: GemaAlga (FRJ), Axogema (AXF), Axolotitos (DNA bit-packing), Webitos, CartasLoteria (IDs 1-54), Boosters, TablasLoteria (escrow), Consumables, GameController
 **Dominios**: `contracts/src/`, `contracts/test/`, `contracts/script/`
 
@@ -62,28 +62,28 @@ source_files: ["AGENTS.md", ".claude/agents/", "tools/taskboard/bin/taskboard.ps
 ### `economy-analyst`
 **Archivo**: `.claude/agents/economy-analyst.md`
 **Herramientas**: Read, Write, Bash, Grep, Glob
-**Especialidad**: Modelado de economía dual AXF/FRJ, emisión vs burn rates, proyecciones VIP, jackpot accumulation, análisis de simulate_universe.py
-**Red flags que detecta**: GAL inflation (emission/burn > 1.5), AXG deflation, jackpot runaway, staking dominance
+**Especialidad**: Pasivos, reservas, fixed-item sales, Creator Earnings, refunds/chargebacks y balance FRJ como progresión no monetaria
+**Red flags que detecta**: liabilities sin cobertura, ventas sin atribución, payout prematuro, paid chance, jackpot/yield o cashout reintroducidos
 **Script de simulación**: `python backend/app/scripts/simulate_universe.py` → `backend/simulation_report.txt`
 
 ### `security-reviewer`
 **Archivo**: `.claude/agents/security-reviewer.md`
 **Herramientas**: Read, Grep, Glob (solo lectura — no modifica código)
-**Especialidad**: Auth/authorization checks, replay attacks, race conditions, economic exploits, OWASP API Top 10, contratos (re-entrancy, integer overflow, access control)
-**Invocar obligatoriamente cuando**: nueva feature toca wallets/checkout/market/multiplayer, antes de merge a dev de endpoints financieros
-**Formato de reporte**: `[CRITICAL/HIGH/MEDIUM/LOW]` — descripción — archivo:línea — fix recomendado
+**Especialidad**: bypass de política/cuenta, auth/autorización, privacidad infantil, replay/finality/reconciliación y seguridad de contratos
+**Invocar obligatoriamente cuando**: una feature toca identidad sensible, wallet, chain, comercio, social o activos
+**Formato de reporte**: `[P0/P1/P2/P3]` — impacto — evidencia archivo:línea — fix seguro
 
 ### `game-designer`
 **Archivo**: `.claude/agents/game-designer.md`
 **Herramientas**: Read, Write, Grep, Glob
-**Especialidad**: Mecánicas de Lotería mexicana, balanceo de economía dual, stats de Axolotitos (luck, focus, stamina, etc.), drop rates de boosters, VIP tier benefits, engagement loops
-**Documentos que mantiene**: `docs/GDD.md`, `docs/vip_club_design.md`, `docs/plan_*.md`
+**Especialidad**: Juego gratuito, progresión, colección, accesibilidad, seguridad infantil y catálogo futuro de contenido fijo bajo ADR-001
+**Documentos que mantiene**: ADR/GDD reconciliado y `docs/plan_*.md`; VIP anterior es histórico
 
 ### `qa-tester`
 **Archivo**: `.claude/agents/qa-tester.md`
 **Herramientas**: Read, Write, Edit, Bash, Grep, Glob
-**Especialidad**: pytest para FastAPI, Playwright E2E para Next.js, forge test para contratos, simulate_universe.py
-**Flujos críticos que cubre**: economy integrity, board lifecycle, multiplayer rooms, checkout replay protection, incubation, VIP scheduler, P2P market
+**Especialidad**: pytest, Playwright, Foundry, migraciones PostgreSQL y regresiones de política
+**Flujos críticos que cubre**: alta gratuita sin wallet, rechazo de economía legacy, account gates, accesibilidad, finality e invariants
 **DB de test**: SQLite (`DATABASE_URL=sqlite:///./test.db`) para tests aislados
 
 ---
@@ -264,9 +264,9 @@ docs/plan_task-<task-id>_<slug-del-titulo>.md
 |-----------|-----------------|
 | Nueva feature de checkout/pagos | `security-reviewer` (diseño) → `backend-dev` (implementación) → `qa-tester` (tests) → `security-reviewer` (revisión final) |
 | Cambio en contrato + backend | `contrato-dev` (ABI update) → `backend-dev` (web3_service.py sync) → `qa-tester` (forge test + pytest) |
-| Nueva mecánica de economía | `game-designer` (spec + balance) → `economy-analyst` (validar emisión/burn) → `backend-dev` (implementar) → `qa-tester` (simulation) |
+| Nueva mecánica económica | Primero validar ADR-001/legal gate → `game-designer` (spec sin apuesta) → `economy-analyst` (pasivos/reservas) → `backend-dev` → `qa-tester` |
 | Fix urgente en producción | `backend-dev` → `security-reviewer` → push a feature branch → PR a dev |
-| Nuevo tipo de item/booster | `game-designer` (drop rates) → `contrato-dev` (si nuevo token) → `backend-dev` (shop/inventory) → `frontend-dev` (UI) → `qa-tester` |
+| Nuevo artículo fijo | `game-designer` (contenido conocido) → legal/IP → `backend-dev` (catálogo nuevo) → `frontend-dev` → `qa-tester` |
 
 ## Referencias de Contexto (para planning de AI)
 - Contexto principal auto-cargado: `CLAUDE.md`

@@ -16,6 +16,7 @@ import ItemList from '@/components/inventory/ItemList';
 import type { MochilaTab } from '@/types/inventory';
 import { PAPER_WORLD } from '@/lib/paperWorld';
 import { useProductPolicy } from '@/hooks/useProductPolicy';
+import { useAccountCapabilities } from '@/context/AccountCapabilitiesContext';
 
 function renderPortal(content: React.ReactNode) {
   if (typeof window === 'undefined') return null;
@@ -47,8 +48,11 @@ export default function Inventory({
   recargarSaldos?: () => void;
 }) {
   const { capabilities } = useProductPolicy();
+  const { capabilities: accountCapabilities } = useAccountCapabilities();
   const passiveRewardsEnabled = capabilities.gameplay.passive_token_rewards;
   const playerMarketplaceEnabled = capabilities.commerce.player_marketplace;
+  const canPublishForSale =
+    playerMarketplaceEnabled && accountCapabilities.can_publish_for_sale;
   const randomRewardsEnabled = capabilities.commerce.purchased_random_rewards;
   const boardMutationsEnabled = capabilities.assets.board_mutations;
   const randomBoardCreationEnabled = boardMutationsEnabled && randomRewardsEnabled;
@@ -188,7 +192,7 @@ export default function Inventory({
               if (randomRewardsEnabled) handleStartUnboxing(booster);
             }}
             onOpenSellModal={handleOpenSellModal}
-            marketplaceEnabled={playerMarketplaceEnabled}
+            marketplaceEnabled={canPublishForSale}
             randomRewardsEnabled={randomRewardsEnabled}
             getBoosterStyles={getBoosterStyles}
           />
@@ -203,7 +207,7 @@ export default function Inventory({
             setCardShinyFilter={setCardShinyFilter}
             setCardOwnedFilter={setCardOwnedFilter}
             onOpenSellModal={handleOpenSellModal}
-            marketplaceEnabled={playerMarketplaceEnabled}
+            marketplaceEnabled={canPublishForSale}
             cambiarTab={cambiarTab}
           />
         </>
@@ -920,7 +924,7 @@ export default function Inventory({
       {/* ══════════════════════════════════════════════════════════ */}
       {/* MODAL: LISTAR ITEM EN MERCADO P2P */}
       {/* ══════════════════════════════════════════════════════════ */}
-      {playerMarketplaceEnabled && showListModal && selectedBoosterForAction && renderPortal(
+      {canPublishForSale && showListModal && selectedBoosterForAction && renderPortal(
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
           onClick={(e) => { if (e.target === e.currentTarget && !listLoading) setShowListModal(false); }}>
           <div className="bg-[#0D0D1F] border-2 border-pink-500/50 rounded-[2.5rem] p-6 w-full max-w-sm flex flex-col gap-4 animate-in zoom-in-95 duration-150 shadow-[0_0_50px_rgba(244,63,94,0.25)]">

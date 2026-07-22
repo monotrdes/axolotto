@@ -1,7 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { API_BASE } from "@/lib/api";
+import { useAccountCapabilities } from "@/context/AccountCapabilitiesContext";
+import type { AccountCapabilities } from "@/lib/accountCapabilities";
 
 export type ProductMode = string;
 export type EconomyAuthority = "chain" | "database";
@@ -57,8 +67,9 @@ export interface ProductPolicy {
 }
 
 export interface UseProductPolicyResult {
-  policy: ProductPolicy;
+  globalPolicy: ProductPolicy;
   capabilities: ProductPolicy;
+  accountHydrated: boolean;
   loading: boolean;
   error: string | null;
 }
@@ -181,16 +192,97 @@ function normalizePolicy(value: unknown): ProductPolicy {
   };
 }
 
-export function useProductPolicy(): UseProductPolicyResult {
+/** Combine global flags with server-derived per-account grants. */
+export function applyAccountCapabilities(
+  policy: ProductPolicy,
+  account: AccountCapabilities,
+): ProductPolicy {
+  return {
+    ...policy,
+    gameplay: {
+      ...policy.gameplay,
+      free_play: policy.gameplay.free_play && account.can_play,
+      fixed_spending: policy.gameplay.fixed_spending && account.can_play,
+      // Paid entries are prohibited globally in the public mode. The account
+      // contract currently exposes play eligibility, not a distinct entry-fee
+      // grant, so do not infer one from purchase eligibility.
+      paid_entries: policy.gameplay.paid_entries && account.can_play,
+      token_rewards: policy.gameplay.token_rewards && account.can_play,
+      passive_token_rewards:
+        policy.gameplay.passive_token_rewards && account.can_play,
+    },
+    commerce: {
+      ...policy.commerce,
+      fixed_item_shop: policy.commerce.fixed_item_shop && account.can_play,
+      fiat_payments: policy.commerce.fiat_payments && account.can_purchase,
+      crypto_checkout:
+        policy.commerce.crypto_checkout
+        && account.can_purchase
+        && account.can_use_embedded_wallet,
+      player_marketplace:
+        policy.commerce.player_marketplace && account.can_use_marketplace,
+      creator_payouts:
+        policy.commerce.creator_payouts && account.can_receive_payouts,
+      vip_sales: policy.commerce.vip_sales && account.can_purchase,
+      purchased_random_rewards:
+        policy.commerce.purchased_random_rewards && account.can_play,
+    },
+    tokens: {
+      player_transfers:
+        policy.tokens.player_transfers && account.can_use_marketplace,
+      cashout: policy.tokens.cashout && account.can_receive_payouts,
+    },
+    assets: {
+      card_crafting: policy.assets.card_crafting && account.can_play,
+      board_mutations: policy.assets.board_mutations && account.can_play,
+      hatching: policy.assets.hatching && account.can_play,
+      legacy_asset_claims: policy.assets.legacy_asset_claims && account.can_play,
+      reciclon: policy.assets.reciclon && account.can_play,
+    },
+  };
+}
+
+interface ProductPolicyContextValue {
+  policy: ProductPolicy;
+  loading: boolean;
+  error: string | null;
+}
+
+const ProductPolicyContext = createContext<ProductPolicyContextValue | null>(null);
+
+/** Fetch and revalidate one global policy for the whole application tree. */
+export function ProductPolicyProvider({ children }: { children: ReactNode }) {
   const [policy, setPolicy] = useState<ProductPolicy>(SAFE_PRODUCT_POLICY);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
     let active = true;
+    let inFlight = false;
+    let requestController: AbortController | null = null;
+    let refreshTimer: number | null = null;
+    let retryDelayMs = 5_000;
+
+    const clearRefreshTimer = () => {
+      if (refreshTimer !== null) {
+        window.clearTimeout(refreshTimer);
+        refreshTimer = null;
+      }
+    };
+
+    const scheduleRefresh = (delayMs: number) => {
+      clearRefreshTimer();
+      refreshTimer = window.setTimeout(() => {
+        void loadPolicy();
+      }, delayMs);
+    };
 
     async function loadPolicy() {
+      if (!active || inFlight) return;
+      inFlight = true;
+      const controller = new AbortController();
+      requestController = controller;
+
       try {
         const response = await fetch(`${API_BASE}/product/policy`, {
           cache: "no-store",
@@ -206,23 +298,75 @@ export function useProductPolicy(): UseProductPolicyResult {
 
         setPolicy(nextPolicy);
         setError(null);
+        retryDelayMs = 5_000;
+        scheduleRefresh(60_000);
       } catch (cause) {
         if (!active || controller.signal.aborted) return;
 
         setPolicy(SAFE_PRODUCT_POLICY);
         setError(cause instanceof Error ? cause.message : "Unable to load product policy");
+        scheduleRefresh(retryDelayMs);
+        retryDelayMs = Math.min(retryDelayMs * 2, 60_000);
       } finally {
+        if (requestController === controller) requestController = null;
+        inFlight = false;
         if (active) setLoading(false);
       }
     }
 
+    const revalidateNow = () => {
+      if (!active || inFlight) return;
+      clearRefreshTimer();
+      void loadPolicy();
+    };
+
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") revalidateNow();
+    };
+
+    window.addEventListener("focus", revalidateNow);
+    window.addEventListener("online", revalidateNow);
+    document.addEventListener("visibilitychange", handleVisibility);
     void loadPolicy();
 
     return () => {
       active = false;
-      controller.abort();
+      clearRefreshTimer();
+      requestController?.abort();
+      window.removeEventListener("focus", revalidateNow);
+      window.removeEventListener("online", revalidateNow);
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
-  return { policy, capabilities: policy, loading, error };
+  const contextValue = useMemo(
+    () => ({ policy, loading, error }),
+    [error, loading, policy],
+  );
+
+  return createElement(ProductPolicyContext.Provider, { value: contextValue }, children);
+}
+
+export function useProductPolicy(): UseProductPolicyResult {
+  const productContext = useContext(ProductPolicyContext);
+  if (!productContext) {
+    throw new Error("useProductPolicy requires ProductPolicyProvider");
+  }
+
+  const {
+    capabilities: accountCapabilities,
+    hydrated: accountHydrated,
+  } = useAccountCapabilities();
+  const capabilities = useMemo(
+    () => applyAccountCapabilities(productContext.policy, accountCapabilities),
+    [accountCapabilities, productContext.policy],
+  );
+
+  return {
+    globalPolicy: productContext.policy,
+    capabilities,
+    accountHydrated,
+    loading: productContext.loading,
+    error: productContext.error,
+  };
 }

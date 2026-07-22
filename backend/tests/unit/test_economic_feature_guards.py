@@ -16,6 +16,11 @@ from app.services.admin_service import (
     override_player_tutorial,
     run_simulation,
 )
+from app.services.board.staking_service import (
+    claim_all_staking_operation,
+    claim_staking_operation,
+)
+from app.services.checkout_service import CheckoutService
 from app.services.daily_reward_service import DailyRewardService
 from app.services.forge_service import forge_card, melt_card
 from app.services.lunar_streak_service import claim as claim_lunar
@@ -23,6 +28,7 @@ from app.services.promo_service import redeem_promo_code
 from app.services.shop_service import ShopService
 from app.services.staking_service import StakingService
 from app.services.tutorial_service import TutorialService
+from app.services.user_service import claim_vip_frj
 
 
 def _assert_disabled(call, feature: str) -> None:
@@ -45,6 +51,35 @@ def test_token_reward_services_fail_before_db(monkeypatch):
     _assert_disabled(
         lambda: StakingService.claim_staking_reward(None, 1, user),
         "passive_token_rewards",
+    )
+
+
+def test_gameplay_rewards_do_not_unlock_passive_yield(monkeypatch):
+    monkeypatch.setattr(settings, "ENABLE_GAMEPLAY_TOKEN_REWARDS", True)
+    monkeypatch.setattr(settings, "ENABLE_PASSIVE_TOKEN_REWARDS", False)
+
+    _assert_disabled(
+        lambda: claim_staking_operation(1, "did:privy:guard", None),
+        "passive_token_rewards",
+    )
+    _assert_disabled(
+        lambda: claim_all_staking_operation("did:privy:guard", None),
+        "passive_token_rewards",
+    )
+    _assert_disabled(
+        lambda: claim_vip_frj(None, "did:privy:guard"),
+        "passive_token_rewards",
+    )
+
+
+def test_legacy_checkout_rejects_runtime_flag_bypass(monkeypatch):
+    monkeypatch.setattr(settings, "PRODUCT_MODE", "non_gambling")
+    monkeypatch.setattr(settings, "BLOCKCHAIN_MODE", "local")
+    monkeypatch.setattr(settings, "ENABLE_CRYPTO_CHECKOUT", True)
+
+    _assert_disabled(
+        lambda: CheckoutService.create_order(None, "did:privy:guard", "huevito"),
+        "legacy_crypto_checkout",
     )
 
 

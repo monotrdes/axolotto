@@ -227,3 +227,39 @@ class AxfPurchaseRecord(SQLModel, table=True):
         self.axf_amount = value
 
 AxgPurchaseRecord = AxfPurchaseRecord
+
+
+class PayoutStatus(str, Enum):
+    PENDING = "pending"
+    PROCESSING = "processing"
+    PAID = "paid"
+    FAILED = "failed"
+    HELD = "held"
+    CANCELLED = "cancelled"
+
+
+class CreatorEarningsLedger(SQLModel, table=True):
+    """Ledger para ganancias de creadores por ventas de catálogo/fiat."""
+    id: Optional[int] = Field(default=None, primary_key=True)
+    creator_id: str = Field(foreign_key="user.privy_did", index=True)
+    item_id: Optional[int] = Field(default=None, foreign_key="itemcatalog.id", index=True)
+    gross_amount: int = Field(default=0, sa_column=Column(BigInteger, default=0, nullable=False))
+    platform_fee: int = Field(default=0, sa_column=Column(BigInteger, default=0, nullable=False))
+    net_creator_amount: int = Field(default=0, sa_column=Column(BigInteger, default=0, nullable=False))
+    withholding_tax: int = Field(default=0, sa_column=Column(BigInteger, default=0, nullable=False))
+    payout_status: PayoutStatus = Field(default=PayoutStatus.PENDING)
+    chargeback_window_ends_at: Optional[datetime] = Field(default=None)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+
+    def __init__(self, **data):
+        if "user_id" in data and "creator_id" not in data:
+            data["creator_id"] = data.pop("user_id")
+        super().__init__(**data)
+
+    @property
+    def user_id(self) -> str:
+        return self.creator_id
+
+    @user_id.setter
+    def user_id(self, value: str) -> None:
+        self.creator_id = value

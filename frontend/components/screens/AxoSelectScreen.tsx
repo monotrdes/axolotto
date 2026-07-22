@@ -1,23 +1,23 @@
-﻿"use client";
-import { API_BASE } from "@/lib/api";
-
+"use client";
 import React from 'react';
+import { API_BASE } from "@/lib/api";
 import { Clock, Play, Coins, CheckCircle } from 'lucide-react';
 import { useProductPolicy } from '@/hooks/useProductPolicy';
+import type { Axolotito } from '@/types/inventory';
 
 interface AxoSelectScreenProps {
-  axolotitos: any[];
-  selectedAxo: any | null;
-  onSelect: (axo: any) => void;
+  axolotitos: Axolotito[];
+  selectedAxo: Axolotito | null;
+  onSelect: (axo: Axolotito | null) => void;
   onContinue: () => void;
   getSleepTimeLeft: (expires: string) => number;
   onFeed: (type: 'pellet' | 'shrimp') => void;
   onSleep: () => void;
   onWake: () => void;
   /** Settle a waiting_settlement axo inline without navigating away */
-  onSettleInline: (axo: any) => Promise<void>;
+  onSettleInline: (axo: Axolotito) => Promise<void>;
   /** ID of the axo currently being settled (shows spinner) */
-  settlingAxoId: number | null;
+  settlingAxoId: number | string | null;
 }
 
 export default function AxoSelectScreen({
@@ -70,11 +70,12 @@ export default function AxoSelectScreen({
           const isPlaying    = axo.status === 'playing';
           const isSettling   = axo.status === 'waiting_settlement';
           const energyMax    = axo.stat_stamina || 100;
-          const energyPct    = Math.min(100, Math.round((axo.energy_current / energyMax) * 100));
+          const energyCurrent = axo.energy_current ?? 100;
+          const energyPct    = Math.min(100, Math.round((energyCurrent / energyMax) * 100));
           const energyColor  = energyPct < 25 ? 'bg-red-500' : energyPct < 50 ? 'bg-yellow-500' : 'bg-emerald-500';
-          // Only block if actively playing — settling axos are now clickable for inline settlement
           const isBlocked    = isPlaying;
           const isSettlingThis = settlingAxoId === axo.id;
+          const cpuWinStreak = axo.cpu_win_streak ?? 0;
 
           return (
             <div
@@ -251,16 +252,16 @@ export default function AxoSelectScreen({
                       </div>
 
                       {/* Win streak badge */}
-                      {(axo.cpu_win_streak ?? 0) >= 1 && (
+                      {cpuWinStreak >= 1 && (
                         <div className="flex items-center gap-1.5 mt-1.5 bg-amber-950/40 border border-amber-500/20 rounded-xl px-2.5 py-1.5">
                           <span className="text-sm">🔥</span>
                           <div>
                             <span className="text-[10px] font-black text-amber-300">
-                              Racha ×{axo.cpu_win_streak}
+                              Racha ×{cpuWinStreak}
                             </span>
-                            {tokenRewardsEnabled && (axo.cpu_win_streak ?? 0) >= 2 && (
+                            {tokenRewardsEnabled && cpuWinStreak >= 2 && (
                               <span className="text-[9px] text-slate-400 ml-1.5">
-                                (+{Math.min(50, axo.cpu_win_streak * 15)}% próximo premio)
+                                (+{Math.min(50, cpuWinStreak * 15)}% próximo premio)
                               </span>
                             )}
                           </div>
@@ -304,17 +305,6 @@ export default function AxoSelectScreen({
                       </div>
                     </>
                   )}
-                </div>
-              )}
-
-              {/* Overlay for actively-playing axos only */}
-              {isBlocked && (
-                <div className="absolute inset-0 bg-slate-950/80 rounded-2xl flex items-center justify-center text-center p-2 pointer-events-none">
-                  <div>
-                    <p className="text-[9px] font-black text-amber-400 uppercase tracking-wider">
-                      🎮 En Juego
-                    </p>
-                  </div>
                 </div>
               )}
             </div>

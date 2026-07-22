@@ -12,7 +12,7 @@ from alembic import context
 # Importar SQLModel y tu clase User
 from sqlmodel import SQLModel
 from app.models.user import User
-from app.models.economy import Wallet, TransactionLedger, CryptoPurchaseOrder, ProcessedTransaction, AxfPurchaseRecord, CryptoPaymentAttempt
+from app.models.economy import Wallet, TransactionLedger, CryptoPurchaseOrder, ProcessedTransaction, AxfPurchaseRecord, CryptoPaymentAttempt, CreatorEarningsLedger
 from app.models.items import ItemCatalog, PlayerInventory, WebitoIncubation, CapsulaDailyFree, CapsulaPity, LegacyBacker, WhitelistEntry
 from app.models.axolotito import Axolotito
 from app.models.board import PlayerBoard, PlayerBoardSlot

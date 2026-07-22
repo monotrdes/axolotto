@@ -5,6 +5,8 @@ import HoldButton from '@/components/ui/HoldButton';
 import BottomSheet from '@/components/ui/BottomSheet';
 import CryptoCheckout from '@/components/CryptoCheckout';
 import { useProductPolicy } from '@/hooks/useProductPolicy';
+import { useAccountCapabilities } from '@/context/AccountCapabilitiesContext';
+import { canSpendStoreCurrency } from '@/lib/accountCapabilities';
 import type { StoreItem } from '@/types/store';
 
 interface CaveLevelPath {
@@ -61,11 +63,15 @@ export default function OfficialTab({
   nextCaveLevel,
 }: OfficialTabProps) {
   const { capabilities, loading: productPolicyLoading } = useProductPolicy();
-  const creditsCommerceEnabled =
-    capabilities.commerce.fiat_payments || capabilities.commerce.crypto_checkout;
+  const { capabilities: accountCapabilities } = useAccountCapabilities();
+  const fixedItemShopEnabled = capabilities.commerce.fixed_item_shop;
   const cryptoCheckoutEnabled = capabilities.commerce.crypto_checkout;
-  const randomizedPurchasesEnabled =
-    creditsCommerceEnabled && capabilities.commerce.purchased_random_rewards;
+  const randomizedPurchasesEnabled = capabilities.commerce.purchased_random_rewards;
+  const canBrowseRandomCatalog = fixedItemShopEnabled && randomizedPurchasesEnabled;
+  const canSpendFrj = fixedItemShopEnabled;
+  const canSpendAxf = fixedItemShopEnabled && accountCapabilities.can_purchase;
+  const canBuyRandomWithFrj = canBrowseRandomCatalog && canSpendFrj;
+  const canBuyRandomWithAxf = canBrowseRandomCatalog && canSpendAxf;
   const playerMarketplaceEnabled = capabilities.commerce.player_marketplace;
   const reciclonEnabled = capabilities.assets.reciclon;
 
@@ -86,7 +92,8 @@ export default function OfficialTab({
     currency: string,
     requiresRandomReward = false,
   ): boolean => {
-    if (!creditsCommerceEnabled) return false;
+    if (!fixedItemShopEnabled) return false;
+    if (!canSpendStoreCurrency(currency, accountCapabilities)) return false;
     if (requiresRandomReward && !randomizedPurchasesEnabled) return false;
 
     void comprarItem(itemId, currency);
@@ -179,10 +186,10 @@ export default function OfficialTab({
       <div className="flex flex-col gap-4">
         {/* ROW 1: LOS SOBRES */}
         <button
-          disabled={!randomizedPurchasesEnabled}
-          onClick={() => randomizedPurchasesEnabled && setSobresDrawerAbierto(true)}
+          disabled={!canBrowseRandomCatalog}
+          onClick={() => canBrowseRandomCatalog && setSobresDrawerAbierto(true)}
           className={`w-full text-left bg-gradient-to-r from-slate-950 via-purple-950/20 to-slate-950 border border-purple-500/20 rounded-3xl p-4 flex items-center justify-between transition-all duration-300 group shadow-[0_0_20px_rgba(0,0,0,0.4)] ${
-            randomizedPurchasesEnabled
+            canBrowseRandomCatalog
               ? 'hover:via-purple-950/40 hover:border-purple-500/50 active:scale-[0.98] cursor-pointer'
               : 'opacity-55 cursor-not-allowed'
           }`}
@@ -197,11 +204,11 @@ export default function OfficialTab({
                   Los Sobres
                 </h4>
                 <span className="bg-gradient-to-r from-pink-500 to-[#E4007C] text-white font-black text-[8px] tracking-wider px-2 py-0.5 rounded-full shadow-md uppercase">
-                  {randomizedPurchasesEnabled ? 'Contenido aleatorio' : 'Pausado'}
+                  {canBrowseRandomCatalog ? 'Contenido aleatorio' : 'Pausado'}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                {randomizedPurchasesEnabled
+                {canBrowseRandomCatalog
                   ? 'Sobres de cartas con contenido aleatorio'
                   : 'Las compras aleatorias no están habilitadas'}
               </p>
@@ -214,10 +221,10 @@ export default function OfficialTab({
 
         {/* ROW 2: LOS WEBITOS */}
         <button
-          disabled={!creditsCommerceEnabled}
-          onClick={() => creditsCommerceEnabled && setWebitosDrawerAbierto(true)}
+          disabled={!canBuyRandomWithAxf}
+          onClick={() => canBuyRandomWithAxf && setWebitosDrawerAbierto(true)}
           className={`w-full text-left bg-gradient-to-r from-slate-950 to-slate-950 rounded-3xl p-4 flex items-center justify-between transition-all duration-300 group shadow-[0_0_20px_rgba(0,0,0,0.4)] ${
-            !creditsCommerceEnabled
+            !canBuyRandomWithAxf
               ? 'via-slate-900/20 border border-slate-700/40 opacity-55 cursor-not-allowed'
               : sinNidosGlobal
               ? 'via-red-950/20 hover:via-red-950/30 border border-red-500/25 hover:border-red-500/40'
@@ -238,14 +245,14 @@ export default function OfficialTab({
                     🔒 Sin nidos
                   </span>
                 )}
-                {!creditsCommerceEnabled && (
+                {!canBuyRandomWithAxf && (
                   <span className="bg-slate-700/50 border border-slate-600/40 text-slate-300 font-black text-[7px] px-2 py-0.5 rounded-full uppercase tracking-wider">
                     Pausado
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-440">
-                {creditsCommerceEnabled
+                {canBuyRandomWithAxf
                   ? 'Adopta un axolotito con créditos internos'
                   : 'El catálogo de adopción no está habilitado'}
               </p>
@@ -263,10 +270,10 @@ export default function OfficialTab({
         {/* ROW 2.5: BAZAR DEL CENOTE (decoración de cueva, FRJ) */}
         {decoraciones.length > 0 && (
           <button
-            disabled={!creditsCommerceEnabled}
-            onClick={() => creditsCommerceEnabled && setDecorDrawerAbierto(true)}
+            disabled={!canSpendFrj}
+            onClick={() => canSpendFrj && setDecorDrawerAbierto(true)}
             className={`w-full text-left bg-gradient-to-r from-slate-950 via-teal-950/20 to-slate-950 border border-teal-500/20 rounded-3xl p-4 flex items-center justify-between transition-all duration-300 group shadow-[0_0_20px_rgba(0,0,0,0.4)] ${
-              creditsCommerceEnabled
+              canSpendFrj
                 ? 'hover:via-teal-950/40 hover:border-teal-500/50 active:scale-[0.98] cursor-pointer'
                 : 'opacity-55 cursor-not-allowed'
             }`}
@@ -285,7 +292,7 @@ export default function OfficialTab({
                   </span>
                 </div>
                 <p className="text-xs text-slate-400">
-                  {creditsCommerceEnabled
+                  {canSpendFrj
                     ? 'Decoración cosmética con créditos internos'
                     : 'Las compras cosméticas no están habilitadas'}
                 </p>
@@ -365,7 +372,7 @@ export default function OfficialTab({
       </div>
 
       {/* === BOTTOM SHEET: BAZAR DEL CENOTE (decoraciones) === */}
-      <BottomSheet open={decorDrawerAbierto && creditsCommerceEnabled} onClose={() => setDecorDrawerAbierto(false)} accent="#14b8a6">
+      <BottomSheet open={decorDrawerAbierto && canSpendFrj} onClose={() => setDecorDrawerAbierto(false)} accent="#14b8a6">
         <div className="p-6">
           <div className="flex justify-between items-center mb-2">
             <h3 className="text-xl sm:text-2xl font-black text-teal-400 tracking-tight uppercase flex items-center gap-2">
@@ -420,7 +427,7 @@ export default function OfficialTab({
                     variant="amber"
                     label={agotado ? 'Agotado' : `🪙 ${precioFrj} FRJ`}
                     sublabel={agotado ? 'Máximo alcanzado' : 'Créditos internos · sin retiro'}
-                    disabled={agotado || !creditsCommerceEnabled}
+                    disabled={agotado || !canSpendFrj}
                     className="shrink-0"
                     onConfirm={() => {
                       requestPurchase(deco.id, 'frijolito');
@@ -434,7 +441,7 @@ export default function OfficialTab({
       </BottomSheet>
 
       {/* === BOTTOM SHEET: SOBRES === */}
-      <BottomSheet open={sobresDrawerAbierto && randomizedPurchasesEnabled} onClose={() => setSobresDrawerAbierto(false)} accent="#818CF8">
+      <BottomSheet open={sobresDrawerAbierto && canBrowseRandomCatalog} onClose={() => setSobresDrawerAbierto(false)} accent="#818CF8">
         <div className="p-6">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl sm:text-2xl font-black text-purple-400 tracking-tight uppercase flex items-center gap-2">
@@ -545,7 +552,7 @@ export default function OfficialTab({
                             variant="primary"
                             label={`💎 ${booster.price_axg} AXF`}
                             sublabel="Créditos internos · contenido aleatorio"
-                            disabled={!randomizedPurchasesEnabled}
+                            disabled={!canBuyRandomWithAxf}
                             className="flex-1"
                             onConfirm={() => {
                               if (requestPurchase(booster.id, 'axoficha', true)) {
@@ -558,7 +565,7 @@ export default function OfficialTab({
                               variant="amber"
                               label={`🪙 ${booster.price_gal} FRJ`}
                               sublabel="Créditos internos · contenido aleatorio"
-                              disabled={!randomizedPurchasesEnabled}
+                              disabled={!canBuyRandomWithFrj}
                               className="flex-1"
                               onConfirm={() => {
                                 if (requestPurchase(booster.id, 'frijolito', true)) {
@@ -578,7 +585,7 @@ export default function OfficialTab({
       </BottomSheet>
 
       {/* === BOTTOM SHEET: WEBITOS === */}
-      <BottomSheet open={webitosDrawerAbierto && creditsCommerceEnabled} onClose={() => setWebitosDrawerAbierto(false)} accent="#E4007C">
+      <BottomSheet open={webitosDrawerAbierto && canBuyRandomWithAxf} onClose={() => setWebitosDrawerAbierto(false)} accent="#E4007C">
         <div className="p-6">
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-xl sm:text-2xl font-black text-[#E4007C] tracking-tight uppercase flex items-center gap-2">
@@ -818,7 +825,7 @@ export default function OfficialTab({
                         variant={isAstral ? 'amber' : 'primary'}
                         label={`Adoptar por ${egg.price_axg} AXF`}
                         sublabel="Créditos internos · sin retiro"
-                        disabled={!creditsCommerceEnabled}
+                        disabled={!canBuyRandomWithAxf}
                         className="w-full max-w-xs"
                         onConfirm={() => {
                           if (requestPurchase(egg.id, 'axoficha')) {

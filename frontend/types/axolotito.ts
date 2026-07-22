@@ -26,3 +26,5 @@ export interface AxolotitoData {
   bodyType?: string;
   headType?: string;
 }
+
+export type { Axolotito } from './inventory';

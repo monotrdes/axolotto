@@ -6,9 +6,10 @@ from app.core.limiter import limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 
-from app.api.v1.endpoints import bank, user, shop, incubation, metadata, legacy, board, game, ranking, multiplayer, checkout, market, market_escrow, payments, leonardo, admin, codes, f2p, tutorial, cave_expansion, cave_decor, admin_events, events, dev, rewards, staking, social, referrals, product
+from app.api.v1.endpoints import bank, user, axolotito, shop, incubation, metadata, legacy, board, game, ranking, multiplayer, checkout, market, market_escrow, payments, leonardo, admin, codes, f2p, tutorial, cave_expansion, cave_decor, admin_events, events, dev, rewards, staking, social, referrals, product
 from app.api.v1.ws import game_ws
 from app.core.config import settings
+from app.core.product_policy import is_legacy_local
 
 app = FastAPI(title="Axolotto API")
 app.state.limiter = limiter
@@ -307,7 +308,7 @@ async def on_startup():
     # --- IMPORTAR Y CREAR TABLAS DE LOBBY / JACKPOT ---
     from app.models.lobby_models import TreasuryVault, JackpotVault, JackpotWin, GameRoom, RoomRegistration, MultiplayerGameLog
     # Importar modelos de checkout para que se registren en metadata antes del create_all
-    from app.models.economy import CryptoPurchaseOrder, AxfPurchaseRecord  # noqa: F401
+    from app.models.economy import CryptoPurchaseOrder, AxfPurchaseRecord, CreatorEarningsLedger  # noqa: F401
     from app.models.items import InventoryMarketListing  # noqa: F401
     from app.models.market_escrow import EscrowListing, FiatPaymentIntent, EarnedBalanceLock  # noqa: F401
     from app.models.promo import PromoCode, PendingReward  # noqa: F401
@@ -524,12 +525,12 @@ app.include_router(game.router, prefix="/api/v1/game", tags=["Partidas de Loter�
 app.include_router(ranking.router, prefix="/api/v1/ranking", tags=["Rankings y Salón de la Gloria"])
 app.include_router(multiplayer.router, prefix="/api/v1/multiplayer", tags=["Lotería Multijugador"])
 app.include_router(game_ws.router, prefix="/api/v1/ws", tags=["WebSocket — Juego Manual"])
-if settings.ENABLE_CRYPTO_CHECKOUT:
+if is_legacy_local() and settings.ENABLE_CRYPTO_CHECKOUT:
     app.include_router(checkout.router, prefix="/api/v1/bank/checkout", tags=["Checkout Cripto"])
-if settings.ENABLE_PLAYER_MARKETPLACE:
+if is_legacy_local() and settings.ENABLE_PLAYER_MARKETPLACE:
     app.include_router(market.router, prefix="/api/v1/market", tags=["Marketplace P2P Inventario"])
     app.include_router(market_escrow.router, prefix="/api/v1/market/escrow", tags=["Tianguis P2P Escrow"])
-if settings.ENABLE_FIAT_PAYMENTS:
+if is_legacy_local() and settings.ENABLE_FIAT_PAYMENTS:
     app.include_router(payments.router, prefix="/api/v1/payments", tags=["Pagos Fiat (Webhooks)"])
 app.include_router(leonardo.router, prefix="/api/v1/leonardo", tags=["Leonardo.ai Cards"])
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])
@@ -549,3 +550,5 @@ app.include_router(rewards.router, prefix="/api/v1/rewards", tags=["Rewards"])
 app.include_router(staking.router, prefix="/api/v1/staking", tags=["Staking"])
 app.include_router(social.router, prefix="/api/v1/social", tags=["Social — Amigos"])
 app.include_router(referrals.router, prefix="/api/v1/referrals", tags=["Social — Referidos"])
+app.include_router(axolotito.router, prefix="/api/v1/axolotito", tags=["Axolotito Accessories"])
+

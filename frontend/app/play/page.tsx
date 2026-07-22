@@ -46,20 +46,56 @@ import {
 } from "@/services/mapBackendAxolotito";
 import type { TabId, OnboardingPhase, SyncData } from '@/types/play';
 import type { MochilaTab } from '@/types/inventory';
+import type { StoreItem } from '@/types/store';
 import { useProductPolicy } from '@/hooks/useProductPolicy';
+import { useAccountCapabilities } from '@/context/AccountCapabilitiesContext';
+import {
+  canSpendStoreCurrency,
+  type AccountCapabilities,
+} from '@/lib/accountCapabilities';
 
 // Legacy tab IDs 'criadero'/'axolotitos' kept for backwards compat — redirect to santuario
 
 // Mundo 3D always-on: se usa el dock de 3 macrozonas.
 
+function visible3dStoreItems(
+  items: StoreItem[],
+  fixedItemShopEnabled: boolean,
+  randomRewardsEnabled: boolean,
+  accountCapabilities: AccountCapabilities,
+): StoreItem[] {
+  if (!fixedItemShopEnabled || !randomRewardsEnabled) return [];
+
+  return items
+    .filter((item) => {
+      const type = item.item_type?.toLowerCase();
+      return type === 'booster' || type === 'egg';
+    })
+    .map((item) => (
+      accountCapabilities.can_purchase ? item : { ...item, price_axg: undefined }
+    ))
+    .filter((item) => Boolean(item.price_axg) || Boolean(item.price_gal));
+}
+
 export default function Home() {
   const { ready, authenticated, user, login, logout, getAccessToken } = usePrivy();
   const { capabilities } = useProductPolicy();
+  const {
+    capabilities: accountCapabilities,
+    hydrate: hydrateAccountCapabilities,
+    restrictToPlay: restrictAccountCapabilitiesToPlay,
+  } = useAccountCapabilities();
+  const activeAccountSubjectRef = useRef<string | null>(user?.id ?? null);
+  const accountSyncSequenceRef = useRef(0);
+  const accountSyncRetryDelayRef = useRef(5_000);
+  const accountSyncRetryTimerRef = useRef<number | null>(null);
   const paidEntriesEnabled = capabilities.gameplay.paid_entries;
   const passiveRewardsEnabled = capabilities.gameplay.passive_token_rewards;
   const vipSalesEnabled = capabilities.commerce.vip_sales;
   const fixedItemShopEnabled = capabilities.commerce.fixed_item_shop;
   const randomRewardsEnabled = capabilities.commerce.purchased_random_rewards;
+  const promotionalRewardsEnabled = capabilities.safety.promotional_token_rewards;
+  const legacySimulationEnabled = capabilities.product_mode === "legacy_simulation";
   const [datosBanco, setDatosBanco]       = useState<any>(null);
   const [mensajeBackend, setMensajeBackend] = useState("Sincronizando con la red de Axolotto...");
   const [accessToken, setAccessToken]     = useState<string | null>(null);
@@ -264,32 +300,45 @@ export default function Home() {
   // Mundo papel picado: cargar sobrecitos y huevos de la tienda para el diorama
   useEffect(() => {
     if (!canvasReady || !accessToken || !user?.id) return;
-    if (!fixedItemShopEnabled && !randomRewardsEnabled) {
+    if (!fixedItemShopEnabled || !randomRewardsEnabled) {
       gameCanvasRef.current?.setStoreItems?.([]);
       return;
     }
     let cancelled = false;
     storeService.fetchShopItems(user.id)
-      .then((data: any[]) => {
+      .then((data: StoreItem[]) => {
         if (cancelled) return;
-        const shopItems = data.filter((i: any) => {
-          const type = i.item_type?.toLowerCase();
-          return (randomRewardsEnabled && type === "booster") || (fixedItemShopEnabled && type === "egg");
-        });
+        const shopItems = visible3dStoreItems(
+          data,
+          fixedItemShopEnabled,
+          randomRewardsEnabled,
+          accountCapabilities,
+        );
         gameCanvasRef.current?.setStoreItems?.(shopItems);
       })
       .catch((e) => console.error("PaperWorld: error cargando tienda 3D", e));
     return () => {
       cancelled = true;
     };
-  }, [fixedItemShopEnabled, randomRewardsEnabled, accessToken, user?.id, canvasReady]);
+  }, [
+    accountCapabilities,
+    fixedItemShopEnabled,
+    randomRewardsEnabled,
+    accessToken,
+    user?.id,
+    canvasReady,
+  ]);
 
   const [comprandoBooster, setComprandoBooster] = useState<number | null>(null);
   const [comprandoWebito, setComprandoWebito] = useState<number | null>(null);
 
   const comprarBoosterDirecto = async (itemId: number, moneda: string) => {
-    if (!randomRewardsEnabled) {
+    if (!fixedItemShopEnabled || !randomRewardsEnabled) {
       toast.info('Las recompensas aleatorias compradas están deshabilitadas.');
+      return;
+    }
+    if (!canSpendStoreCurrency(moneda, accountCapabilities)) {
+      toast.info('Tu cuenta no tiene permiso para usar esa moneda.');
       return;
     }
     if (!user?.id || !accessToken) return;
@@ -300,10 +349,12 @@ export default function Home() {
       toast.ok("¡Sobrecito comprado! Revisa tu mochila 📦");
       await actualizarSaldosSilencioso();
       const data = await storeService.fetchShopItems(user.id);
-      const shopItems = data.filter((i: any) => {
-        const type = i.item_type?.toLowerCase();
-        return (randomRewardsEnabled && type === "booster") || (fixedItemShopEnabled && type === "egg");
-      });
+      const shopItems = visible3dStoreItems(
+        data,
+        fixedItemShopEnabled,
+        randomRewardsEnabled,
+        accountCapabilities,
+      );
       gameCanvasRef.current?.setStoreItems?.(shopItems);
     } catch (e: any) {
       toast.error(e?.response?.data?.detail || "Error al comprar");
@@ -313,8 +364,12 @@ export default function Home() {
   };
 
   const comprarWebitoDirecto = async (itemId: number, moneda: string) => {
-    if (!fixedItemShopEnabled) {
+    if (!fixedItemShopEnabled || !randomRewardsEnabled) {
       toast.info('La tienda de artículos de precio fijo está deshabilitada.');
+      return;
+    }
+    if (!canSpendStoreCurrency(moneda, accountCapabilities)) {
+      toast.info('Tu cuenta no tiene permiso para usar esa moneda.');
       return;
     }
     if (!user?.id || !accessToken) return;
@@ -325,10 +380,12 @@ export default function Home() {
       toast.ok("¡Huevo adoptado! Revisa tus nidos en el Santuario 🥚");
       await actualizarSaldosSilencioso();
       const data = await storeService.fetchShopItems(user.id);
-      const shopItems = data.filter((i: any) => {
-        const type = i.item_type?.toLowerCase();
-        return (randomRewardsEnabled && type === "booster") || (fixedItemShopEnabled && type === "egg");
-      });
+      const shopItems = visible3dStoreItems(
+        data,
+        fixedItemShopEnabled,
+        randomRewardsEnabled,
+        accountCapabilities,
+      );
       gameCanvasRef.current?.setStoreItems?.(shopItems);
     } catch (e: any) {
       toast.error(e?.response?.data?.detail || "Error al adoptar");
@@ -503,6 +560,8 @@ export default function Home() {
 
   const actualizarSaldosSilencioso = async () => {
     if (!user || !accessToken) return;
+    const expectedSubject = user.id;
+    const requestSequence = ++accountSyncSequenceRef.current;
     try {
       const respuesta = await fetch(`${API_BASE}/auth/sync`, {
         method: "POST",
@@ -518,8 +577,19 @@ export default function Home() {
         throw new Error(`No se pudo sincronizar la cuenta (${respuesta.status}).`);
       }
       const datos = await respuesta.json();
+      if (
+        activeAccountSubjectRef.current !== expectedSubject
+        || accountSyncSequenceRef.current !== requestSequence
+      ) return;
+      hydrateAccountCapabilities(expectedSubject, datos.account_capabilities);
       setDatosBanco(datos.wallet);
     } catch (e) {
+      if (
+        activeAccountSubjectRef.current !== expectedSubject
+        || accountSyncSequenceRef.current !== requestSequence
+      ) return;
+      restrictAccountCapabilitiesToPlay(expectedSubject);
+      setSyncTrigger((previous) => previous + 1);
       console.error("Error actualizando saldo:", e);
     }
   };
@@ -604,10 +674,22 @@ export default function Home() {
   }, [paidEntriesEnabled, activeGame?.active, accessToken, authenticated, enablePolling]);
 
   useEffect(() => {
+    const controller = new AbortController();
+    const expectedSubject = user?.id ?? null;
+    const requestSequence = ++accountSyncSequenceRef.current;
+
+    const requestIsCurrent = () => (
+      !controller.signal.aborted
+      && expectedSubject !== null
+      && activeAccountSubjectRef.current === expectedSubject
+      && accountSyncSequenceRef.current === requestSequence
+    );
+
     const sincronizarConBackend = async () => {
       if (authenticated && user) {
         try {
           const token = await getAccessToken();
+          if (!requestIsCurrent()) return;
           setAccessToken(token);
 
           let email = user.email?.address || user.google?.email || user.discord?.email || null;
@@ -630,6 +712,7 @@ export default function Home() {
 
           const respuesta = await fetch(`${API_BASE}/auth/sync`, {
             method: "POST",
+            signal: controller.signal,
             headers: {
               "Content-Type": "application/json",
               "Authorization": `Bearer ${token}`,
@@ -646,6 +729,13 @@ export default function Home() {
             throw new Error(`No se pudo sincronizar la cuenta (${respuesta.status}).`);
           }
           const datos = await respuesta.json();
+          if (expectedSubject === null || !requestIsCurrent()) return;
+          accountSyncRetryDelayRef.current = 5_000;
+          if (accountSyncRetryTimerRef.current !== null) {
+            window.clearTimeout(accountSyncRetryTimerRef.current);
+            accountSyncRetryTimerRef.current = null;
+          }
+          hydrateAccountCapabilities(expectedSubject, datos.account_capabilities);
           setMensajeBackend(datos.mensaje);
           setDatosBanco(datos.wallet);
 
@@ -672,13 +762,36 @@ export default function Home() {
             setOnboardingPhase("done");
           }
         } catch (error) {
+          if (expectedSubject === null || !requestIsCurrent()) return;
+          restrictAccountCapabilitiesToPlay(expectedSubject);
+          const retryDelay = accountSyncRetryDelayRef.current;
+          accountSyncRetryTimerRef.current = window.setTimeout(() => {
+            accountSyncRetryTimerRef.current = null;
+            setSyncTrigger((previous) => previous + 1);
+          }, retryDelay);
+          accountSyncRetryDelayRef.current = Math.min(retryDelay * 2, 60_000);
           console.error(error);
           setMensajeBackend("El servidor está dormido 😴");
         }
       }
     };
-    sincronizarConBackend();
-  }, [authenticated, user, getAccessToken, syncTrigger, capabilities.product_mode]);
+    void sincronizarConBackend();
+    return () => {
+      controller.abort();
+      if (accountSyncRetryTimerRef.current !== null) {
+        window.clearTimeout(accountSyncRetryTimerRef.current);
+        accountSyncRetryTimerRef.current = null;
+      }
+    };
+  }, [
+    authenticated,
+    user,
+    getAccessToken,
+    syncTrigger,
+    capabilities.product_mode,
+    hydrateAccountCapabilities,
+    restrictAccountCapabilitiesToPlay,
+  ]);
 
   // ─── Privy not ready yet ───────────────────────────────────────────────────
   if (!ready) {
@@ -722,7 +835,7 @@ export default function Home() {
           <TutorialFlow
             userId={user?.id ?? ""}
             token={accessToken}
-            hasPendingReward={hasPendingReward}
+            hasPendingReward={promotionalRewardsEnabled && hasPendingReward}
             onComplete={(resolvedKarma, axoName) => {
               if (resolvedKarma) {
                 setTutorialKarma(resolvedKarma);
@@ -730,14 +843,14 @@ export default function Home() {
               if (axoName) {
                 setTutorialAxoName(axoName);
               }
-              // Si abrió tesoro por corcholata, saltar branch e ir directo al juego
-              if (hasPendingReward) {
+              // La bifurcación económica sólo existe para el simulador legacy local.
+              if (legacySimulationEnabled && !(promotionalRewardsEnabled && hasPendingReward)) {
+                setOnboardingPhase("branch");
+              } else {
                 setOnboardingPhase("done");
                 setTabActiva("jugar");
-              } else {
-                setOnboardingPhase("branch");
               }
-              // Refrescar wallet tras el tutorial (ActTreasureChest pudo entregar premio)
+              // Refrescar el estado interno después de completar el tutorial.
               actualizarSaldosSilencioso();
             }}
           />
@@ -747,13 +860,13 @@ export default function Home() {
     );
   }
 
-  if (authenticated && onboardingPhase === "branch") {
+  if (authenticated && onboardingPhase === "branch" && legacySimulationEnabled) {
     return (
       <>
         <PostTutorialBranch
           axoName={tutorialAxoName}
           karma={tutorialKarma}
-          onPayAndPlay={() => {
+          onOpenLegacyCatalog={() => {
             setOnboardingPhase("done");
             setTabActiva("tienda");
           }}
@@ -856,7 +969,7 @@ export default function Home() {
                 setOpenBancoCount((c) => c + 1);
                 gameCanvasRef.current?.focusStall?.("fountain");
               } else if (stallType === "booster") {
-                if (!randomRewardsEnabled) {
+                if (!fixedItemShopEnabled || !randomRewardsEnabled) {
                   toast.info('Las recompensas aleatorias compradas están deshabilitadas.');
                   return;
                 }
@@ -864,7 +977,7 @@ export default function Home() {
                 gameCanvasRef.current?.setShopActive?.("booster", true);
                 return;
               } else if (stallType === "adopcion") {
-                if (!fixedItemShopEnabled) {
+                if (!fixedItemShopEnabled || !randomRewardsEnabled) {
                   toast.info('La tienda de artículos de precio fijo está deshabilitada.');
                   return;
                 }
@@ -1247,4 +1360,3 @@ export default function Home() {
   </RealtimeProvider>
   );
 }
-

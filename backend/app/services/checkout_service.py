@@ -23,7 +23,7 @@ from app.models.user import User
 from app.services.bank_service import BankService
 from app.services.web3_service import Web3Service
 from app.core.config import settings
-from app.core.product_policy import require_feature
+from app.core.product_policy import require_feature, require_legacy_local
 from app.core.account_policy import require_account_capability
 
 # ── Catálogo de packs ─────────────────────────────────────────────────────────
@@ -100,6 +100,7 @@ class CheckoutService:
         pack_id: str,
     ) -> CryptoPurchaseOrder:
         """Crea una orden de compra. Devuelve la orden con la dirección de pago."""
+        require_legacy_local("legacy_crypto_checkout")
         require_feature(settings.ENABLE_CRYPTO_CHECKOUT, "crypto_checkout")
         if pack_id not in AXF_PACKS:
             raise HTTPException(status_code=400, detail=f"Pack '{pack_id}' no existe.")
@@ -179,6 +180,7 @@ class CheckoutService:
         """
         El frontend informa el tx_hash tras enviar USDC.
         """
+        require_legacy_local("legacy_crypto_checkout")
         require_feature(settings.ENABLE_CRYPTO_CHECKOUT, "crypto_checkout")
 
         # Validar formato tx_hash (siempre, salvo que dev-payments esté explícitamente habilitado)

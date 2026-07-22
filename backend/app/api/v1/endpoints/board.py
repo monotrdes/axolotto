@@ -133,7 +133,7 @@ def claim_board_staking(
     verified_user_id: str = Depends(get_verified_user_id)
 ):
     """Reclama las Gemas Alga acumuladas por el staking de las cartas de esta tabla."""
-    require_feature(settings.ENABLE_GAMEPLAY_TOKEN_REWARDS, "gameplay_token_rewards")
+    require_feature(settings.ENABLE_PASSIVE_TOKEN_REWARDS, "passive_token_rewards")
     return claim_staking_operation(board_id, verified_user_id, session)
 
 
@@ -143,7 +143,7 @@ def claim_all_boards_staking(
     verified_user_id: str = Depends(get_verified_user_id)
 ):
     """Reclama las Gemas Alga acumuladas por el staking de TODAS las tablas del usuario a la vez."""
-    require_feature(settings.ENABLE_GAMEPLAY_TOKEN_REWARDS, "gameplay_token_rewards")
+    require_feature(settings.ENABLE_PASSIVE_TOKEN_REWARDS, "passive_token_rewards")
     return claim_all_staking_operation(verified_user_id, session)
 
 

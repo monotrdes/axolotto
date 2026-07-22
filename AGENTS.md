@@ -5,10 +5,20 @@ This file routes AI agents to the right knowledge for the task at hand. CLAUDE.m
 ## Quick Reference
 
 - **Project overview & architecture** → `CLAUDE.md` (auto-loaded)
-- **Game design details** → `docs/GDD.md`
-- **VIP / economy design** → `docs/vip_club_design.md`
+- **Accepted product model / mandatory safety rules** → `docs/ADR-001-NON_GAMBLING_PRODUCT_MODEL.md`
+- **Current controls and release blockers** → `docs/IMPLEMENTATION_STATUS_2026-07-15.md`
+- **Integral audit** → `docs/AUDITORIA_INTEGRAL_2026-07-15.md`
+- **Legacy game/VIP/tokenomics docs** → `docs/completed/` (historical; ADR-001 wins on conflict)
 - **Latest handoff / state** → `HANDOFF_ANTIGRAVITY.md`
 - **Taskboard internals** → `tools/taskboard/.context_cache/taskboard.txt`
+
+## Mandatory Product Baseline
+
+`PRODUCT_MODE=non_gambling` means a strict free, non-economic baseline. Never
+enable or rebuild paid entries, prizes, jackpot, cashout, P2P, paid random
+rewards, passive yield, tokenized promotions or the legacy checkout in this
+mode. A future creator-commerce pilot requires new fixed-catalog routes, a fiat
+ledger, age/KYC/legal controls and a separately approved launch gate.
 
 ## Specialized Agents
 
@@ -16,14 +26,14 @@ The project defines these sub-agents in `.claude/agents/`. Invoke them for domai
 
 | Agent | File | When to use |
 |-------|------|-------------|
-| **backend-dev** | `.claude/agents/backend-dev.md` | FastAPI, SQLModel, Web3.py, bank/wallet, multiplayer, checkout |
-| **frontend-dev** | `.claude/agents/frontend-dev.md` | Next.js, React, Tailwind, Privy, Viem, MoonPay |
-| **contrato-dev** | `.claude/agents/contrato-dev.md` | Solidity, Foundry, contract deployment, ABIs |
-| **devops** | `.claude/agents/devops.md` | Docker, PM2, Nginx, Anvil, deploy scripts |
-| **economy-analyst** | `.claude/agents/economy-analyst.md` | Economy simulation, AXF/FRJ emission vs burn, VIP revenue |
+| **backend-dev** | `.claude/agents/backend-dev.md` | FastAPI, SQLModel, policy/account gates, free gameplay, future fixed catalog |
+| **frontend-dev** | `.claude/agents/frontend-dev.md` | Next.js, React, accessibility, Privy auth, fail-closed capability UI |
+| **contrato-dev** | `.claude/agents/contrato-dev.md` | Solidity, Foundry, custody/roles/invariants, gated ABIs/deployment |
+| **devops** | `.claude/agents/devops.md` | Docker, PM2, Nginx, Anvil, migrations and deployment safety |
+| **economy-analyst** | `.claude/agents/economy-analyst.md` | Liabilities, fixed sales, reserves, FRJ progression, creator economics |
 | **security-reviewer** | `.claude/agents/security-reviewer.md` | Security audit, auth checks, economic exploits |
-| **game-designer** | `.claude/agents/game-designer.md` | Game mechanics, balancing, GDD updates |
-| **qa-tester** | `.claude/agents/qa-tester.md` | Tests, Playwright E2E, pytest, simulation scripts |
+| **game-designer** | `.claude/agents/game-designer.md` | Free gameplay, progression and non-gambling mechanic design |
+| **qa-tester** | `.claude/agents/qa-tester.md` | pytest, Playwright, Foundry, migration and policy regressions |
 
 ## Context Files (for AI planning)
 

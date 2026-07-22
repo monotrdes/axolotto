@@ -214,7 +214,7 @@ def claim_vip_frj(
     session: Session = Depends(get_session),
     verified_user_id: str = Depends(get_verified_user_id),
 ):
-    require_feature(settings.ENABLE_GAMEPLAY_TOKEN_REWARDS, "gameplay_token_rewards")
+    require_feature(settings.ENABLE_PASSIVE_TOKEN_REWARDS, "passive_token_rewards")
     return _claim_vip_frj(session, verified_user_id)
 
 

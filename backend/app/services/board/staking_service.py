@@ -1,3 +1,4 @@
+from __future__ import annotations
 """Staking calculations — passive GAL generation, XP preservation, and card management."""
 import logging
 from datetime import datetime, timedelta
@@ -166,7 +167,7 @@ def return_staked_cards(
 
 def claim_staking_operation(board_id: int, user_id: str, session: Session) -> dict:
     """Reclama las Gemas Alga acumuladas por el staking de las cartas de esta tabla."""
-    require_feature(settings.ENABLE_GAMEPLAY_TOKEN_REWARDS, "gameplay_token_rewards")
+    require_feature(settings.ENABLE_PASSIVE_TOKEN_REWARDS, "passive_token_rewards")
     from fastapi import HTTPException
     from app.models.economy import Wallet, CurrencyType, TransactionType, TransactionLedger
     from app.services.bank_service import BankService
@@ -218,7 +219,7 @@ def claim_staking_operation(board_id: int, user_id: str, session: Session) -> di
 
 def claim_all_staking_operation(user_id: str, session: Session) -> dict:
     """Reclama las Gemas Alga acumuladas por el staking de TODAS las tablas del usuario a la vez."""
-    require_feature(settings.ENABLE_GAMEPLAY_TOKEN_REWARDS, "gameplay_token_rewards")
+    require_feature(settings.ENABLE_PASSIVE_TOKEN_REWARDS, "passive_token_rewards")
     from fastapi import HTTPException
     from app.models.economy import Wallet, CurrencyType, TransactionType, TransactionLedger
     from app.services.bank_service import BankService

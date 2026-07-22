@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { PrivyProvider } from "@privy-io/react-auth";
 import { polygonAmoy } from "viem/chains";
 import { ToastProvider } from "@/context/ToastContext";
+import { AccountCapabilitiesProvider } from "@/context/AccountCapabilitiesContext";
+import { ProductPolicyProvider } from "@/hooks/useProductPolicy";
 import PwaInstallBanner from "@/components/PwaInstallBanner";
 
 const IS_LOCAL = process.env.NEXT_PUBLIC_CHAIN_ID === "31337";
@@ -46,7 +48,9 @@ export default function PrivyProviderWrapper({
         }),
         embeddedWallets: {
           ethereum: {
-            createOnLogin: "all-users",
+            // El acceso al juego no debe crear una wallet. La vinculación
+            // explícita se habilitará sólo cuando la política por cuenta lo permita.
+            createOnLogin: "off",
           },
         },
         appearance: {
@@ -55,10 +59,14 @@ export default function PrivyProviderWrapper({
         },
       }}
     >
-      <ToastProvider>
-        {children}
-        <PwaInstallBanner />
-      </ToastProvider>
+      <AccountCapabilitiesProvider>
+        <ProductPolicyProvider>
+          <ToastProvider>
+            {children}
+            <PwaInstallBanner />
+          </ToastProvider>
+        </ProductPolicyProvider>
+      </AccountCapabilitiesProvider>
     </PrivyProvider>
   );
 }

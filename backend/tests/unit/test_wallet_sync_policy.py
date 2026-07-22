@@ -66,3 +66,31 @@ def test_assured_adult_still_needs_signed_wallet_link_flow(session):
     assert exc.value.status_code == 403
     assert exc.value.detail["capability"] == "can_use_embedded_wallet"
     assert user.wallet_address is None
+
+
+def test_sync_returns_complete_fail_closed_account_capabilities(session):
+    user = make_user(
+        session,
+        privy_did="did:privy:account_caps_contract",
+        wallet_address=None,
+    )
+
+    result = sync_user(
+        session,
+        user.privy_did,
+        user.email,
+        None,
+        user.privy_did,
+    )
+
+    assert result["account_capabilities"] == {
+        "can_play": True,
+        "age_assured": False,
+        "legal_consents_current": False,
+        "guardian_consent_required": False,
+        "can_use_embedded_wallet": False,
+        "can_purchase": False,
+        "can_use_marketplace": False,
+        "can_publish_for_sale": False,
+        "can_receive_payouts": False,
+    }

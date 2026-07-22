@@ -33,27 +33,53 @@ export interface CardItem {
 }
 
 export interface Axolotito {
-  id: number;
-  blockchain_token_id?: number;
+  id: number | string;
+  user_id?: string;
+  blockchain_token_id?: number | string;
   name: string;
   level: number;
-  skin_color: string;
-  gill_type: string;
-  eye_type: string;
-  mouth_type: string;
-  tail_type: string;
-  forehead_type: string;
-  limb_type: string;
-  stat_luck: number;
-  stat_focus: number;
-  stat_stamina: number;
-  stat_salinity: number;
-  energy_current: number;
+  skin_color?: string;
+  gill_type?: string;
+  eye_type?: string;
+  mouth_type?: string;
+  tail_type?: string;
+  forehead_type?: string;
+  limb_type?: string;
+  stat_luck?: number;
+  stat_focus?: number;
+  stat_stamina?: number;
+  stat_salinity?: number;
+  energy_current?: number;
+  status?: string;
+  sleep_expires_at?: string | null;
+  experience?: number;
+  loyalty_points?: number;
+  cpu_win_streak?: number;
+  is_frozen_by_vip?: boolean;
+  bot_budget_axf?: number;
+  escrow_balance_gal?: number;
+  wants_to_stop?: boolean;
+  bot_enabled?: boolean;
+  bot_loss_limit_axf?: number;
+  bot_profit_limit_axf?: number;
+  assigned_board_id?: number | null;
+  is_listed_for_sale?: boolean;
+  sale_price_gal?: number;
+  is_listed_for_rent?: boolean;
+  rent_fee_gal?: number;
+  rent_share_owner_pct?: number;
+  is_rented?: boolean;
+  renter_id?: string | null;
+  rent_expires_at?: string | null;
   dna_sequence?: string;
+  mentorship_count?: number;
+  is_main?: boolean;
   equipped_head_item_id?: number | null;
   equipped_eyes_item_id?: number | null;
   equipped_body_item_id?: number | null;
+  [key: string]: any;
 }
+
 
 export interface PlayerBoard {
   id: number;

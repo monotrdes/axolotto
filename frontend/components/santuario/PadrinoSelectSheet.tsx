@@ -5,12 +5,15 @@ import BottomSheet from '@/components/ui/BottomSheet';
 import { statColors } from '@/constants/santuario';
 import { obtenerEstiloHuevo } from '@/utils/santuario';
 
+import type { Axolotito } from '@/types/inventory';
+
 interface PadrinoSelectSheetProps {
   inc: any;
-  axolotitos: any[];
+  axolotitos: Axolotito[];
   onClose: () => void;
   onConfirm: (incId: number, padrinoId: number) => void;
 }
+
 
 const STAT_KEYS = [
   { key: 'luck', icon: '✨', label: 'Suerte' },
@@ -25,7 +28,7 @@ export default function PadrinoSelectSheet({
   onClose,
   onConfirm,
 }: PadrinoSelectSheetProps) {
-  const [chosenId, setChosenId] = useState<number | null>(null);
+  const [chosenId, setChosenId] = useState<number | string | null>(null);
   const estilos = obtenerEstiloHuevo(inc.name);
 
   const eligibleAxos = (axolotitos || []).filter(axo =>
@@ -33,7 +36,7 @@ export default function PadrinoSelectSheet({
     axo.status !== "sleeping"
   );
 
-  const chosenAxo = eligibleAxos.find(a => a.id === chosenId);
+  const chosenAxo = eligibleAxos.find(a => String(a.id) === String(chosenId));
   const transferPct = (chosenAxo?.level ?? 1) >= 20 ? 15 : 10;
 
   return (
@@ -196,7 +199,7 @@ export default function PadrinoSelectSheet({
                       <div className="space-y-1.5">
                         {STAT_KEYS.map(({ key, icon, label }) => {
                           const statKey = key === 'luck' ? 'stat_luck' : key === 'focus' ? 'stat_focus' : key === 'stamina' ? 'stat_stamina' : 'stat_salinity';
-                          const val = axo[statKey] ?? axo[key] ?? 0;
+                          const val = Number((axo as Record<string, any>)[statKey] ?? (axo as Record<string, any>)[key] ?? 0);
                           const maxVal = key === 'stamina' ? 200 : 100;
                           const inherited = (val * transferPct / 100).toFixed(1);
                           return (
@@ -244,7 +247,7 @@ export default function PadrinoSelectSheet({
         {chosenId !== null && chosenAxo && (
           <button
             type="button"
-            onClick={() => onConfirm(inc.id, chosenId)}
+            onClick={() => onConfirm(inc.id, Number(chosenId))}
             className="w-full py-4 rounded-2xl font-black uppercase text-sm tracking-widest bg-gradient-to-r from-purple-600 to-[#E4007C] hover:from-purple-500 hover:to-[#FF1493] text-white shadow-[0_0_25px_rgba(167,139,250,0.4)] active:scale-95 transition-all flex items-center justify-center gap-2"
           >
             <span>🐾</span>
