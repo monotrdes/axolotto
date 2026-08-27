@@ -31,12 +31,25 @@ export function detectQualityTier(): QualityTier {
   }
 
   const nav = navigator as Navigator & { deviceMemory?: number };
-  const memory = nav.deviceMemory ?? 4; // GB; Safari no lo expone → asumir medio
+
+  // Safari/iOS does not expose deviceMemory — treat as lite tier on touch devices
+  // (maxTouchPoints > 0 covers iPhone/iPad and Mac trackpad; Chrome Android exposes
+  //  deviceMemory so it only reaches here if deviceMemory is truly undefined)
+  if (nav.deviceMemory === undefined && navigator.maxTouchPoints > 0) {
+    return "ligera";
+  }
+
+  const memory = nav.deviceMemory ?? 4; // non-touch desktop without deviceMemory → assume mid
   const cores = navigator.hardwareConcurrency ?? 4;
 
   if (memory >= 6 && cores >= 6) return "alta";
   if (memory >= 3 && cores >= 4) return "media";
   return "ligera";
+}
+
+/** Returns true when the detected (or overridden) tier is "ligera". */
+export function isLiteTier(): boolean {
+  return detectQualityTier() === "ligera";
 }
 
 export const TIER_PROFILE: Record<

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useRef } from 'react';
 import { formatUnits } from 'viem';
@@ -23,6 +23,9 @@ export function useBlockchainEvents(
   const { enablePolling } = useRealtime();
 
   useEffect(() => {
+    // Chain event watchers are off by default — only enabled when
+    // NEXT_PUBLIC_ENABLE_CHAIN_EVENTS=1 (set in .env.local for local Anvil dev).
+    if (process.env.NEXT_PUBLIC_ENABLE_CHAIN_EVENTS !== '1') return;
     if (!walletAddress || !CONTRACT_ADDRESSES.FRIJOLITO || !enablePolling) return;
 
     const addr = walletAddress.toLowerCase() as `0x${string}`;

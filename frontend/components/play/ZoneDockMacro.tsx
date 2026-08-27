@@ -35,7 +35,7 @@ export default function ZoneDockMacro({
   const piramideActive = macro === "piramide";
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-40 overflow-visible bg-[#060610]/90 backdrop-blur-xl border-t border-white/5">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 overflow-visible bg-[#060610]/90 backdrop-blur-xl border-t border-white/5 pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-end justify-around px-1 pt-1 pb-2.5 max-w-xl mx-auto">
         {/* Santuario */}
         <MacroButton
