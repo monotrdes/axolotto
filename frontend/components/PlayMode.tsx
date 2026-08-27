@@ -27,11 +27,12 @@ type GameView =
   | 'board-select'
   | 'budget'
   | 'sala-select'
+  | 'solo-sala'
   | 'game'
   | 'playing'
   | 'settling';
 
-type GameMode = 'cpu' | 'multi';
+type GameMode = 'cpu' | 'multi' | 'solo';
 
 interface SavedBudget {
   budget: number;
@@ -97,6 +98,9 @@ export default function PlayMode({
   const [budget,           setBudget]           = useState(100);
   const [lossLimitPct,     setLossLimitPct]     = useState(30);
   const [profitLimitPct,   setProfitLimitPct]   = useState(50);
+
+  // ── Solo mode state ─────────────────────────────────────────────────────────
+  const [soloRoomId,     setSoloRoomId]     = useState<number | null>(null);
 
   // ── UI state ─────────────────────────────────────────────────────────────────
   const [errorMsg,       setErrorMsg]       = useState<string | null>(null);
@@ -199,7 +203,7 @@ export default function PlayMode({
   useEffect(() => {
     try {
       const saved = localStorage.getItem('axolotto_last_game_mode') as GameMode | null;
-      if (saved === 'cpu' || saved === 'multi') setGameMode(saved);
+      if (saved === 'cpu' || saved === 'multi' || saved === 'solo') setGameMode(saved);
     } catch { /* ignore */ }
   }, []);
 
@@ -244,7 +248,7 @@ export default function PlayMode({
 
   // Intercept browser back button during active game OR wizard to avoid losing state
   useEffect(() => {
-    const wizardViews: GameView[] = ['mode-select', 'board-select', 'budget', 'sala-select', 'game'];
+    const wizardViews: GameView[] = ['mode-select', 'board-select', 'budget', 'sala-select', 'solo-sala', 'game'];
     // Always block back when a game session is active (any view)
     // Also block back inside wizard views (normal navigation)
     const shouldBlock = isGameSessionActive || wizardViews.includes(gameView);
@@ -402,6 +406,29 @@ export default function PlayMode({
     }
   };
 
+  const handleSoloRegister = async () => {
+    if (!selectedAxo || !singleBoardId) {
+      setErrorMsg('Selecciona una tabla primero.');
+      return;
+    }
+    setSaving(true);
+    setErrorMsg(null);
+    try {
+      const headers = token ? { Authorization: `Bearer ${token}` } : {};
+      const res = await axios.post(
+        `${API_BASE}/multiplayer/solo`,
+        { axolotito_id: selectedAxo.id, board_id: singleBoardId, room_key: selectedRoom },
+        { headers }
+      );
+      setSoloRoomId(res.data.room_id);
+      navigate('playing');
+    } catch (err: any) {
+      setErrorMsg(err.response?.data?.detail ?? 'Error al crear partida solo.');
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSettle = async () => {
     if (!selectedAxo) return;
     setSettling(true);
@@ -482,14 +509,18 @@ export default function PlayMode({
   // axo-select is now the entry point — no dots there
   // dots start at mode-select (step 0) once axo is chosen
   const cpuSteps   = ['Modo', 'Tabla'];
+  const soloSteps  = ['Modo', 'Tabla', 'Sala'];
   const multiSteps = ['Modo', 'Tablas', 'Presupuesto', 'Sala'];
+
+  const activeSteps = gameMode === 'cpu' ? cpuSteps : gameMode === 'solo' ? soloSteps : multiSteps;
 
   const wizardConfig: Record<GameView, { steps: string[]; current: number; showDots: boolean } | null> = {
     'axo-select':  null,
-    'mode-select': { steps: gameMode === 'cpu' ? cpuSteps : multiSteps, current: 0, showDots: true },
-    'board-select':{ steps: gameMode === 'cpu' ? cpuSteps : multiSteps, current: 1, showDots: true },
-    'budget':      { steps: multiSteps, current: 2, showDots: true },
-    'sala-select': { steps: multiSteps, current: 3, showDots: true },
+    'mode-select': { steps: activeSteps, current: 0, showDots: true },
+    'board-select':{ steps: activeSteps, current: 1, showDots: true },
+    'budget':      { steps: multiSteps,  current: 2, showDots: true },
+    'sala-select': { steps: multiSteps,  current: 3, showDots: true },
+    'solo-sala':   { steps: soloSteps,   current: 2, showDots: true },
     'game':        null,
     'playing':     null,
     'settling':    null,
@@ -502,6 +533,7 @@ export default function PlayMode({
     if (gameView === 'board-select') return navigate('mode-select', 'back');
     if (gameView === 'budget')       return navigate('board-select','back');
     if (gameView === 'sala-select')  return navigate('budget',      'back');
+    if (gameView === 'solo-sala')    return navigate('board-select','back');
     if (gameView === 'game')         return navigate('board-select','back');
   };
 
@@ -618,7 +650,7 @@ export default function PlayMode({
             multiplier={multiplier}
             onMultiplierChange={setMultiplier}
             onPlay={() => navigate('game')}
-            onContinue={() => navigate('budget')}
+            onContinue={() => gameMode === 'solo' ? navigate('solo-sala') : navigate('budget')}
             error={errorMsg}
             onClearError={() => setErrorMsg(null)}
           />
@@ -658,6 +690,76 @@ export default function PlayMode({
           />
         )}
 
+        {/* ── solo-sala ─────────────────────────────────────────────────────── */}
+        {/* Step 2 for solo mode: simplified room picker — always manual, no budget */}
+        {gameView === 'solo-sala' && (
+          <div className="space-y-4">
+            <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">Elige tu Sala</h3>
+            <div className="grid grid-cols-2 gap-4">
+              {/* Rookie */}
+              <button
+                type="button"
+                onClick={() => setSelectedRoom('rookie')}
+                className={`p-5 rounded-2xl border text-left transition-all ${
+                  selectedRoom === 'rookie'
+                    ? 'bg-slate-900 border-indigo-500/80 shadow-[0_0_20px_rgba(99,102,241,0.2)]'
+                    : 'bg-slate-900/40 border-slate-800 hover:border-indigo-500/40'
+                }`}
+              >
+                <span className="text-[9px] font-black uppercase tracking-widest text-indigo-300 block mb-1">Novatos</span>
+                <span className="text-base font-black text-white block">Charco de Novatos</span>
+                <p className="text-[9px] text-slate-500 mt-1">Entrada: 10 FRJ · Premio: 35 FRJ</p>
+                {selectedRoom === 'rookie' && (
+                  <div className="mt-2 w-5 h-5 rounded-full bg-indigo-500 flex items-center justify-center">
+                    <span className="text-white text-[9px] font-black">✓</span>
+                  </div>
+                )}
+              </button>
+              {/* Champion */}
+              <button
+                type="button"
+                onClick={() => setSelectedRoom('champion')}
+                className={`p-5 rounded-2xl border text-left transition-all ${
+                  selectedRoom === 'champion'
+                    ? 'bg-slate-900 border-pink-500/80 shadow-[0_0_20px_rgba(244,63,94,0.2)]'
+                    : 'bg-slate-900/40 border-slate-800 hover:border-pink-500/40'
+                }`}
+              >
+                <span className="text-[9px] font-black uppercase tracking-widest text-pink-300 block mb-1">Pro</span>
+                <span className="text-base font-black text-white block">Fosa del Campeón</span>
+                <p className="text-[9px] text-slate-500 mt-1">Entrada: 50 FRJ · Premio: 200 FRJ</p>
+                {selectedRoom === 'champion' && (
+                  <div className="mt-2 w-5 h-5 rounded-full bg-pink-500 flex items-center justify-center">
+                    <span className="text-white text-[9px] font-black">✓</span>
+                  </div>
+                )}
+              </button>
+            </div>
+            <div className="bg-teal-950/30 border border-teal-500/20 rounded-xl px-3 py-2 text-[10px] text-teal-300 font-bold flex items-center gap-2">
+              <span>🎤</span> Modo en vivo — tú marcas las cartas y gritas ¡Lotería! en tiempo real con bots.
+            </div>
+            {errorMsg && (
+              <div className="bg-red-950/50 border border-red-500/30 text-red-300 text-[10px] font-bold rounded-xl p-2.5">
+                {errorMsg}
+              </div>
+            )}
+            <button
+              onClick={handleSoloRegister}
+              disabled={saving}
+              className="w-full py-4 bg-gradient-to-r from-teal-600 to-indigo-600 hover:from-teal-500 hover:to-indigo-500 disabled:from-slate-800 disabled:to-slate-900 disabled:text-slate-500 text-white font-black text-xl uppercase tracking-widest rounded-2xl transition-all shadow-[0_0_30px_rgba(20,184,166,0.4)] active:scale-[0.97] flex items-center justify-center gap-3 border border-white/5"
+            >
+              {saving ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Creando sala...
+                </>
+              ) : (
+                <>🎤 CANTAR EN VIVO</>
+              )}
+            </button>
+          </div>
+        )}
+
         {/* ── game (CPU) ────────────────────────────────────────────────────── */}
         {/* key={cpuSimKey} causes a clean remount when "Jugar Otra Vez" is     */}
         {/* pressed — same axo/board/room, phase resets to 'loading'             */}
@@ -695,7 +797,21 @@ export default function PlayMode({
 
         {/* ── playing ───────────────────────────────────────────────────────── */}
         {gameView === 'playing' && selectedAxo && (
-          activeGame?.active && activeGame?.play_mode === "manual" ? (
+          soloRoomId ? (
+            // Solo interactivo: room created by POST /multiplayer/solo
+            <ManualGameWrapper
+              roomId={soloRoomId}
+              axolotitoId={selectedAxo.id}
+              token={token}
+              playMode="manual"
+              onDone={() => {
+                setSoloRoomId(null);
+                recargarSaldos();
+                loadData();
+                navigate('axo-select');
+              }}
+            />
+          ) : activeGame?.active && activeGame?.play_mode === "manual" ? (
             <ManualGameWrapper
               roomId={activeGame.room_id}
               axolotitoId={activeGame.axolotito_id}
