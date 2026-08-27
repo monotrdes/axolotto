@@ -16,13 +16,20 @@ import { Lock } from 'lucide-react';
 import Image from 'next/image';
 import { useState } from 'react';
 
+// Axolotto deck — 54 cartas únicas (emojis acordes al nombre real de cada carta)
 export const LOTERIA_EMOJI: Record<number, string> = {
-   1:'🐓',  2:'😈',  3:'👰',  4:'🎩',  5:'☂️',  6:'🧜',  7:'🪜',  8:'🍾',  9:'🛢️', 10:'🌳',
-  11:'🍈', 12:'🤺', 13:'🧢', 14:'💀', 15:'🍐', 16:'🚩', 17:'🪕', 18:'🎻', 19:'🦩', 20:'🐦',
-  21:'✋', 22:'🥾', 23:'🌙', 24:'🦜', 25:'🍺', 26:'🧒', 27:'❤️', 28:'🍉', 29:'🥁', 30:'🦐',
-  31:'🏹', 32:'🎺', 33:'🕷️', 34:'🪖', 35:'⭐', 36:'🍳', 37:'🌎', 38:'🪶', 39:'🌵', 40:'🦂',
-  41:'🌹', 42:'☠️', 43:'🔔', 44:'🏺', 45:'🦌', 46:'☀️', 47:'👑', 48:'🛶', 49:'🌲', 50:'🐟',
-  51:'🌴', 52:'🪴', 53:'🎵', 54:'🐸',
+  // 01-El Axolotl  02-El Diablito   03-La Jefa    04-El Godin     05-La Piñata   06-La Tlanchana  07-El Trompo   08-La Botella   09-El Molcajete  10-El Chilaquil
+   1:'🦎',  2:'😈',  3:'👑',  4:'💼',  5:'🪅',  6:'🧜',  7:'🌀',  8:'🍾',  9:'🥣', 10:'🍳',
+  // 11-El Aguacate  12-El Luchador   13-El Sombrero 14-La Catrina  15-El Maíz     16-La Bandera    17-El Acordeón 18-La Chancla   19-El Firulais   20-El Michi
+  11:'🥑', 12:'🤼', 13:'👒', 14:'💀', 15:'🌾', 16:'🇲🇽', 17:'🪗', 18:'🩴', 19:'🐕', 20:'🐱',
+  // 21-El Chacmool  22-Los Tenis     23-La Luna     24-El Colibrí  25-La Caguama  26-El Café       27-El Corazón  28-La Salsa     29-El Chamoy     30-El Aguachile
+  21:'🗿', 22:'👟', 23:'🌙', 24:'🐦', 25:'🐢', 26:'☕', 27:'❤️', 28:'🌶️', 29:'🍬', 30:'🦐',
+  // 31-El Papel Picado  32-El Músico  33-La Araña   34-El Alebrije 35-La Estrella 36-El Pan        37-El Tlacuache 38-El Taco     39-El Nopal      40-El Alacrán
+  31:'🎊', 32:'🎺', 33:'🕷️', 34:'🐉', 35:'⭐', 36:'🍞', 37:'🐀', 38:'🌮', 39:'🌵', 40:'🦂',
+  // 41-La Rosa      42-La Calavera   43-La Campana  44-El Cantarito 45-El Cacomixtle 46-El Sol     47-El Penacho  48-La Chalupa   49-El Vocho      50-El Pejelagarto
+  41:'🌹', 42:'☠️', 43:'🔔', 44:'🏺', 45:'🦝', 46:'☀️', 47:'🪶', 48:'🛶', 49:'🚗', 50:'🐟',
+  // 51-La Cobija    52-La maceta     53-El Elote    54-La Botarga
+  51:'🧣', 52:'🪴', 53:'🌽', 54:'🤡',
 };
 
 export const CARD_IMAGE: Record<number, string> = {

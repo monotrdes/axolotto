@@ -1,5 +1,7 @@
 "use client";
 import React, { useState } from 'react';
+
+const ENABLE_CRYPTO = process.env.NEXT_PUBLIC_ENABLE_CRYPTO === 'true';
 import { X, ChevronRight } from 'lucide-react';
 import HoldButton from '@/components/ui/HoldButton';
 import BottomSheet from '@/components/ui/BottomSheet';
@@ -97,28 +99,30 @@ export default function OfficialTab({
           </div>
         </div>
 
-        {/* Recargar AXF con cripto — único botón en El Banco */}
-        <button
-          onClick={() => setCryptoCheckoutOpen(true)}
-          className="w-full flex items-center justify-between bg-gradient-to-r from-purple-950/40 via-[#1a0a2e]/60 to-purple-950/40 hover:via-purple-950/50 border border-purple-500/25 hover:border-purple-500/50 rounded-2xl p-3.5 transition-all duration-300 group active:scale-[0.98]"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center text-xl shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform shrink-0">
-              💎
-            </div>
-            <div className="text-left">
-              <div className="text-[11px] font-black text-white uppercase tracking-wide">
-                Recargar AXF con cripto
+        {/* Recargar AXF con cripto — visible solo si NEXT_PUBLIC_ENABLE_CRYPTO=true */}
+        {ENABLE_CRYPTO && (
+          <button
+            onClick={() => setCryptoCheckoutOpen(true)}
+            className="w-full flex items-center justify-between bg-gradient-to-r from-purple-950/40 via-[#1a0a2e]/60 to-purple-950/40 hover:via-purple-950/50 border border-purple-500/25 hover:border-purple-500/50 rounded-2xl p-3.5 transition-all duration-300 group active:scale-[0.98]"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center text-xl shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform shrink-0">
+                💎
               </div>
-              <div className="text-[9px] text-slate-500">
-                Paga USDC · Recibe Axofichas al instante
+              <div className="text-left">
+                <div className="text-[11px] font-black text-white uppercase tracking-wide">
+                  Recargar AXF con cripto
+                </div>
+                <div className="text-[9px] text-slate-500">
+                  Paga USDC · Recibe Axofichas al instante
+                </div>
               </div>
             </div>
-          </div>
-          <div className="w-7 h-7 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all shrink-0">
-            <ChevronRight size={14} />
-          </div>
-        </button>
+            <div className="w-7 h-7 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all shrink-0">
+              <ChevronRight size={14} />
+            </div>
+          </button>
+        )}
 
         {/* Los FRJ ya no se compran — se ganan jugando */}
         <div className="mt-3 rounded-xl bg-amber-950/20 border border-amber-500/20 p-3">
@@ -741,8 +745,8 @@ export default function OfficialTab({
         </div>
       </BottomSheet>
 
-      {/* CryptoCheckout */}
-      {cryptoCheckoutOpen && (
+      {/* CryptoCheckout — solo cuando flag habilitado */}
+      {ENABLE_CRYPTO && cryptoCheckoutOpen && (
         <CryptoCheckout
           userId={userId}
           token={token}
