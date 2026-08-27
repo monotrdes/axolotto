@@ -1,7 +1,7 @@
 ---
 name: devops
 description: Use this agent for infrastructure, deployment, and environment tasks: Docker Compose configuration, reiniciar.sh script, deploy_local.sh, Anvil/Foundry setup, PM2 process management, environment variable files (.env, .env.local), port conflicts, container logs, and deploying contracts to Plasma Testnet. Invoke when the stack won't start, containers are crashing, ports are blocked, or when setting up a new environment.
-model: deepseek-v4-pro[1m]
+model: claude-sonnet-4-6
 specialization: simulation_math
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---

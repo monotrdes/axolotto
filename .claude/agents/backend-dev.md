@@ -1,7 +1,7 @@
-﻿---
+---
 name: backend-dev
 description: Use this agent for all backend work: FastAPI endpoints, SQLModel models, Alembic migrations, business logic services, Web3.py blockchain integration, wallet/bank operations, game room scheduling, multiplayer logic, checkout flows, VIP system, and database query optimization. Also invoke when touching backend/.env, docker-compose.yaml backend service, or any Python file under backend/. Specializes in the dual-currency economy engine, concurrency with SELECT FOR UPDATE, and Privy JWT auth.
-model: deepseek-v4-pro[1m]
+model: claude-opus-4-8
 specialization: simulation_math
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
