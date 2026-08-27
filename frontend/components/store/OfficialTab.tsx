@@ -7,6 +7,15 @@ import HoldButton from '@/components/ui/HoldButton';
 import BottomSheet from '@/components/ui/BottomSheet';
 import CryptoCheckout from '@/components/CryptoCheckout';
 import type { StoreItem } from '@/types/store';
+import { useToast } from '@/context/ToastContext';
+import { API_BASE } from '@/lib/api';
+
+const MP_PACKS: Array<{ axf: number; mxn: number; best?: boolean }> = [
+  { axf: 50,   mxn: 100  },
+  { axf: 150,  mxn: 300  },
+  { axf: 400,  mxn: 800  },
+  { axf: 1000, mxn: 2000, best: true },
+];
 
 interface OfficialTabProps {
   items: StoreItem[];
@@ -53,6 +62,41 @@ export default function OfficialTab({
   // Bazar del Cenote: decoraciones de cueva comprables con FRJ
   const [decorDrawerAbierto, setDecorDrawerAbierto] = useState(false);
   const decoraciones = items.filter((i) => i.item_type?.toUpperCase() === 'CAVE_ITEM');
+
+  // Mercado Pago checkout
+  const { toast } = useToast();
+  const [mpLoading, setMpLoading] = useState<number | null>(null);
+
+  const handleMpCheckout = async (pack_axf: number) => {
+    if (!token) { toast.error('Inicia sesion para comprar'); return; }
+    if (mpLoading !== null) return;
+    setMpLoading(pack_axf);
+    try {
+      const res = await fetch(`${API_BASE}/payments/checkout/mercadopago`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ pack_axf }),
+      });
+      if (res.status === 503) {
+        toast.error('Pagos no disponibles todavia');
+        setMpLoading(null);
+        return;
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        toast.error((err as any).detail || 'Error al iniciar el pago');
+        setMpLoading(null);
+        return;
+      }
+      const data = await res.json();
+      try { localStorage.setItem(`mp_order_${data.order_ref}`, JSON.stringify({ pack_axf })); } catch {}
+      window.location.href = data.checkout_url;
+      // Button stays in loading state — page will redirect
+    } catch {
+      toast.error('Error de conexion');
+      setMpLoading(null);
+    }
+  };
 
   const ocupadosTotal = (totalEggsInInventory ?? 0) + (totalAxolotitosHatched ?? 0);
   const sinNidosGlobal =
@@ -130,6 +174,59 @@ export default function OfficialTab({
             🪙 Los Frijolitos (FRJ) ya no están a la venta.
             Gánalos participando en partidas, reclamando tu recompensa diaria
             o mediante el staking de tus Axolotitos en el Cenote.
+          </p>
+        </div>
+
+        {/* === COMPRAR AXOFICHAS — Mercado Pago === */}
+        <div className="mt-4 pt-4 border-t border-yellow-500/20">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-sm">💳</span>
+            <span className="text-xs font-black text-yellow-300 uppercase tracking-wide">
+              Comprar Axofichas
+            </span>
+            <span className="text-[9px] text-slate-500">· Mercado Pago</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {MP_PACKS.map((pack) => (
+              <div
+                key={pack.axf}
+                className={`relative flex flex-col gap-2 rounded-2xl p-3 border ${
+                  pack.best
+                    ? 'bg-yellow-950/20 border-yellow-500/40 shadow-[0_0_12px_rgba(234,179,8,0.10)]'
+                    : 'bg-slate-900/60 border-slate-800/70'
+                }`}
+              >
+                {pack.best && (
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-yellow-500 text-slate-950 font-black text-[7px] px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap border border-yellow-300/50">
+                    Mejor valor
+                  </span>
+                )}
+                <div className="text-center pt-1">
+                  <div className="text-yellow-400 font-black text-xl leading-none">
+                    💎 {pack.axf}
+                  </div>
+                  <div className="text-[9px] text-slate-500 font-semibold">AXF</div>
+                  <div className="text-white font-bold text-sm mt-1">
+                    ${pack.mxn} MXN
+                  </div>
+                </div>
+                <button
+                  onClick={() => { void handleMpCheckout(pack.axf); }}
+                  disabled={mpLoading !== null}
+                  aria-label={`Comprar ${pack.axf} AXF por $${pack.mxn} MXN con Mercado Pago`}
+                  className="w-full py-2 bg-gradient-to-r from-[#009EE3] to-[#00C8E0] hover:from-[#007EC0] hover:to-[#009EE3] text-white font-black text-[9px] uppercase tracking-wide rounded-xl transition-all active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-1 shadow-sm"
+                >
+                  {mpLoading === pack.axf ? (
+                    <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <>💳 Pagar</>
+                  )}
+                </button>
+              </div>
+            ))}
+          </div>
+          <p className="text-[9px] text-slate-600 text-center mt-2 leading-relaxed">
+            Tarjeta · SPEI · OXXO · Transferencia — via Mercado Pago
           </p>
         </div>
       </div>

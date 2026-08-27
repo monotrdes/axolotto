@@ -173,6 +173,13 @@ class Settings(BaseSettings):
     PAYMENT_WEBHOOK_SECRET: str = "axolotto_dev_webhook_secret"  # HMAC webhooks pasarela
     P2P_QUARANTINE_HOURS: int = 72           # cuarentena AXF_Earned (§4 AML)
 
+    # ── Mercado Pago Checkout Pro (rail de dinero-in MX: tarjeta/SPEI/OXXO) ──
+    # Si MP_ACCESS_TOKEN está vacío, los endpoints MP responden 503 (fail-safe).
+    MP_ACCESS_TOKEN: str = ""                # credencial privada de la app MP
+    MP_WEBHOOK_SECRET: str = ""              # clave secreta para firmar x-signature
+    MP_BACK_URL_BASE: str = ""               # ej. https://axolot.to/play (back_urls)
+    MP_NOTIFICATION_URL: str = ""            # ej. https://api.axolot.to/api/v1/payments/webhook/mercadopago
+
     # ── Auth & Admin ──────────────────────────────────────────────────────────
     # Privy App ID for JWT Verification
     PRIVY_APP_ID: Optional[str] = None

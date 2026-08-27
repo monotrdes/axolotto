@@ -490,6 +490,56 @@ export default function Home() {
     }
   };
 
+  // ── Mercado Pago return handling ───────────────────────────────────────────
+  const mpHandledRef = useRef(false);
+  useEffect(() => {
+    if (mpHandledRef.current || !accessToken || !authenticated) return;
+    const params = new URLSearchParams(window.location.search);
+    const mpStatus = params.get('mp_status');
+    const orderRef = params.get('order_ref');
+    if (!mpStatus || !orderRef) return;
+    mpHandledRef.current = true;
+    history.replaceState({}, '', window.location.pathname);
+
+    if (mpStatus === 'failure') {
+      toast.error('Pago cancelado');
+      return;
+    }
+
+    // success or pending — poll until approved/failed or timeout (~2 min)
+    toast.info('Procesando tu pago...');
+    let packAxf: number | null = null;
+    try { const d = localStorage.getItem(`mp_order_${orderRef}`); if (d) packAxf = JSON.parse(d).pack_axf; } catch {}
+
+    let tries = 0;
+    const iv = setInterval(async () => {
+      tries++;
+      if (tries > 40) { // 40 x 3s = 2 min
+        clearInterval(iv);
+        toast.info('Tu pago OXXO/SPEI puede tardar horas — se acreditara automaticamente al confirmarse');
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/payments/order/${orderRef}/status`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const data: { status: string } = await res.json();
+        if (data.status === 'approved') {
+          clearInterval(iv);
+          toast.ok(packAxf ? `Pago aprobado +${packAxf} AXF acreditadas` : 'Pago aprobado — tus AXF fueron acreditadas');
+          actualizarSaldosSilencioso();
+          try { localStorage.removeItem(`mp_order_${orderRef}`); } catch {}
+        } else if (data.status === 'failed') {
+          clearInterval(iv);
+          toast.error('Tu pago no pudo procesarse');
+        }
+      } catch { /* network error, keep polling */ }
+    }, 3000);
+
+    return () => clearInterval(iv);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessToken, authenticated]);
+
   const walletAddress = (() => {
     if (!user) return undefined;
     if (user.wallet?.address) return user.wallet.address;
