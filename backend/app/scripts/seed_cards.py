@@ -57,11 +57,15 @@ def seed_cartas():
         "El diablito": Rarity.RARE,
     }
 
+    # Tier Mítico (Fase 2): se asigna por numero_loteria — estable ante renombres del mazo.
+    # #1 El Axolotl · #6 La Tlanchana (aka "La sirena") · #21 El Chacmool (aka "La mano")
+    mythic_numeros = {1, 6, 21}
+
     print("Iniciando la siembra/actualización de la Lotería Axolotto...")
     
     with Session(engine) as session:
         for i, nombre in enumerate(nombres_cartas):
-            rarity = rarities_map.get(nombre, Rarity.COMMON)
+            rarity = Rarity.MYTHIC if (i + 1) in mythic_numeros else rarities_map.get(nombre, Rarity.COMMON)
             existing = session.exec(
                 select(ItemCatalog)
                 .where(ItemCatalog.item_type == ItemType.CARD)

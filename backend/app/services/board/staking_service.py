@@ -50,7 +50,8 @@ def get_board_hourly_rate(board: PlayerBoard, session: Session) -> float:
         Rarity.COMMON: 0.05,
         Rarity.RARE: 0.15,
         Rarity.EPIC: 0.40,
-        Rarity.LEGENDARY: 1.00
+        Rarity.LEGENDARY: 1.00,
+        Rarity.MYTHIC: 2.50
     }
 
     total_bonus = 0.0

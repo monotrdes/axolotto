@@ -201,6 +201,13 @@ def forge_card(session: Session, user_id: str, target_card_id: int) -> dict:
         gal_cost = 3000.0
         frag_field = "frag_legendario"
 
+    # Rarezas sin fragmentos propios (ej. Mítica) no son forjables.
+    if not frag_field:
+        raise HTTPException(
+            status_code=400,
+            detail="Esta carta no se puede forjar: su rareza no tiene fragmentos asociados."
+        )
+
     wallet = BankService.get_or_create_wallet(session, user_id, for_update=True)
 
     user_frags = getattr(wallet, frag_field)

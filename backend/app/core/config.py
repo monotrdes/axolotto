@@ -59,6 +59,20 @@ for _tier, _cfg in VIP_CONFIG.items():
     _cfg.setdefault("jackpot_bonus", _cfg.get("jackpot_bonus_bps", 0) / 10000.0)
     _cfg.setdefault("multiplayer_discount", _cfg.get("multiplayer_discount_bps", 0) / 10000.0)
 
+# ── RARITY_DROP_WEIGHTS: pesos de drop por rareza impresa ────────────────
+# Peso relativo de cada tier del enum estático `Rarity` (models/items.py) al
+# repartir cartas de un sobrecito. Sampling ponderado SIN reemplazo: cuanto
+# mayor el peso, más probable el pick. Una carta sin rareza mapeada cae al
+# peso de "common". NO confundir con la rareza dinámica por escasez de
+# mercado (services/rarity_service.py), que es solo de display.
+RARITY_DROP_WEIGHTS: Dict[str, int] = {
+    "common": 100,
+    "rare": 40,
+    "epic": 12,
+    "legendary": 3,
+    "mythic": 1,
+}
+
 # ── Helpers de conversión frontend ↔ backend (VULN-06) ───────────────────
 # El frontend envía/recibe montos en unidades humanas (float/string).
 # El backend almacena en unidad mínima entera.
@@ -198,11 +212,13 @@ class Settings(BaseSettings):
     RECYCLE_TICKETS_RARE: int = 9
     RECYCLE_TICKETS_EPIC: int = 30
     RECYCLE_TICKETS_LEGENDARY: int = 100
+    RECYCLE_TICKETS_MYTHIC: int = 250
     # Costo en tickets para canjear 1 carta específica del catálogo.
     REDEEM_COST_COMMON: int = 15
     REDEEM_COST_RARE: int = 45
     REDEEM_COST_EPIC: int = 150
     REDEEM_COST_LEGENDARY: int = 500
+    REDEEM_COST_MYTHIC: int = 1250
     # Dirección del ReciclonVault — contrato de custodia para cartas recicladas.
     # Si está vacío, las cartas recicladas solo se borran de la DB (sin on-chain).
     RECICLON_VAULT_ADDRESS: str = ""
