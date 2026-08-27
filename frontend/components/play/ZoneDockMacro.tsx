@@ -15,13 +15,14 @@ interface ZoneDockMacroProps {
   onNavigate: (tab: TabId, zone: string) => void;
 }
 
-type MacroId = "santuario" | "piramide" | "tianguis";
+type MacroId = "santuario" | "piramide" | "tianguis" | "gana";
 
 function activeMacro(tab: TabId): MacroId | null {
   if (tab === "santuario" || tab === "criadero" || tab === "axolotitos" || tab === "amigos")
     return "santuario";
   if (tab === "tienda") return "tianguis";
   if (tab === "jugar" || tab === "rankings" || tab === "gashapon") return "piramide";
+  if (tab === "gana") return "gana";
   return null; // mochila/cartas/tablas — overlay sin macrozona propia
 }
 
@@ -87,6 +88,16 @@ export default function ZoneDockMacro({
           glow="rgba(255,107,53,0.5)"
           isActive={macro === "tianguis"}
           onClick={() => onNavigate("tienda", "tianguis")}
+        />
+
+        {/* Gana FRJ */}
+        <MacroButton
+          emoji="💰"
+          label="Gana"
+          color="#F59E0B"
+          glow="rgba(245,158,11,0.5)"
+          isActive={macro === "gana"}
+          onClick={() => onNavigate("gana", "tianguis")}
         />
       </div>
     </nav>

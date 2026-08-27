@@ -10,6 +10,7 @@ import { useBlockchainEvents } from "@/hooks/useBlockchainEvents";
 import { useToast } from "@/context/ToastContext";
 
 import AxolottoStore from "@/components/Store";
+import EarnHub from "@/components/EarnHub";
 import Inventory from "@/components/Inventory";
 import Santuario from "@/components/Santuario";
 import PlayMode from "@/components/PlayMode";
@@ -1149,6 +1150,16 @@ export default function Home() {
                   token={accessToken}
                   recargarSaldos={actualizarSaldosSilencioso}
                   balances={datosBanco || { frijolitos: 0 }}
+                />
+              )}
+              {tabActiva === 'gana' && (
+                <EarnHub
+                  token={accessToken}
+                  userId={user?.id || ""}
+                  onNavigate={(tab) => {
+                    safeSetTab(tab);
+                    setPanelVisible(true);
+                  }}
                 />
               )}
             </div>
