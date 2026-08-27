@@ -265,6 +265,14 @@ class MultiplayerService:
                     if all(_is_mock(r) for r in regs):
                         continue
 
+                # ── Modo manual / sesión WS viva: el scheduler NO auto-simula ──
+                # Si algún jugador eligió modo manual, o ya existe una sesión de
+                # tiempo real para la sala, arrancarla aquí provocaría una carrera
+                # (doble arranque: simulación AFK + partida WebSocket).
+                from app.services.ws_manager import ws_manager  # import local: evita ciclo
+                if any(r.play_mode == "manual" for r in regs) or ws_manager.get_session(room.id):
+                    continue
+
                 # Condiciones para iniciar la partida:
                 # 1. Capacidad máxima alcanzada (30 tablas)
                 # 2. Timeout (30 segundos) con al menos 1 tabla (permite juego en solitario)

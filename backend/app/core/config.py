@@ -210,6 +210,17 @@ class Settings(BaseSettings):
     # False = solo DB (default). True = enqueua ChainOutbox para transferir cartas al vault.
     RECICLON_ONCHAIN_ENABLED: bool = False
 
+    # ── ChainOutbox (en pausa / mothballed) ───────────────────────────────────
+    # False = no hay worker agendado que despache las entradas on-chain.
+    # Las entradas se siguen creando para auditoría, pero quedan 'pending'.
+    CHAIN_OUTBOX_ENABLED: bool = False
+
+    # ── Schema truth: Alembic gana ────────────────────────────────────────────
+    # El DDL imperativo de main.py (create_all + ALTER TABLE guardados) queda
+    # apagado por defecto. Un deploy limpio debe correr `alembic upgrade head`.
+    # Poner en True solo para entornos legacy sin migraciones aplicadas.
+    RUN_LEGACY_STARTUP_DDL: bool = False
+
     # ── Dev Corcholata Auto-Reward ────────────────────────────────────────────
     # Movido a backend/app/api/v1/endpoints/dev.py como constantes del módulo.
     # Importar desde ahí si se necesita en modo local:

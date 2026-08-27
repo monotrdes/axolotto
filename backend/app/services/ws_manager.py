@@ -510,8 +510,8 @@ class GameWSManager:
                 await self._end_game(room_id, winner_axo_id=player.axolotito_id)
                 return
 
-        # Grito inválido — penalización
-        await self._send_error(player, "¡Lotería inválida! No has completado una línea o cuadrito. Penalización: -5 FRJ.")
+        # Grito inválido — sin penalización económica
+        await self._send_error(player, "¡Lotería inválida! No has completado una línea o cuadrito.")
 
     async def handle_use_hint(self, room_id: int, user_id: str) -> None:
         """El jugador usa una pista visual (Focus stat)."""

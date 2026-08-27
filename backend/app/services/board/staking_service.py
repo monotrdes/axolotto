@@ -167,7 +167,7 @@ def claim_staking_operation(board_id: int, user_id: str, session: Session) -> di
     from fastapi import HTTPException
     from app.models.economy import Wallet, CurrencyType, TransactionType, TransactionLedger
     from app.services.bank_service import BankService
-    from app.core.config import frj_to_display
+    from app.core.config import frj_to_display, frj_to_internal
 
     user = session.exec(select(User).where(User.privy_did == user_id)).first()
     from app.core.auth import require_tutorial
@@ -189,14 +189,16 @@ def claim_staking_operation(board_id: int, user_id: str, session: Session) -> di
             "claimed_amount": 0.0,
         }
 
-    wallet = BankService.get_or_create_wallet(session, user_id)
-    wallet.frijolitos += accrued
+    # `accrued` está en FRJ humano; wallet/ledger guardan unidad mínima entera.
+    accrued_internal = frj_to_internal(accrued)
+    wallet = BankService.get_or_create_wallet(session, user_id, for_update=True)
+    wallet.frijolitos += accrued_internal
 
     board.last_staking_claim = datetime.utcnow()
 
     ledger = TransactionLedger(
         user_id=user_id,
-        amount=accrued,
+        amount=accrued_internal,
         currency=CurrencyType.FRIJOLITO,
         tx_type=TransactionType.REWARD,
         description=f"Reclamo de Staking de cartas en tabla #{board_id}",
@@ -208,8 +210,8 @@ def claim_staking_operation(board_id: int, user_id: str, session: Session) -> di
     session.commit()
 
     return {
-        "mensaje": f"¡Has reclamado {frj_to_display(accrued):.2f} FRJ exitosamente!",
-        "claimed_amount": frj_to_display(accrued),
+        "mensaje": f"¡Has reclamado {frj_to_display(accrued_internal):.2f} FRJ exitosamente!",
+        "claimed_amount": frj_to_display(accrued_internal),
     }
 
 
@@ -218,7 +220,7 @@ def claim_all_staking_operation(user_id: str, session: Session) -> dict:
     from fastapi import HTTPException
     from app.models.economy import Wallet, CurrencyType, TransactionType, TransactionLedger
     from app.services.bank_service import BankService
-    from app.core.config import frj_to_display
+    from app.core.config import frj_to_display, frj_to_internal
 
     user = session.exec(select(User).where(User.privy_did == user_id)).first()
     from app.core.auth import require_tutorial
@@ -247,12 +249,14 @@ def claim_all_staking_operation(user_id: str, session: Session) -> dict:
             "claimed_boards": [],
         }
 
-    wallet = BankService.get_or_create_wallet(session, user_id)
-    wallet.frijolitos += total_accrued
+    # `total_accrued` está en FRJ humano; wallet/ledger guardan unidad mínima entera.
+    total_accrued_internal = frj_to_internal(total_accrued)
+    wallet = BankService.get_or_create_wallet(session, user_id, for_update=True)
+    wallet.frijolitos += total_accrued_internal
 
     ledger = TransactionLedger(
         user_id=user_id,
-        amount=total_accrued,
+        amount=total_accrued_internal,
         currency=CurrencyType.FRIJOLITO,
         tx_type=TransactionType.REWARD,
         description=f"Reclamo masivo de Staking para tablas: {claimed_boards}",
@@ -263,7 +267,7 @@ def claim_all_staking_operation(user_id: str, session: Session) -> dict:
     session.commit()
 
     return {
-        "mensaje": f"¡Has reclamado {frj_to_display(total_accrued):.2f} FRJ exitosamente de {len(claimed_boards)} tablas!",
-        "claimed_amount": frj_to_display(total_accrued),
+        "mensaje": f"¡Has reclamado {frj_to_display(total_accrued_internal):.2f} FRJ exitosamente de {len(claimed_boards)} tablas!",
+        "claimed_amount": frj_to_display(total_accrued_internal),
         "claimed_boards": claimed_boards,
     }

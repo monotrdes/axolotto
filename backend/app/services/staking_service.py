@@ -10,6 +10,7 @@ from typing import Dict, List
 from fastapi import HTTPException
 from sqlmodel import Session, select
 
+from app.core.config import frj_to_display, frj_to_internal
 from app.models.axolotito import Axolotito
 from app.models.economy import (
     CurrencyType,
@@ -18,6 +19,9 @@ from app.models.economy import (
 )
 from app.models.user import User
 from app.services.bank_service import BankService
+
+# Estados en los que un Axolotito está efectivamente en staking.
+STAKING_STATUSES = ("studying", "resting")
 
 # ---------------------------------------------------------------------------
 # Skin rarity mapping: skin_color → rarity label
@@ -246,6 +250,11 @@ class StakingService:
                 status_code=403,
                 detail="Este Axolotito no te pertenece.",
             )
+        if axolotito.status not in STAKING_STATUSES:
+            raise HTTPException(
+                status_code=400,
+                detail="Este Axolotito no está en staking.",
+            )
 
         # Calculate new FRJ since last claim
         new_frj = StakingService.calculate_accrued_frj(axolotito, user)
@@ -280,14 +289,16 @@ class StakingService:
         wallet = BankService.get_or_create_wallet(
             session, user.privy_did, for_update=True,
         )
-        wallet.frijolitos = (wallet.frijolitos or 0.0) + total_claimable
+        # total_claimable está en FRJ humano; wallet/ledger guardan unidad mínima entera.
+        claimed_internal = frj_to_internal(total_claimable)
+        wallet.frijolitos = (wallet.frijolitos or 0) + claimed_internal
         wallet.last_updated = datetime.utcnow()
 
         # Ledger entry
         desc_suffix = f" (Multiplicador de Limpieza: {round(multiplier, 2)}x)" if multiplier != 1.0 else ""
         ledger = TransactionLedger(
             user_id=user.privy_did,
-            amount=total_claimable,
+            amount=claimed_internal,
             currency=CurrencyType.FRIJOLITO,
             tx_type=TransactionType.STAKING_REWARD,
             description=f"Recompensa de staking — Axolotito #{axolotito_id} ({axolotito.name}){desc_suffix}",
@@ -305,9 +316,14 @@ class StakingService:
 
         return {
             "axolotito_id": axolotito_id,
-            "claimed_frj": round(total_claimable, 6),
+            # Valor humano exactamente equivalente a lo acreditado en el wallet.
+            "claimed_frj": frj_to_display(claimed_internal),
             "hourly_rate": round(hourly_rate, 6),
             "multiplier": round(multiplier, 4),
+            "message": (
+                f"Has reclamado {frj_to_display(claimed_internal):.4f} FRJ "
+                f"del Axolotito #{axolotito_id}."
+            ),
         }
 
     # ------------------------------------------------------------------
@@ -322,10 +338,12 @@ class StakingService:
         from app.core.auth import require_tutorial
         require_tutorial(user)
         slots = StakingService.get_staking_slots(user)
+        # Solo los Axolotitos realmente en staking (studying/resting).
         # Order by id for a stable, deterministic slot assignment.
         axolotitos = session.exec(
             select(Axolotito)
             .where(Axolotito.user_id == user.privy_did)
+            .where(Axolotito.status.in_(STAKING_STATUSES))  # type: ignore[attr-defined]
             .order_by(Axolotito.id)
             .limit(slots)
         ).all()

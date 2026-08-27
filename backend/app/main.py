@@ -14,8 +14,17 @@ app = FastAPI(title="Axolotto API")
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-@app.on_event("startup")
-async def on_startup():
+def _run_legacy_startup_ddl():
+    """DDL imperativo legacy que se ejecutaba en cada arranque.
+
+    Apagado por defecto (settings.RUN_LEGACY_STARTUP_DDL = False): la fuente de
+    verdad del esquema es Alembic. La migración 'd7c9a1f4b3e2_reconcile_baseline'
+    replica estas mismas operaciones de forma idempotente, de modo que un deploy
+    limpio con `alembic upgrade head` queda equivalente.
+
+    Poner RUN_LEGACY_STARTUP_DDL=True solo en entornos legacy donde las
+    migraciones nunca se aplicaron.
+    """
     # Crea de forma segura cualquier tabla faltante (ej. legacybacker) sin alterar las existentes
     SQLModel.metadata.create_all(engine)
     
@@ -335,29 +344,6 @@ async def on_startup():
             conn.execute(text("ALTER TABLE roomregistration ADD COLUMN ready_at TIMESTAMP NULL;"))
         conn.commit()
 
-    # --- SEED DE JACKPOT Y TESORERÍA ---
-    from sqlmodel import Session, select
-    from app.models.user import User
-    with Session(engine) as session:
-        # Check Treasury User
-        treasury_user = session.exec(select(User).where(User.privy_did == "treasury")).first()
-        if not treasury_user:
-            session.add(User(
-                privy_did="treasury",
-                email="treasury@axolot.to",
-                wallet_address="0x" + "0" * 40,
-                unlocked_board_slots=0
-            ))
-        # Check Treasury
-        treasury = session.exec(select(TreasuryVault)).first()
-        if not treasury:
-            session.add(TreasuryVault(balance=0.0))
-        # Check Jackpot
-        jackpot = session.exec(select(JackpotVault)).first()
-        if not jackpot:
-            session.add(JackpotVault(current_amount=1000.0, seed_amount=1000.0))
-        session.commit()
-
     # --- MIGRACIONES VIP ---
     with engine.connect() as conn:
         # Nuevos valores del enum transactiontype
@@ -479,6 +465,52 @@ async def on_startup():
                      AND (item_metadata IS NULL OR item_metadata->>'numero_loteria' IS NULL)"""
             ), {"num": numero, "name": nombre})
         conn.commit()
+
+
+def _seed_vaults():
+    """Semilla idempotente de Tesorería y Jackpot (datos de runtime, no DDL).
+
+    Se ejecuta siempre: no forma parte del DDL legacy y no está cubierta por
+    Alembic. Tolerante a fallos para no tumbar el arranque si el esquema aún
+    no está migrado.
+    """
+    from sqlmodel import Session, select
+    from app.models.user import User
+    from app.models.lobby_models import TreasuryVault, JackpotVault
+
+    try:
+        with Session(engine) as session:
+            # Check Treasury User
+            treasury_user = session.exec(select(User).where(User.privy_did == "treasury")).first()
+            if not treasury_user:
+                session.add(User(
+                    privy_did="treasury",
+                    email="treasury@axolot.to",
+                    wallet_address="0x" + "0" * 40,
+                    unlocked_board_slots=0
+                ))
+            # Check Treasury
+            treasury = session.exec(select(TreasuryVault)).first()
+            if not treasury:
+                session.add(TreasuryVault(balance=0.0))
+            # Check Jackpot
+            jackpot = session.exec(select(JackpotVault)).first()
+            if not jackpot:
+                session.add(JackpotVault(current_amount=1000.0, seed_amount=1000.0))
+            session.commit()
+    except Exception as e:
+        print(f"⚠️ No se pudo sembrar Tesorería/Jackpot (¿esquema sin migrar?): {e}")
+
+
+@app.on_event("startup")
+async def on_startup():
+    # Schema truth: Alembic gana. El DDL imperativo solo corre si se pide explícitamente.
+    if settings.RUN_LEGACY_STARTUP_DDL:
+        _run_legacy_startup_ddl()
+    else:
+        print("ℹ️ RUN_LEGACY_STARTUP_DDL=False — el esquema lo gestiona Alembic (`alembic upgrade head`).")
+
+    _seed_vaults()
 
     # --- INICIAR SCHEDULER MULTIJUGADOR ---
     import asyncio
