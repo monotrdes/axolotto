@@ -57,11 +57,15 @@ def seed_cartas():
         "El diablito": Rarity.RARE,
     }
 
+    # Tier Mítico (Fase 2): se asigna por numero_loteria — estable ante renombres del mazo.
+    # #1 El Axolotl · #6 La Tlanchana (aka "La sirena") · #21 El Chacmool (aka "La mano")
+    mythic_numeros = {1, 6, 21}
+
     print("Iniciando la siembra/actualización de la Lotería Axolotto...")
     
     with Session(engine) as session:
         for i, nombre in enumerate(nombres_cartas):
-            rarity = rarities_map.get(nombre, Rarity.COMMON)
+            rarity = Rarity.MYTHIC if (i + 1) in mythic_numeros else rarities_map.get(nombre, Rarity.COMMON)
             existing = session.exec(
                 select(ItemCatalog)
                 .where(ItemCatalog.item_type == ItemType.CARD)
@@ -91,6 +95,19 @@ def seed_cartas():
                 print(f"✨ Creando carta '{nombre}' -> rareza: {rarity.value}")
         
         session.commit()
+
+        # --- Fase 3: carta trofeo #55 "El Coleccionista" (fuera del mazo de 54) ---
+        # Se siembra APARTE del bucle de arriba porque ese bucle fuerza
+        # is_sellable=True; el trofeo debe quedar intransferible.
+        from app.services.collection_service import get_or_create_trophy_card, seed_initial_edition
+        trophy = get_or_create_trophy_card(session)
+        session.commit()
+        print(f"🏆 Carta trofeo #55 lista: '{trophy.name}' (id={trophy.id}, no vendible)")
+
+        # --- Fase 3: edición física #1 (idempotente) ---
+        edition = seed_initial_edition(session)
+        print(f"📦 Edición física lista: '{edition.name}' ({edition.claimed_count}/{edition.edition_cap}, SKU {edition.tridyland_sku})")
+
         print("✅ ¡Catálogo de cartas de la Lotería Axolotto actualizado con éxito!")
 
 if __name__ == "__main__":

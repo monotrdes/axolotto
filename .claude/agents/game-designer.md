@@ -1,7 +1,7 @@
-﻿---
+---
 name: game-designer
 description: Use this agent for game design questions and decisions: balancing the dual-currency economy (AXF/FRJ), tuning Axolotito stats and their effect on gameplay, designing new game modes or lottery patterns, booster pack drop rates, VIP tier benefits, marketplace economics, progression systems, engagement loops, and updating the GDD. Invoke when the user asks "how should this mechanic work", "is this balanced", "design a new feature", or when editing GDD.md, vip_club_design.md, or any plan_*.md file.
-model: gemini-3.5-flash-medium
+model: claude-sonnet-4-6
 specialization: orchestrator
 tools: Read, Write, Grep, Glob
 ---

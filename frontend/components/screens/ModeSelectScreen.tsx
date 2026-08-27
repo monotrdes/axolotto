@@ -4,7 +4,7 @@ import React from 'react';
 import { Coins } from 'lucide-react';
 
 interface ModeSelectScreenProps {
-  onSelect: (mode: 'cpu' | 'multi') => void;
+  onSelect: (mode: 'cpu' | 'multi' | 'solo') => void;
   /** The axo that was selected in the previous step — shown in the subtitle */
   selectedAxo?: any | null;
 }
@@ -25,8 +25,8 @@ export default function ModeSelectScreen({ onSelect, selectedAxo }: ModeSelectSc
         </p>
       </div>
 
-      {/* Mode cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Mode cards — 1 col on mobile, 3 cols on md+ */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
         {/* CPU Card */}
         <button
@@ -37,7 +37,6 @@ export default function ModeSelectScreen({ onSelect, selectedAxo }: ModeSelectSc
             borderRadius: '50% 50% 12px 12px / 55% 55% 12px 12px',
           }}
         >
-          {/* Bubbles */}
           {[0.2, 0.7, 1.2, 1.8, 2.4].map((delay, i) => (
             <div
               key={i}
@@ -50,16 +49,46 @@ export default function ModeSelectScreen({ onSelect, selectedAxo }: ModeSelectSc
               }}
             />
           ))}
-          {/* Glow hover */}
           <div className="absolute inset-0 bg-indigo-500/0 group-hover:bg-indigo-500/5 transition-colors duration-300 pointer-events-none" />
-          {/* Icon */}
           <div className="text-5xl mb-3 animate-axo-bob relative z-10">🤖</div>
           <h4 className="text-3xl font-black uppercase tracking-tighter text-white relative z-10">VS CPU</h4>
           <p className="text-xs text-slate-400 mt-1.5 relative z-10">
-            Partida rápida · Resultado en segundos
+            Partida rápida (simulada) · Resultado en segundos
           </p>
           <div className="mt-5 flex items-center justify-center gap-1.5 text-[10px] font-black text-indigo-300 bg-indigo-950/60 border border-indigo-500/20 px-3 py-1 rounded-full mx-auto w-fit relative z-10">
             <Coins size={10} /> Consumes FRJ
+          </div>
+        </button>
+
+        {/* Solo en vivo Card */}
+        <button
+          onClick={() => onSelect('solo')}
+          className="relative overflow-hidden text-center p-8 border border-teal-500/30 bg-gradient-to-b from-teal-950 to-[var(--world-void)] hover:border-teal-500/70 hover:shadow-[0_0_30px_rgba(20,184,166,0.35)] transition-all duration-300 group"
+          style={{
+            minHeight: '180px',
+            borderRadius: '50% 50% 12px 12px / 55% 55% 12px 12px',
+          }}
+        >
+          {[0.3, 0.8, 1.3, 1.9, 2.5].map((delay, i) => (
+            <div
+              key={i}
+              className="absolute bottom-3 animate-bubble opacity-25 rounded-full bg-teal-400"
+              style={{
+                width: `${5 + i * 2}px`,
+                height: `${5 + i * 2}px`,
+                left: `${11 + i * 17}%`,
+                animationDelay: `${delay}s`,
+              }}
+            />
+          ))}
+          <div className="absolute inset-0 bg-teal-500/0 group-hover:bg-teal-500/5 transition-colors duration-300 pointer-events-none" />
+          <div className="text-5xl mb-3 animate-axo-bob relative z-10">🎤</div>
+          <h4 className="text-2xl font-black uppercase tracking-tighter text-white relative z-10">SOLO EN VIVO</h4>
+          <p className="text-xs text-slate-400 mt-1.5 relative z-10">
+            Cantar en vivo (Solo) · Tú marcas con bots
+          </p>
+          <div className="mt-5 flex items-center justify-center gap-1.5 text-[10px] font-black text-teal-300 bg-teal-950/60 border border-teal-500/20 px-3 py-1 rounded-full mx-auto w-fit relative z-10">
+            🎯 Siempre manual
           </div>
         </button>
 
@@ -72,7 +101,6 @@ export default function ModeSelectScreen({ onSelect, selectedAxo }: ModeSelectSc
             borderRadius: '50% 50% 12px 12px / 55% 55% 12px 12px',
           }}
         >
-          {/* Bubbles */}
           {[0.4, 0.9, 1.4, 2.0, 2.6].map((delay, i) => (
             <div
               key={i}
@@ -85,9 +113,7 @@ export default function ModeSelectScreen({ onSelect, selectedAxo }: ModeSelectSc
               }}
             />
           ))}
-          {/* Glow hover */}
           <div className="absolute inset-0 bg-pink-500/0 group-hover:bg-pink-500/5 transition-colors duration-300 pointer-events-none" />
-          {/* Icon */}
           <div className="text-5xl mb-3 animate-axo-wander relative z-10">👥</div>
           <h4 className="text-3xl font-black uppercase tracking-tighter text-white relative z-10">MULTIJUGADOR</h4>
           <p className="text-xs text-slate-400 mt-1.5 relative z-10">

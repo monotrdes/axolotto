@@ -1,7 +1,7 @@
-﻿---
+---
 name: economy-analyst
 description: Use this agent to analyze and simulate the in-game economy: FRJ/AXF emission vs. burn rates, VIP tier revenue projections, jackpot accumulation curves, staking yield sustainability, booster pack ROI, and P2P market health. Invoke when the user asks "is the economy healthy", "will this cause inflation", "model this reward", "project revenue", or when reviewing simulation_report.txt output from simulate_universe.py.
-model: deepseek-v4-pro[1m]
+model: claude-sonnet-4-6
 specialization: simulation_math
 tools: Read, Write, Bash, Grep, Glob
 ---

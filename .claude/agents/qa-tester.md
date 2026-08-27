@@ -1,7 +1,7 @@
-﻿---
+---
 name: qa-tester
 description: Use this agent to write tests, run the test suite, debug test failures, and design QA strategies. Invoke for: writing Playwright E2E tests, Python pytest cases for API endpoints, simulation scripts (simulate_universe.py), load testing scenarios, regression checklists, and reviewing simulation_report.txt. Also invoke when verifying that a new feature works end-to-end or when the user asks "does this work", "test this", or "verify this flow".
-model: qwen2.5-coder:7b
+model: claude-sonnet-4-6
 specialization: local_qa
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---

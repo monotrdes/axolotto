@@ -189,6 +189,7 @@ export default function Inventory({
             setCardOwnedFilter={setCardOwnedFilter}
             onOpenSellModal={handleOpenSellModal}
             cambiarTab={cambiarTab}
+            token={token}
           />
         </>
       )}

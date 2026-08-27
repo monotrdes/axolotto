@@ -1,10 +1,21 @@
 "use client";
 import React, { useState } from 'react';
+
+const ENABLE_CRYPTO = process.env.NEXT_PUBLIC_ENABLE_CRYPTO === 'true';
 import { X, ChevronRight } from 'lucide-react';
 import HoldButton from '@/components/ui/HoldButton';
 import BottomSheet from '@/components/ui/BottomSheet';
 import CryptoCheckout from '@/components/CryptoCheckout';
 import type { StoreItem } from '@/types/store';
+import { useToast } from '@/context/ToastContext';
+import { API_BASE } from '@/lib/api';
+
+const MP_PACKS: Array<{ axf: number; mxn: number; best?: boolean }> = [
+  { axf: 50,   mxn: 100  },
+  { axf: 150,  mxn: 300  },
+  { axf: 400,  mxn: 800  },
+  { axf: 1000, mxn: 2000, best: true },
+];
 
 interface OfficialTabProps {
   items: StoreItem[];
@@ -52,6 +63,41 @@ export default function OfficialTab({
   const [decorDrawerAbierto, setDecorDrawerAbierto] = useState(false);
   const decoraciones = items.filter((i) => i.item_type?.toUpperCase() === 'CAVE_ITEM');
 
+  // Mercado Pago checkout
+  const { toast } = useToast();
+  const [mpLoading, setMpLoading] = useState<number | null>(null);
+
+  const handleMpCheckout = async (pack_axf: number) => {
+    if (!token) { toast.error('Inicia sesion para comprar'); return; }
+    if (mpLoading !== null) return;
+    setMpLoading(pack_axf);
+    try {
+      const res = await fetch(`${API_BASE}/payments/checkout/mercadopago`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ pack_axf }),
+      });
+      if (res.status === 503) {
+        toast.error('Pagos no disponibles todavia');
+        setMpLoading(null);
+        return;
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        toast.error((err as any).detail || 'Error al iniciar el pago');
+        setMpLoading(null);
+        return;
+      }
+      const data = await res.json();
+      try { localStorage.setItem(`mp_order_${data.order_ref}`, JSON.stringify({ pack_axf })); } catch {}
+      window.location.href = data.checkout_url;
+      // Button stays in loading state — page will redirect
+    } catch {
+      toast.error('Error de conexion');
+      setMpLoading(null);
+    }
+  };
+
   const ocupadosTotal = (totalEggsInInventory ?? 0) + (totalAxolotitosHatched ?? 0);
   const sinNidosGlobal =
     maxNidos !== undefined &&
@@ -97,28 +143,30 @@ export default function OfficialTab({
           </div>
         </div>
 
-        {/* Recargar AXF con cripto — único botón en El Banco */}
-        <button
-          onClick={() => setCryptoCheckoutOpen(true)}
-          className="w-full flex items-center justify-between bg-gradient-to-r from-purple-950/40 via-[#1a0a2e]/60 to-purple-950/40 hover:via-purple-950/50 border border-purple-500/25 hover:border-purple-500/50 rounded-2xl p-3.5 transition-all duration-300 group active:scale-[0.98]"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center text-xl shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform shrink-0">
-              💎
-            </div>
-            <div className="text-left">
-              <div className="text-[11px] font-black text-white uppercase tracking-wide">
-                Recargar AXF con cripto
+        {/* Recargar AXF con cripto — visible solo si NEXT_PUBLIC_ENABLE_CRYPTO=true */}
+        {ENABLE_CRYPTO && (
+          <button
+            onClick={() => setCryptoCheckoutOpen(true)}
+            className="w-full flex items-center justify-between bg-gradient-to-r from-purple-950/40 via-[#1a0a2e]/60 to-purple-950/40 hover:via-purple-950/50 border border-purple-500/25 hover:border-purple-500/50 rounded-2xl p-3.5 transition-all duration-300 group active:scale-[0.98]"
+          >
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center text-xl shadow-md shadow-purple-500/20 group-hover:scale-105 transition-transform shrink-0">
+                💎
               </div>
-              <div className="text-[9px] text-slate-500">
-                Paga USDC · Recibe Axofichas al instante
+              <div className="text-left">
+                <div className="text-[11px] font-black text-white uppercase tracking-wide">
+                  Recargar AXF con cripto
+                </div>
+                <div className="text-[9px] text-slate-500">
+                  Paga USDC · Recibe Axofichas al instante
+                </div>
               </div>
             </div>
-          </div>
-          <div className="w-7 h-7 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all shrink-0">
-            <ChevronRight size={14} />
-          </div>
-        </button>
+            <div className="w-7 h-7 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center text-purple-400 group-hover:bg-purple-500 group-hover:text-white transition-all shrink-0">
+              <ChevronRight size={14} />
+            </div>
+          </button>
+        )}
 
         {/* Los FRJ ya no se compran — se ganan jugando */}
         <div className="mt-3 rounded-xl bg-amber-950/20 border border-amber-500/20 p-3">
@@ -126,6 +174,59 @@ export default function OfficialTab({
             🪙 Los Frijolitos (FRJ) ya no están a la venta.
             Gánalos participando en partidas, reclamando tu recompensa diaria
             o mediante el staking de tus Axolotitos en el Cenote.
+          </p>
+        </div>
+
+        {/* === COMPRAR AXOFICHAS — Mercado Pago === */}
+        <div className="mt-4 pt-4 border-t border-yellow-500/20">
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-sm">💳</span>
+            <span className="text-xs font-black text-yellow-300 uppercase tracking-wide">
+              Comprar Axofichas
+            </span>
+            <span className="text-[9px] text-slate-500">· Mercado Pago</span>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {MP_PACKS.map((pack) => (
+              <div
+                key={pack.axf}
+                className={`relative flex flex-col gap-2 rounded-2xl p-3 border ${
+                  pack.best
+                    ? 'bg-yellow-950/20 border-yellow-500/40 shadow-[0_0_12px_rgba(234,179,8,0.10)]'
+                    : 'bg-slate-900/60 border-slate-800/70'
+                }`}
+              >
+                {pack.best && (
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-yellow-500 text-slate-950 font-black text-[7px] px-2 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap border border-yellow-300/50">
+                    Mejor valor
+                  </span>
+                )}
+                <div className="text-center pt-1">
+                  <div className="text-yellow-400 font-black text-xl leading-none">
+                    💎 {pack.axf}
+                  </div>
+                  <div className="text-[9px] text-slate-500 font-semibold">AXF</div>
+                  <div className="text-white font-bold text-sm mt-1">
+                    ${pack.mxn} MXN
+                  </div>
+                </div>
+                <button
+                  onClick={() => { void handleMpCheckout(pack.axf); }}
+                  disabled={mpLoading !== null}
+                  aria-label={`Comprar ${pack.axf} AXF por $${pack.mxn} MXN con Mercado Pago`}
+                  className="w-full py-2 bg-gradient-to-r from-[#009EE3] to-[#00C8E0] hover:from-[#007EC0] hover:to-[#009EE3] text-white font-black text-[9px] uppercase tracking-wide rounded-xl transition-all active:scale-[0.97] disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-1 shadow-sm"
+                >
+                  {mpLoading === pack.axf ? (
+                    <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <>💳 Pagar</>
+                  )}
+                </button>
+              </div>
+            ))}
+          </div>
+          <p className="text-[9px] text-slate-600 text-center mt-2 leading-relaxed">
+            Tarjeta · SPEI · OXXO · Transferencia — via Mercado Pago
           </p>
         </div>
       </div>
@@ -431,8 +532,11 @@ export default function OfficialTab({
                         >
                           {booster.name}
                         </h4>
-                        <p className="text-[10px] text-slate-400 leading-tight mb-2 line-clamp-2 h-7">
+                        <p className="text-[10px] text-slate-400 leading-tight mb-1 line-clamp-2 h-7">
                           {booster.description}
+                        </p>
+                        <p className="text-[8px] text-slate-500 italic mb-2 leading-tight">
+                          Garantizado: al menos 1 carta Rara o superior por sobre
                         </p>
 
                         <div className="mb-3">
@@ -741,8 +845,8 @@ export default function OfficialTab({
         </div>
       </BottomSheet>
 
-      {/* CryptoCheckout */}
-      {cryptoCheckoutOpen && (
+      {/* CryptoCheckout — solo cuando flag habilitado */}
+      {ENABLE_CRYPTO && cryptoCheckoutOpen && (
         <CryptoCheckout
           userId={userId}
           token={token}

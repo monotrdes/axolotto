@@ -26,6 +26,15 @@ logger = logging.getLogger("ws.manager")
 # Generador criptográficamente seguro para barajar el mazo
 _rng = random.SystemRandom()
 
+# ── Modo SOLO (1 humano + bots) ────────────────────────────────────────────
+# Los bots viven SOLO en memoria (PlayerState): no tienen Wallet, ni User,
+# ni RoomRegistration en la BD. Se identifican por el prefijo de su user_id.
+BOT_USER_PREFIX = "bot_solo_"
+# Tuning anti-faucet (audit 2026-08): el humano marca perfecto en manual, asi que
+# los bots deben rondar ~fair share para que el win rate quede ~30-35% como el modo CPU.
+BOT_MARK_PROBABILITY = 0.97          # probabilidad de que un bot marque su carta
+BOT_SHOUT_DELAY_RANGE = (0.5, 1.2)   # ventana (s) para que el humano grite primero
+
 # ---------------------------------------------------------------------------
 # Data structures
 # ---------------------------------------------------------------------------
@@ -57,6 +66,7 @@ class GameSession:
     room_id: int
     room_name: str
     phase: str = "lobby"            # lobby | countdown | playing | finished
+    is_solo: bool = False           # sala "solo": 1 humano + bots en memoria
     players: dict[str, PlayerState] = dc_field(default_factory=dict)
     deck: list[int] = dc_field(default_factory=list)
     cards_called: set[int] = dc_field(default_factory=set)  # card_ids ya cantados
@@ -255,6 +265,132 @@ class GameWSManager:
         return True
 
     # ------------------------------------------------------------------
+    # Modo SOLO — bots en memoria
+    # ------------------------------------------------------------------
+
+    async def add_bot_players(
+        self, room_id: int, n: int = 2, session: Any = None
+    ) -> list[PlayerState]:
+        """
+        Siembra `n` bots en la sesión de la sala (modo solo).
+
+        Los bots son PlayerState puros en memoria: `ws=None`, `connected=False`
+        (no inflan `get_player_count` ni reciben broadcasts) y `play_mode="auto"`
+        (quedan fuera de la detección de AFK). NO tienen Wallet, User ni
+        RoomRegistration en la BD, por lo que nunca cobran premios.
+
+        Args:
+            room_id: sala destino (la sesión debe existir o se crea vacía).
+            n: número de bots (2–3 en modo solo).
+            session: sesión de BD ya abierta; si es None se abre una nueva.
+
+        Returns:
+            La lista de bots creados (vacía si ya había bots en la sala).
+        """
+        from app.models.items import ItemCatalog, ItemType
+        from app.services.axo_names import NOMBRES
+
+        async with self._lock:
+            if room_id not in self.sessions:
+                self.sessions[room_id] = GameSession(room_id=room_id, room_name=f"Sala #{room_id}")
+            game_session = self.sessions[room_id]
+            game_session.is_solo = True
+
+            # Idempotente: si ya hay bots sembrados, no duplicar
+            if any(uid.startswith(BOT_USER_PREFIX) for uid in game_session.players):
+                return []
+
+            def _load_card_ids(db) -> list[int]:
+                from sqlmodel import select
+                return [c.id for c in db.exec(
+                    select(ItemCatalog).where(ItemCatalog.item_type == ItemType.CARD)
+                ).all()]
+
+            if session is not None:
+                all_card_ids = _load_card_ids(session)
+            else:
+                from app.database import engine
+                from sqlmodel import Session as DBSession
+                with DBSession(engine) as db_session:
+                    all_card_ids = _load_card_ids(db_session)
+
+            if not all_card_ids:
+                logger.warning(f"No hay cartas en el catálogo: no se sembraron bots en la sala {room_id}.")
+                return []
+
+            names = [nm for nm, _g in _rng.sample(NOMBRES, min(n, len(NOMBRES)))]
+            bots: list[PlayerState] = []
+            for i in range(n):
+                if len(all_card_ids) >= 16:
+                    bot_cards = _rng.sample(all_card_ids, 16)
+                else:
+                    bot_cards = [_rng.choice(all_card_ids) for _ in range(16)]
+                bot_user_id = f"{BOT_USER_PREFIX}{i + 1}"
+                bot_axo_id = -(i + 1)      # id sintético negativo: nunca choca con un Axolotito real
+                bot = PlayerState(
+                    user_id=bot_user_id,
+                    axolotito_id=bot_axo_id,
+                    axo_name=names[i] if i < len(names) else f"Bot {i + 1}",
+                    board_ids=[bot_axo_id],
+                    board_card_ids={bot_axo_id: bot_cards},
+                    play_mode="auto",
+                    ws=None,
+                    connected=False,
+                )
+                game_session.players[bot_user_id] = bot
+                bots.append(bot)
+
+        return bots
+
+    async def _bot_turn(self, session: GameSession, card_id: int) -> None:
+        """
+        Turno de los bots tras cantarse una carta.
+
+        Cada bot marca la carta si está en su tabla con probabilidad
+        BOT_MARK_PROBABILITY. Si con esa marca completa un patrón, espera una
+        ventana aleatoria (para que el humano pueda gritar primero) y declara
+        su victoria por el mismo camino que un grito humano.
+        """
+        if not session or session.phase != "playing":
+            return
+
+        from app.services.game_logic import validate_win
+
+        for player in list(session.players.values()):
+            if not player.user_id.startswith(BOT_USER_PREFIX):
+                continue
+            board_id = player.board_ids[0] if player.board_ids else None
+            if board_id is None:
+                continue
+            board_cards = player.board_card_ids.get(board_id, [])
+            if card_id not in board_cards:
+                continue
+
+            idx = board_cards.index(card_id)
+            marked = player.marked_indices.setdefault(board_id, set())
+            if idx in marked:
+                continue
+            if _rng.random() >= BOT_MARK_PROBABILITY:
+                continue  # el bot "no vio" la carta
+
+            marked.add(idx)
+
+            is_valid, win_type, winning_cells = validate_win(
+                marked_indices=marked,
+                called_card_ids=session.cards_called,
+                board_card_ids=board_cards,
+            )
+            if not is_valid:
+                continue
+
+            # Ventana de gracia: si el humano grita válido aquí, gana el humano
+            await asyncio.sleep(_rng.uniform(*BOT_SHOUT_DELAY_RANGE))
+            if session.phase != "playing":
+                return
+            await self._declare_winner(session, player.user_id, board_id, win_type, winning_cells)
+            return
+
+    # ------------------------------------------------------------------
     # Game lifecycle
     # ------------------------------------------------------------------
 
@@ -328,6 +464,11 @@ class GameWSManager:
 
             # Esperar la ventana de highlight
             await asyncio.sleep(session.highlight_window_ms / 1000.0)
+
+            # Turno de los bots (modo solo) — puede terminar la partida
+            await self._bot_turn(session, card_id)
+            if session.phase == "finished":
+                break
 
             # AFK Detection: check if any manual player missed marking this card
             for p in list(session.players.values()):
@@ -488,30 +629,60 @@ class GameWSManager:
 
             if is_valid:
                 # ¡GANADOR!
-                session.phase = "finished"
-                session.winner_axo_id = player.axolotito_id
-                session.win_type = win_type
-
-                await self.broadcast(room_id, {
-                    "type": "loteria_validated",
-                    "player_axo_id": player.axolotito_id,
-                    "player_name": player.axo_name,
-                    "win_type": win_type,
-                    "cells": list(winning_cells) if winning_cells else [],
-                    "board_id": board_id,
-                })
-
-                # Cancelar el ciclo de cartas
-                if session.card_task and not session.card_task.done():
-                    session.card_task.cancel()
-
-                # Breve pausa dramática y terminar
-                await asyncio.sleep(2)
-                await self._end_game(room_id, winner_axo_id=player.axolotito_id)
+                await self._declare_winner(session, user_id, board_id, win_type, winning_cells)
                 return
 
-        # Grito inválido — penalización
-        await self._send_error(player, "¡Lotería inválida! No has completado una línea o cuadrito. Penalización: -5 FRJ.")
+        # Grito inválido — sin penalización económica
+        await self._send_error(player, "¡Lotería inválida! No has completado una línea o cuadrito.")
+
+    async def _declare_winner(
+        self,
+        session: GameSession,
+        user_id: str,
+        board_id: int,
+        win_type: str | None,
+        winning_cells: set[int] | None,
+    ) -> None:
+        """
+        Declara la victoria de un jugador (humano o bot) y cierra la partida.
+
+        Camino compartido entre `handle_shout_loteria` (grito humano) y
+        `_bot_turn` (victoria de bot en modo solo).
+        """
+        player = session.players.get(user_id)
+        if not player:
+            return
+
+        session.phase = "finished"
+        session.winner_axo_id = player.axolotito_id
+        session.win_type = win_type
+
+        await self.broadcast(session.room_id, {
+            "type": "loteria_validated",
+            "player_axo_id": player.axolotito_id,
+            "player_name": player.axo_name,
+            "win_type": win_type,
+            "cells": list(winning_cells) if winning_cells else [],
+            "board_id": board_id,
+        })
+
+        # Cancelar el ciclo de cartas (salvo que seamos ese mismo ciclo:
+        # el bot declara desde dentro de `_card_cycle` y auto-cancelarse
+        # abortaría el settlement).
+        try:
+            current_task = asyncio.current_task()
+        except RuntimeError:
+            current_task = None
+        if (
+            session.card_task
+            and session.card_task is not current_task
+            and not session.card_task.done()
+        ):
+            session.card_task.cancel()
+
+        # Breve pausa dramática y terminar
+        await asyncio.sleep(2)
+        await self._end_game(session.room_id, winner_axo_id=player.axolotito_id)
 
     async def handle_use_hint(self, room_id: int, user_id: str) -> None:
         """El jugador usa una pista visual (Focus stat)."""
@@ -653,16 +824,25 @@ class GameWSManager:
             from app.services.multiplayer_service import MultiplayerService
             player_marked_data = {}
             for p in list(session.players.values()):
+                # Los bots viven solo en memoria (sin Wallet ni RoomRegistration):
+                # nunca entran al settlement.
+                if p.user_id.startswith(BOT_USER_PREFIX):
+                    continue
                 primary_board = p.board_ids[0] if p.board_ids else None
                 if primary_board:
                     player_marked_data[p.axolotito_id] = list(p.marked_indices.get(primary_board, set()))
                 else:
                     player_marked_data[p.axolotito_id] = []
 
+            _resolver = (
+                MultiplayerService.resolve_solo_match
+                if session.is_solo
+                else MultiplayerService.resolve_multiplayer_match
+            )
             loop = asyncio.get_event_loop()
             await loop.run_in_executor(
                 None,
-                MultiplayerService.resolve_multiplayer_match,
+                _resolver,
                 room_id,
                 winner_axo_id,
                 session.turns_played,

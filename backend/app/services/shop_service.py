@@ -5,7 +5,8 @@ from collections import Counter
 from datetime import datetime, timedelta
 from sqlmodel import Session, select, func
 from fastapi import HTTPException
-from app.core.config import settings, VIP_CONFIG, axf_to_display, frj_to_display, axf_to_internal, frj_to_internal
+from app.core.config import settings, VIP_CONFIG, RARITY_DROP_WEIGHTS, axf_to_display, frj_to_display, axf_to_internal, frj_to_internal
+from app.core.rarity_map import rarity_label_es
 from app.models.items import ItemCatalog, PlayerInventory, ItemType
 from app.models.economy import Wallet, CurrencyType, TransactionType, TransactionLedger
 from app.services.bank_service import BankService
@@ -33,6 +34,33 @@ COSMOS_CARDS = {
     "El papel picado", "El alebrije", "La estrella", "El mundo", "La calavera", "La campana",
     "El venado", "El sol", "El penacho", "El vocho", "El pescado", "La Cobija"
 }
+
+
+def _drop_weight(card) -> int:
+    """Peso de drop de una carta según su rareza impresa (fallback: common)."""
+    key = str(getattr(getattr(card, "rarity", None), "value", getattr(card, "rarity", None)) or "").lower()
+    return RARITY_DROP_WEIGHTS.get(key, RARITY_DROP_WEIGHTS["common"])
+
+
+def pick_weighted_cards(pool, count: int = 7, rng=_rng):
+    """Elige `count` cartas del pool, ponderado por rareza impresa y SIN reemplazo.
+
+    Pity floor: si todos los picks salieron common y el pool tiene alguna carta
+    rare+, el último pick se reemplaza por un pick ponderado del sub-pool rare+.
+    """
+    candidates = list(pool)
+    picked = []
+    for _ in range(min(count, len(candidates))):
+        chosen = rng.choices(candidates, weights=[_drop_weight(c) for c in candidates])[0]
+        candidates = [c for c in candidates if c is not chosen]
+        picked.append(chosen)
+
+    if picked and all(_drop_weight(c) == RARITY_DROP_WEIGHTS["common"] for c in picked):
+        rare_plus = [c for c in candidates if _drop_weight(c) != RARITY_DROP_WEIGHTS["common"]]
+        if rare_plus:
+            picked[-1] = rng.choices(rare_plus, weights=[_drop_weight(c) for c in rare_plus])[0]
+
+    return picked
 
 
 class ShopService:
@@ -717,8 +745,8 @@ class ShopService:
 
         is_fe = (booster_fase == 1)
 
-        # Seleccionar 7 cartas únicas (Duplicate Prevention)
-        cartas_ganadas = _rng.sample(todas_las_cartas, 7)
+        # Seleccionar 7 cartas únicas (Duplicate Prevention), ponderadas por rareza impresa
+        cartas_ganadas = pick_weighted_cards(todas_las_cartas, 7)
         cartas_shiny_flags = []
 
         # Determinar shiny flags
@@ -771,6 +799,7 @@ class ShopService:
                 "id": c.id,
                 "name": c.name,
                 "rarity": c.rarity,
+                "rarity_label": rarity_label_es(c.rarity),
                 "dynamic_rarity": dyn_rar,
                 "is_shiny": is_shiny,
                 "is_first_edition": is_fe,

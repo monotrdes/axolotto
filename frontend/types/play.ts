@@ -1,5 +1,5 @@
 // Types for play page
-export type TabId = 'tienda' | 'jugar' | 'mochila' | 'cartas' | 'tablas' | 'santuario' | 'criadero' | 'axolotitos' | 'rankings' | 'gashapon' | 'amigos';
+export type TabId = 'tienda' | 'jugar' | 'mochila' | 'cartas' | 'tablas' | 'santuario' | 'criadero' | 'axolotitos' | 'rankings' | 'gashapon' | 'amigos' | 'gana';
 
 export interface ZoneTab {
   id: TabId;
