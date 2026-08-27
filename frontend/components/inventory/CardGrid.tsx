@@ -35,6 +35,30 @@ export default function CardGrid({
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [selectedCardForAction, setSelectedCardForAction] = useState<any | null>(null);
 
+  // ── Collection meter (distinct cards owned, not quantities) ──
+  const ownedQtyByCardId = new Map<number, number>();
+  for (const oi of ownedItems) {
+    ownedQtyByCardId.set(oi.id, (ownedQtyByCardId.get(oi.id) ?? 0) + (oi.quantity ?? 0));
+  }
+  const totalCards = allCards.length;
+  const distinctOwned = allCards.filter((c: any) => (ownedQtyByCardId.get(c.id) ?? 0) > 0).length;
+  const collectionPct = totalCards > 0 ? Math.round((distinctOwned / totalCards) * 100) : 0;
+  const isCollectionComplete = distinctOwned === totalCards && totalCards > 0;
+
+  const RARITY_METER_ORDER = ['Común', 'Poco Común', 'Rara', 'Épica', 'Legendaria', 'Mítica'] as const;
+  const RARITY_METER_COLOR: Record<string, string> = {
+    'Común': 'text-slate-400', 'Poco Común': 'text-emerald-400', 'Rara': 'text-cyan-400',
+    'Épica': 'text-fuchsia-400', 'Legendaria': 'text-amber-400', 'Mítica': 'text-purple-300',
+  };
+  type RarityStatEntry = { rarity: string; owned: number; total: number };
+  const rarityMeterStats: RarityStatEntry[] = RARITY_METER_ORDER
+    .map((r) => {
+      const cards = allCards.filter((c: any) => c.dynamic_rarity === r);
+      if (cards.length === 0) return null;
+      return { rarity: r as string, owned: cards.filter((c: any) => (ownedQtyByCardId.get(c.id) ?? 0) > 0).length, total: cards.length };
+    })
+    .filter((x): x is RarityStatEntry => x !== null);
+
   const handleMouseMove = (e: React.MouseEvent) => {
     const tooltipWidth = 240;
     const tooltipHeight = 320;
@@ -55,9 +79,48 @@ export default function CardGrid({
   return (
     <>
       <div className="mb-4">
-        <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
-          <span>🃏</span> ÁLBUM DE CARTAS
-        </h3>
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+            <span>🃏</span> ÁLBUM DE CARTAS
+          </h3>
+          <span className="text-[10px] font-black text-slate-300">
+            {distinctOwned}/{totalCards}
+            <span className="text-[9px] text-slate-500 font-normal ml-0.5">cartas</span>
+          </span>
+        </div>
+
+        {/* Progress bar */}
+        <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mb-1.5">
+          <div
+            className="h-full rounded-full transition-all duration-700"
+            style={{
+              width: `${collectionPct}%`,
+              background: isCollectionComplete
+                ? 'linear-gradient(90deg,#fbbf24,#f472b6,#c084fc,#22d3ee,#fbbf24)'
+                : 'linear-gradient(90deg,#92400e,#d97706,#fbbf24)',
+            }}
+          />
+        </div>
+
+        {/* Per-rarity breakdown chips */}
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5 mb-1">
+          {rarityMeterStats.map(({ rarity, owned, total }, i) => (
+            <span key={rarity} className="text-[8px] text-slate-500 leading-none">
+              <span className={RARITY_METER_COLOR[rarity] ?? 'text-slate-400'}>{rarity}</span>
+              {' '}{owned}/{total}
+              {i < rarityMeterStats.length - 1 && <span className="ml-1 opacity-40">·</span>}
+            </span>
+          ))}
+        </div>
+
+        {isCollectionComplete && (
+          <p
+            data-collection-complete="true"
+            className="text-[10px] font-black text-center bg-gradient-to-r from-amber-400 via-pink-400 to-purple-400 bg-clip-text text-transparent mt-1"
+          >
+            ¡Colección completa!{/* F3: CTA burn edición física */}
+          </p>
+        )}
       </div>
 
       {/* FILTROS DE CARTAS */}
@@ -72,6 +135,7 @@ export default function CardGrid({
               { key: 'rara' as const, label: 'Rara' },
               { key: 'epica' as const, label: 'Épica' },
               { key: 'legendaria' as const, label: 'Legendaria' },
+              { key: 'mitica' as const, label: 'Mítica' },
             ].map((r) => (
               <button
                 key={r.key}
@@ -146,6 +210,7 @@ export default function CardGrid({
             if (cardRarityFilter === 'rara' && card.dynamic_rarity !== 'Rara') return false;
             if (cardRarityFilter === 'epica' && card.dynamic_rarity !== 'Épica') return false;
             if (cardRarityFilter === 'legendaria' && card.dynamic_rarity !== 'Legendaria') return false;
+            if (cardRarityFilter === 'mitica' && card.dynamic_rarity !== 'Mítica' && card.dynamic_rarity !== 'mythic') return false;
 
             const ownedCopies = ownedItems.filter((oi) => oi.id === card.id);
             const totalOwnedQty = ownedCopies.reduce((acc: number, curr: any) => acc + curr.quantity, 0);
@@ -204,6 +269,7 @@ export default function CardGrid({
           className="w-60 bg-slate-950/95 border border-slate-800/80 rounded-2xl p-4 backdrop-blur-md shadow-[0_12px_40px_rgba(0,0,0,0.9)] z-[9999] pointer-events-none animate-in fade-in zoom-in-95 duration-150 flex flex-col gap-3"
         >
           <div className={`absolute -inset-px rounded-2xl opacity-15 blur-lg pointer-events-none transition-all duration-300
+            ${(hoveredCard.dynamic_rarity === 'Mítica' || hoveredCard.dynamic_rarity === 'mythic') ? 'bg-purple-400' : ''}
             ${hoveredCard.dynamic_rarity === 'Legendaria' ? 'bg-amber-500' : ''}
             ${hoveredCard.dynamic_rarity === 'Épica' ? 'bg-fuchsia-500' : ''}
             ${hoveredCard.dynamic_rarity === 'Rara' ? 'bg-cyan-500' : ''}
@@ -236,6 +302,7 @@ export default function CardGrid({
             <div className="flex items-center justify-between">
               <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Rareza Escasez</span>
               <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border leading-none
+                ${(hoveredCard.dynamic_rarity === 'Mítica' || hoveredCard.dynamic_rarity === 'mythic') ? 'bg-purple-500/10 border-purple-400/60 text-purple-300 mythic-ring' : ''}
                 ${hoveredCard.dynamic_rarity === 'Legendaria' ? 'bg-amber-500/10 border-amber-500/60 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.2)]' : ''}
                 ${hoveredCard.dynamic_rarity === 'Épica' ? 'bg-fuchsia-500/10 border-fuchsia-500/60 text-fuchsia-300' : ''}
                 ${hoveredCard.dynamic_rarity === 'Rara' ? 'bg-cyan-500/10 border-cyan-500/60 text-cyan-300' : ''}
@@ -318,7 +385,10 @@ export default function CardGrid({
             const rarity = selectedCardForAction.dynamic_rarity || 'Común';
             let rarityStyles = 'border-slate-800 shadow-[0_0_30px_rgba(148,163,184,0.1)]';
             let titleColor = 'text-slate-400';
-            if (rarity === 'Legendaria') {
+            if (rarity === 'Mítica' || rarity === 'mythic') {
+              rarityStyles = 'border-purple-400/60 mythic-ring';
+              titleColor = 'text-purple-300';
+            } else if (rarity === 'Legendaria') {
               rarityStyles = 'border-amber-500/60 shadow-[0_0_50px_rgba(251,191,36,0.35)]';
               titleColor = 'text-amber-400';
             } else if (rarity === 'Épica') {

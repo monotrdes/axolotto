@@ -435,8 +435,11 @@ export default function OfficialTab({
                         >
                           {booster.name}
                         </h4>
-                        <p className="text-[10px] text-slate-400 leading-tight mb-2 line-clamp-2 h-7">
+                        <p className="text-[10px] text-slate-400 leading-tight mb-1 line-clamp-2 h-7">
                           {booster.description}
+                        </p>
+                        <p className="text-[8px] text-slate-500 italic mb-2 leading-tight">
+                          Garantizado: al menos 1 carta Rara o superior por sobre
                         </p>
 
                         <div className="mb-3">
