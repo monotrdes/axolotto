@@ -460,6 +460,9 @@ def _sanitize_shipping(shipping: Optional[dict]) -> dict:
         if raw is None or not isinstance(raw, str) or not raw.strip():
             raise HTTPException(status_code=400, detail=f"El campo '{field}' es obligatorio.")
         value = " ".join(raw.split())
+        if value and value[0] in "=+-@\t\r":
+            # anti CSV-injection: el export admin se abre en Excel/Sheets
+            value = "'" + value
         if not (min_len <= len(value) <= max_len):
             raise HTTPException(
                 status_code=400,
@@ -474,6 +477,8 @@ def _sanitize_shipping(shipping: Optional[dict]) -> dict:
         if not isinstance(raw, str):
             raise HTTPException(status_code=400, detail=f"El campo '{field}' es inválido.")
         value = " ".join(raw.split())
+        if value and value[0] in "=+-@\t\r":
+            value = "'" + value
         if len(value) > max_len:
             raise HTTPException(
                 status_code=400,

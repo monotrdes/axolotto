@@ -30,8 +30,10 @@ _rng = random.SystemRandom()
 # Los bots viven SOLO en memoria (PlayerState): no tienen Wallet, ni User,
 # ni RoomRegistration en la BD. Se identifican por el prefijo de su user_id.
 BOT_USER_PREFIX = "bot_solo_"
-BOT_MARK_PROBABILITY = 0.93          # probabilidad de que un bot marque su carta
-BOT_SHOUT_DELAY_RANGE = (1.5, 3.0)   # ventana (s) para que el humano grite primero
+# Tuning anti-faucet (audit 2026-08): el humano marca perfecto en manual, asi que
+# los bots deben rondar ~fair share para que el win rate quede ~30-35% como el modo CPU.
+BOT_MARK_PROBABILITY = 0.97          # probabilidad de que un bot marque su carta
+BOT_SHOUT_DELAY_RANGE = (0.5, 1.2)   # ventana (s) para que el humano grite primero
 
 # ---------------------------------------------------------------------------
 # Data structures

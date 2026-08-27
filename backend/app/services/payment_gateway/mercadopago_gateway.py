@@ -158,7 +158,7 @@ class MercadoPagoGateway(PaymentGateway):
         except Exception as exc:
             logger.exception("MP: fallo creando preference order_ref=%s", order_ref)
             raise HTTPException(
-                status_code=502, detail=f"Mercado Pago no respondió: {exc}"
+                status_code=502, detail="Mercado Pago no está disponible, intenta de nuevo."
             ) from exc
 
         response = (result or {}).get("response") or {}
@@ -252,7 +252,7 @@ class MercadoPagoGateway(PaymentGateway):
         except Exception as exc:
             logger.exception("MP: fallo consultando payment_id=%s", payment_id)
             raise HTTPException(
-                status_code=502, detail=f"Mercado Pago no respondió: {exc}"
+                status_code=502, detail="Mercado Pago no está disponible, intenta de nuevo."
             ) from exc
 
         response = (result or {}).get("response") or {}
