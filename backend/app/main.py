@@ -6,7 +6,7 @@ from app.core.limiter import limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 
-from app.api.v1.endpoints import bank, user, shop, incubation, metadata, legacy, board, game, ranking, multiplayer, checkout, market, market_escrow, payments, leonardo, admin, codes, f2p, tutorial, cave_expansion, cave_decor, admin_events, events, dev, rewards, staking, social, referrals
+from app.api.v1.endpoints import bank, user, shop, incubation, metadata, legacy, board, game, ranking, multiplayer, checkout, market, market_escrow, payments, leonardo, admin, codes, f2p, tutorial, cave_expansion, cave_decor, admin_events, events, dev, rewards, staking, social, referrals, collection
 from app.api.v1.ws import game_ws
 from app.core.config import settings
 
@@ -565,3 +565,4 @@ app.include_router(rewards.router, prefix="/api/v1/rewards", tags=["Rewards"])
 app.include_router(staking.router, prefix="/api/v1/staking", tags=["Staking"])
 app.include_router(social.router, prefix="/api/v1/social", tags=["Social — Amigos"])
 app.include_router(referrals.router, prefix="/api/v1/referrals", tags=["Social — Referidos"])
+app.include_router(collection.router, prefix="/api/v1/collection", tags=["Colección Física — Fase 3"])

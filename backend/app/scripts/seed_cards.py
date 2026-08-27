@@ -95,6 +95,19 @@ def seed_cartas():
                 print(f"✨ Creando carta '{nombre}' -> rareza: {rarity.value}")
         
         session.commit()
+
+        # --- Fase 3: carta trofeo #55 "El Coleccionista" (fuera del mazo de 54) ---
+        # Se siembra APARTE del bucle de arriba porque ese bucle fuerza
+        # is_sellable=True; el trofeo debe quedar intransferible.
+        from app.services.collection_service import get_or_create_trophy_card, seed_initial_edition
+        trophy = get_or_create_trophy_card(session)
+        session.commit()
+        print(f"🏆 Carta trofeo #55 lista: '{trophy.name}' (id={trophy.id}, no vendible)")
+
+        # --- Fase 3: edición física #1 (idempotente) ---
+        edition = seed_initial_edition(session)
+        print(f"📦 Edición física lista: '{edition.name}' ({edition.claimed_count}/{edition.edition_cap}, SKU {edition.tridyland_sku})")
+
         print("✅ ¡Catálogo de cartas de la Lotería Axolotto actualizado con éxito!")
 
 if __name__ == "__main__":

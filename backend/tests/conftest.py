@@ -39,6 +39,9 @@ from app.models.social import (  # noqa: F401
     FriendRelation, FriendStatus, SocialActionLog, SocialActionType,
     ReferralCode, ReferralTracking, ReferralStatus,
 )
+from app.models.collection_claim import (  # noqa: F401
+    PhysicalEdition, CollectionClaim,
+)
 from app.models.economy import CurrencyType
 from app.models.items import ItemType, Rarity
 

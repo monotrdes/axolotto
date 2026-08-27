@@ -39,6 +39,7 @@ class TransactionType(str, Enum):
     WEBITO_UNLOCK = "webito_unlock"      # Desbloqueo de slot de Webito
     PROMO_REWARD = "promo_reward"        # Tokens obsequiados por corcholata/código promo
     STAKING_REWARD = "staking_reward"    # Recompensa pasiva por tener Axolotitos en staking
+    COLLECTION_BURN = "collection_burn"  # Quema de las 54 cartas para reclamar premio físico
 
 class Wallet(SQLModel, table=True):
     __table_args__ = (
