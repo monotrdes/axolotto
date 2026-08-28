@@ -128,6 +128,14 @@ class Settings(BaseSettings):
     IS_MOCK_WEB3: bool = False
     DATABASE_URL: str
 
+    # ── Compliance tiendas (Play Store / ley MX de juegos de apuesta) ────────
+    # FRJ NO debe poder comprarse ni directa ni indirectamente: las salas
+    # multijugador cobran cuota en FRJ y un FRJ comprable convierte la sala en
+    # apuesta. False (default) = los CURRENCY_PACK AXF→FRJ no se listan en
+    # /shop/items y comprarlos responde 403. Los regalos de FRJ (bienvenida,
+    # VIP drip, recompensas) son gratis y siguen permitidos.
+    FRJ_PURCHASE_ENABLED: bool = False
+
     # ── Modo de Blockchain ────────────────────────────────────────────────────
     # "local"        = Anvil local (simulaciones / desarrollo)
     # "polygon_amoy" = Polygon Amoy Testnet (staging / pre-producción)

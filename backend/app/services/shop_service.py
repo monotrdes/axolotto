@@ -63,6 +63,39 @@ def pick_weighted_cards(pool, count: int = 7, rng=_rng):
     return picked
 
 
+# ── Transparencia de odds (compliance Play Store) ─────────────────────────────
+BOOSTER_GUARANTEE_ES = "Cada sobre de 7 cartas garantiza al menos 1 carta Rara o superior."
+
+_THEME_SETS = {"fiesta": FIESTA_CARDS, "nido": NIDO_CARDS, "cosmos": COSMOS_CARDS}
+
+
+def booster_drop_odds(cards, pack_theme: str = "pure") -> list[dict]:
+    """Probabilidades por rareza sobre el pool efectivo de un sobre.
+
+    P(carta individual) = peso_rareza / suma_total_ponderada;
+    P(rareza) = peso_rareza * n_cartas_de_esa_rareza / suma_total_ponderada.
+    """
+    theme_set = _THEME_SETS.get(pack_theme)
+    pool = [c for c in cards if c.name in theme_set] if theme_set else list(cards)
+    if len(pool) < 7:  # mismo fallback que open_booster
+        pool = list(cards)
+
+    weighted: Counter = Counter()
+    for c in pool:
+        key = str(getattr(getattr(c, "rarity", None), "value", getattr(c, "rarity", None)) or "").lower()
+        if key not in RARITY_DROP_WEIGHTS:
+            key = "common"
+        weighted[key] += RARITY_DROP_WEIGHTS[key]
+
+    total = sum(weighted.values())
+    if not total:
+        return []
+    return [
+        {"rarity": key, "label_es": rarity_label_es(key), "percent": round(100 * w / total, 2)}
+        for key, w in sorted(weighted.items(), key=lambda kv: -RARITY_DROP_WEIGHTS[kv[0]])
+    ]
+
+
 class ShopService:
 
     @staticmethod
@@ -83,10 +116,10 @@ class ShopService:
         if not item or not item.is_active:
             raise HTTPException(status_code=404, detail="El item no está disponible en la tienda.")
 
-        if item.item_type == ItemType.CURRENCY_PACK:
+        if item.item_type == ItemType.CURRENCY_PACK and not settings.FRJ_PURCHASE_ENABLED:
             raise HTTPException(
                 status_code=403,
-                detail="La compra de Frijolitos con Axofichas está deshabilitada por motivos regulatorios."
+                detail="La compra de Frijolitos está deshabilitada: los Frijolitos solo se ganan jugando."
             )
 
         # 3a. Desvío especial: compra de Pase VIP (no requiere wallet Web3)
@@ -223,10 +256,10 @@ class ShopService:
                 ).one_or_none() or 0
 
         # 5. Validar Saldo y Cobrar
-        if item.item_type == ItemType.CURRENCY_PACK:
+        if item.item_type == ItemType.CURRENCY_PACK and not settings.FRJ_PURCHASE_ENABLED:
             raise HTTPException(
                 status_code=403,
-                detail="La compra de Frijolitos con Axofichas está deshabilitada por motivos regulatorios."
+                detail="La compra de Frijolitos está deshabilitada: los Frijolitos solo se ganan jugando."
             )
 
         wallet = BankService.get_or_create_wallet(session, user_id)

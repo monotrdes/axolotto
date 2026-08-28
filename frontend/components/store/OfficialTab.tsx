@@ -535,9 +535,22 @@ export default function OfficialTab({
                         <p className="text-[10px] text-slate-400 leading-tight mb-1 line-clamp-2 h-7">
                           {booster.description}
                         </p>
-                        <p className="text-[8px] text-slate-500 italic mb-2 leading-tight">
-                          Garantizado: al menos 1 carta Rara o superior por sobre
+                        <p className="text-[8px] text-slate-500 italic mb-1 leading-tight">
+                          {booster.guarantee_es ?? 'Garantizado: al menos 1 carta Rara o superior por sobre'}
                         </p>
+
+                        {/* Tabla de probabilidades — Play Store compliance */}
+                        {Array.isArray(booster.drop_odds) && booster.drop_odds.length > 0 && (
+                          <div className="mb-2 flex flex-wrap gap-x-1.5 gap-y-0.5">
+                            {booster.drop_odds.map((odd) => (
+                              <span key={odd.rarity} className="text-[7px] font-bold text-slate-400 leading-none">
+                                <span className="text-slate-300">{odd.label_es}</span>
+                                {' '}{odd.percent}%
+                                <span className="text-slate-700 ml-1">·</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
 
                         <div className="mb-3">
                           <div className="flex justify-between text-[8px] mb-1 text-slate-400 font-semibold">

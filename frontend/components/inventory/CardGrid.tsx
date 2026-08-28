@@ -7,6 +7,7 @@ import LoteriaCard from '@/components/ui/LoteriaCard';
 import type { CardRarityFilter, CardShinyFilter, CardOwnedFilter } from '@/types/inventory';
 import { API_BASE } from '@/lib/api';
 import BurnCeremony, { type EditionInfo } from '@/components/collection/BurnCeremony';
+import { isStoreChannel } from '@/lib/storeChannel';
 
 function renderPortal(content: React.ReactNode) {
   if (typeof window === 'undefined') return null;
@@ -39,6 +40,10 @@ export default function CardGrid({
   const [hoveredCard, setHoveredCard] = useState<any | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [selectedCardForAction, setSelectedCardForAction] = useState<any | null>(null);
+
+  // ── Store channel detection (client-side only to avoid SSR mismatch) ──
+  const [inStoreChannel, setInStoreChannel] = useState(false);
+  useEffect(() => { setInStoreChannel(isStoreChannel()); }, []);
 
   // ── Collection claim states ──
   const [editions, setEditions] = useState<EditionInfo[]>([]);
@@ -185,45 +190,64 @@ export default function CardGrid({
               ¡Colección completa!
             </p>
 
-            {/* Pending claim recovery */}
-            {pendingClaimId && (
-              <button
-                onClick={() => setBurnOpen(true)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/30 hover:border-amber-400/60 hover:bg-amber-400/15 text-amber-300 text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
-                aria-label="Completar datos de envío del reclamo pendiente"
-              >
-                <span aria-hidden="true">📦</span> Completar datos de envío
-              </button>
-            )}
-
-            {/* New claim CTA — only shown if no pending claim */}
-            {!pendingClaimId && (
+            {/* Canal tienda (TWA / Play Store) — canje físico fuera de la app */}
+            {inStoreChannel ? (
+              <div className="mt-1 rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-center max-w-xs">
+                <p className="text-amber-300 font-bold text-[11px] leading-snug mb-1.5 select-text">
+                  🏆 Tu colección está completa — canjea tu pieza física en axolot.to desde tu navegador
+                </p>
+                <a
+                  href="https://axolot.to/play"
+                  className="text-amber-400 text-[10px] underline hover:text-amber-300 transition-colors select-text"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  axolot.to/play
+                </a>
+              </div>
+            ) : (
               <>
-                {loadingEditions && (
-                  <span className="text-[9px] text-slate-500 animate-pulse">Cargando ediciones...</span>
+                {/* Pending claim recovery */}
+                {pendingClaimId && (
+                  <button
+                    onClick={() => setBurnOpen(true)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/30 hover:border-amber-400/60 hover:bg-amber-400/15 text-amber-300 text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
+                    aria-label="Completar datos de envío del reclamo pendiente"
+                  >
+                    <span aria-hidden="true">📦</span> Completar datos de envío
+                  </button>
                 )}
-                {!loadingEditions && firstActiveEdition && (
-                  isCapFull ? (
-                    <button
-                      disabled
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700/40 text-slate-500 text-[10px] font-black uppercase tracking-wider cursor-not-allowed"
-                      aria-label="Edición agotada"
-                    >
-                      <span aria-hidden="true">🏺</span> Edición agotada
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() => setBurnOpen(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/40 hover:border-amber-400/70 hover:from-amber-500/30 hover:to-orange-500/30 shadow-[0_0_14px_rgba(251,191,36,0.15)] text-amber-300 text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
-                      aria-label={`Reclamar Edición Física #${firstActiveEdition.claimed_count + 1} de ${firstActiveEdition.edition_cap}`}
-                    >
-                      <span aria-hidden="true">🏆</span>{' '}
-                      Reclamar Edición Física #{firstActiveEdition.claimed_count + 1}/{firstActiveEdition.edition_cap}
-                    </button>
-                  )
-                )}
-                {!loadingEditions && !firstActiveEdition && editions.length > 0 && (
-                  <span className="text-[9px] text-slate-500">No hay ediciones activas disponibles.</span>
+
+                {/* New claim CTA — only shown if no pending claim */}
+                {!pendingClaimId && (
+                  <>
+                    {loadingEditions && (
+                      <span className="text-[9px] text-slate-500 animate-pulse">Cargando ediciones...</span>
+                    )}
+                    {!loadingEditions && firstActiveEdition && (
+                      isCapFull ? (
+                        <button
+                          disabled
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700/40 text-slate-500 text-[10px] font-black uppercase tracking-wider cursor-not-allowed"
+                          aria-label="Edición agotada"
+                        >
+                          <span aria-hidden="true">🏺</span> Edición agotada
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => setBurnOpen(true)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/40 hover:border-amber-400/70 hover:from-amber-500/30 hover:to-orange-500/30 shadow-[0_0_14px_rgba(251,191,36,0.15)] text-amber-300 text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
+                          aria-label={`Reclamar Edición Física #${firstActiveEdition.claimed_count + 1} de ${firstActiveEdition.edition_cap}`}
+                        >
+                          <span aria-hidden="true">🏆</span>{' '}
+                          Reclamar Edición Física #{firstActiveEdition.claimed_count + 1}/{firstActiveEdition.edition_cap}
+                        </button>
+                      )
+                    )}
+                    {!loadingEditions && !firstActiveEdition && editions.length > 0 && (
+                      <span className="text-[9px] text-slate-500">No hay ediciones activas disponibles.</span>
+                    )}
+                  </>
                 )}
               </>
             )}

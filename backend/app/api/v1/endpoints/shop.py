@@ -5,9 +5,9 @@ from sqlmodel import Session, select, func
 from pydantic import BaseModel
 from typing import List, Optional
 from app.database import get_session
-from app.core.config import FRJ_DECIMALS_BACKEND, frj_to_internal, frj_to_display, axf_to_internal, axf_to_display
+from app.core.config import settings, FRJ_DECIMALS_BACKEND, frj_to_internal, frj_to_display, axf_to_internal, axf_to_display
 from app.models.economy import CurrencyType, TransactionType
-from app.services.shop_service import ShopService
+from app.services.shop_service import ShopService, booster_drop_odds, BOOSTER_GUARANTEE_ES
 from app.services.bank_service import BankService
 from app.services.drop_service import (
     _try_legendary_drop,
@@ -56,6 +56,10 @@ class BuyRequest(BaseModel):
 def get_store_items(user_id: Optional[str] = None, session: Session = Depends(get_session)):
     """Muestra los ítems activos y calcula su stock vendido en tiempo real."""
     items = session.exec(select(ItemCatalog).where(ItemCatalog.is_active == True)).all()
+
+    # Compliance: sin compra de FRJ — los currency packs AXF→FRJ no se listan.
+    if not settings.FRJ_PURCHASE_ENABLED:
+        items = [i for i in items if i.item_type != ItemType.CURRENCY_PACK]
 
     # Pre-compute nido status once for all egg items (avoids repeated queries)
     nido_status: dict | None = None
@@ -144,6 +148,7 @@ def get_store_items(user_id: Optional[str] = None, session: Session = Depends(ge
             _user_inv = {row[0]: (row[1] or 0) for row in _rows}
 
     resultado = []
+    _all_cards: list[ItemCatalog] | None = None
     for item in items:
         # total_sold desde batch
         if item.item_type in (ItemType.BOOSTER, ItemType.EGG):
@@ -175,6 +180,18 @@ def get_store_items(user_id: Optional[str] = None, session: Session = Depends(ge
 
         item_dict["total_sold"] = total_sold
         item_dict["user_owned"] = user_owned
+
+        # Compliance: odds de drop visibles antes de comprar un sobre
+        if item.item_type == ItemType.BOOSTER:
+            if _all_cards is None:
+                _all_cards = session.exec(
+                    select(ItemCatalog).where(ItemCatalog.item_type == ItemType.CARD)
+                ).all()
+            item_dict["drop_odds"] = booster_drop_odds(
+                _all_cards, (item.item_metadata or {}).get("pack_theme", "pure")
+            )
+            item_dict["pity_floor"] = True
+            item_dict["guarantee_es"] = BOOSTER_GUARANTEE_ES
 
         # Attach nido availability for egg items so the frontend can block purchase upfront
         if item.item_type == ItemType.EGG and nido_status is not None:

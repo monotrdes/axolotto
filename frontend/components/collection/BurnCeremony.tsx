@@ -6,6 +6,7 @@ import axios from 'axios';
 import { X, CheckCircle, Clock, Truck, Package } from 'lucide-react';
 import { API_BASE } from '@/lib/api';
 import HoldButton from '@/components/ui/HoldButton';
+import { isStoreChannel } from '@/lib/storeChannel';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -197,6 +198,45 @@ export default function BurnCeremony({
   // ── SSR guard ─────────────────────────────────────────────────────────────
 
   if (typeof window === 'undefined') return null;
+
+  // ── Canal tienda — canje físico fuera de la app (política de tienda) ──────
+
+  if (isStoreChannel()) {
+    return createPortal(
+      <div
+        className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/80 backdrop-blur-md p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Canje físico no disponible en esta versión"
+      >
+        <div className="relative w-full max-w-sm bg-[#07071a] border border-amber-500/30 rounded-[2rem] p-8 text-center shadow-[0_0_60px_rgba(251,191,36,0.12)]">
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="absolute top-4 right-4 text-slate-500 hover:text-white p-1.5 rounded-xl hover:bg-white/5 transition-all"
+          >
+            <X size={17} />
+          </button>
+          <div className="text-6xl mb-4 select-none" aria-hidden="true">🏆</div>
+          <h2 className="text-white font-black text-lg mb-3 leading-snug">
+            Tu colección está completa
+          </h2>
+          <p className="text-amber-300 text-sm font-medium leading-relaxed mb-4 select-text">
+            Canjea tu pieza física en axolot.to desde tu navegador
+          </p>
+          <a
+            href="https://axolot.to/play"
+            className="text-amber-400 text-sm underline hover:text-amber-300 transition-colors select-text"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            axolot.to/play
+          </a>
+        </div>
+      </div>,
+      document.body,
+    );
+  }
 
   // ── Render ────────────────────────────────────────────────────────────────
 
