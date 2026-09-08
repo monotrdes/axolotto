@@ -110,6 +110,9 @@ export default function Home() {
   // Sección del Store a abrir según el puesto tocado en el Tianguis
   const [storeSection, setStoreSection]   = useState<'official' | 'reciclon' | 'market' | undefined>(undefined);
   const [storeSectionNonce, setStoreSectionNonce] = useState(0);
+  // Drawer del Store a abrir desde hotspot 3D (buy-booster / buy-egg)
+  const [storeDrawer, setStoreDrawer] = useState<'sobres' | 'webitos' | undefined>(undefined);
+  const [storeDrawerNonce, setStoreDrawerNonce] = useState(0);
   // Panel in-game del puesto de sobrecitos (no abre el tab tienda)
   const [sobrecitosStallOpen, setSobrecitosStallOpen] = useState(false);
   const [mochilaInitialTab, setMochilaInitialTab] = useState<MochilaTab>('cartas');
@@ -282,12 +285,17 @@ export default function Home() {
     ])
       .then(([axos, incubaciones]: [BackendAxolotito[], BackendIncubation[]]) => {
         if (cancelled || !Array.isArray(axos)) return;
-        const data = [
-          ...axos.map(mapBackendAxolotito),
-          ...(Array.isArray(incubaciones)
-            ? incubaciones.map((inc, i) => mapIncubationToEgg(inc, axos.length + i))
-            : []),
-        ];
+        // Huevos primero (índices 0..n_huevos-1); axolotitos después.
+        // Así cave_level=1 (1 slot) → el slot 0 corresponde al primer huevo, no a un axo.
+        const incubacionesData = Array.isArray(incubaciones)
+          ? incubaciones.map((inc, i) => mapIncubationToEgg(inc, i))
+          : [];
+        const nEggs = incubacionesData.length;
+        const axosData = axos.map((axo, i) => ({
+          ...mapBackendAxolotito(axo, i),
+          caveIndex: nEggs + i,
+        }));
+        const data = [...incubacionesData, ...axosData];
         setAxolotitosData(data);
         gameCanvasRef.current?.setAxolotitos(data);
       })
@@ -987,7 +995,9 @@ export default function Home() {
                 const kind = parts[0];
                 const id = parts[1];
                 if (kind === "nido-bloqueado") {
-                  toast.info("Este nido sigue enterrado — expande tu cueva para excavarlo 🪨");
+                  toast.info("Tienes un webito esperando nido — expande tu cenote ⛏️");
+                  setTabActiva("santuario");
+                  setPanelVisible(true);
                   return;
                 }
                 setTabActiva("santuario");
@@ -1063,16 +1073,22 @@ export default function Home() {
               } else if (stallType === "reset-focus") {
                 return;
               } else if (stallType.startsWith("buy-booster:")) {
-                const parts = stallType.split(":");
-                const itemId = Number(parts[1]);
-                const currency = parts[2];
-                void comprarBoosterDirecto(itemId, currency);
+                // 1-tap desde 3D: abre el drawer de sobres en la tienda
+                setStoreSection('official');
+                setStoreSectionNonce((n) => n + 1);
+                setStoreDrawer('sobres');
+                setStoreDrawerNonce((n) => n + 1);
+                setTabActiva("tienda");
+                setPanelVisible(true);
                 return;
               } else if (stallType.startsWith("buy-egg:")) {
-                const parts = stallType.split(":");
-                const itemId = Number(parts[1]);
-                const currency = parts[2];
-                void comprarWebitoDirecto(itemId, currency);
+                // 1-tap desde 3D: abre el drawer de webitos en la tienda
+                setStoreSection('official');
+                setStoreSectionNonce((n) => n + 1);
+                setStoreDrawer('webitos');
+                setStoreDrawerNonce((n) => n + 1);
+                setTabActiva("tienda");
+                setPanelVisible(true);
                 return;
               } else {
                 const seccion =
@@ -1261,7 +1277,7 @@ export default function Home() {
                   const tierBadge = isBronze ? '🍀 Cobre' : isSilver ? '🛡️ Plata' : '👑 Oro';
                   const badgeColor = isBronze ? 'text-orange-400' : isSilver ? 'text-cyan-400' : 'text-yellow-400';
                   return (
-                    <span key={i} className="flex items-center gap-1.5 font-mono text-slate-350">
+                    <span key={i} className="flex items-center gap-1.5 font-mono text-slate-300">
                       <span className={`font-black ${badgeColor}`}>{tierBadge}</span>
                       <span className="text-white font-extrabold">@{f.nickname}</span>
                       <span>{f.outcome_text}</span>
@@ -1303,6 +1319,8 @@ export default function Home() {
                   openBanco={openBancoCount}
                   initialSection={storeSection}
                   sectionNonce={storeSectionNonce}
+                  initialDrawer={storeDrawer}
+                  drawerNonce={storeDrawerNonce}
                 />
               )}
               {tabActiva === 'jugar' && (

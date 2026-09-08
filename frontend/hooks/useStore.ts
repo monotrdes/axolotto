@@ -26,6 +26,7 @@ export function useStore({ userId, token, recargarSaldos, cambiarTab }: UseStore
   // ── Shop data ──
   const [items, setItems] = useState<StoreItem[]>([]);
   const [cargando, setCargando] = useState(true);
+  const [itemsError, setItemsError] = useState<string | null>(null);
   const [allCards, setAllCards] = useState<any[]>([]);
   const [ownedCardIds, setOwnedCardIds] = useState<Set<number>>(new Set());
 
@@ -69,11 +70,13 @@ export function useStore({ userId, token, recargarSaldos, cambiarTab }: UseStore
   // ═══════════════════════════════════════════
 
   const fetchItems = useCallback(async () => {
+    setItemsError(null);
     try {
       const data = await storeService.fetchShopItems(userId);
       setItems(data);
     } catch (error) {
       console.error('Error cargando la tienda:', error);
+      setItemsError('No se pudo cargar la tienda. Verifica tu conexión.');
     } finally {
       setCargando(false);
     }
@@ -308,9 +311,25 @@ export function useStore({ userId, token, recargarSaldos, cambiarTab }: UseStore
         }
       } catch (error: any) {
         console.error('Error completo:', error);
-        const errorMsg =
-          error.response?.data?.detail || 'Error de conexión con el criadero.';
-        toast.error(`❌ ¡Huy! Algo salió mal: ${errorMsg}`);
+        const detail = error.response?.data?.detail;
+        let errorMsg: string;
+        if (typeof detail === 'object' && detail !== null) {
+          errorMsg = 'Esta sección está desactivada temporalmente';
+        } else if (typeof detail === 'string') {
+          const lc = detail.toLowerCase();
+          if (lc.includes('saldo insuficiente') && lc.includes('axoficha')) {
+            errorMsg = 'Te faltan Axofichas 💎 — consíguelas en El Banco';
+          } else if (lc.includes('saldo insuficiente') && lc.includes('frijolito')) {
+            errorMsg = 'Te faltan Frijolitos 🪙 — gánalos jugando';
+          } else if (lc.includes('conexión') || lc.includes('criadero')) {
+            errorMsg = 'Error de conexión';
+          } else {
+            errorMsg = detail;
+          }
+        } else {
+          errorMsg = 'Algo salió mal. Intenta de nuevo.';
+        }
+        toast.error(`❌ ${errorMsg}`);
       }
     },
     [userId, token, recargarSaldos, items, allCards, fetchItems, fetchInventory, fetchCaveNidos, unboxing, toast, totalEggsInInventory, totalAxolotitosHatched, maxNidos],
@@ -385,6 +404,8 @@ export function useStore({ userId, token, recargarSaldos, cambiarTab }: UseStore
     // Shop data
     items,
     cargando,
+    itemsError,
+    setItemsError,
     allCards,
     ownedCardIds,
 

@@ -75,6 +75,10 @@ export interface StoreProps {
   initialSection?: StoreTab;
   /** Nonce para re-disparar initialSection aunque sea la misma sección. */
   sectionNonce?: number;
+  /** Drawer a abrir directamente desde un hotspot 3D (buy-booster / buy-egg). */
+  initialDrawer?: 'sobres' | 'webitos';
+  /** Nonce para re-disparar initialDrawer aunque sea el mismo drawer. */
+  drawerNonce?: number;
   [key: string]: any;
 }
 

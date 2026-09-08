@@ -27,7 +27,7 @@ export default function StoreHelpModal({ open, onClose }: StoreHelpModalProps) {
             Guía de El Tianguis
           </h3>
         </div>
-        <div className="space-y-4 text-xs text-slate-350 leading-relaxed">
+        <div className="space-y-4 text-xs text-slate-300 leading-relaxed">
           <div>
             <h4 className="font-extrabold text-sm text-white mb-1 uppercase tracking-wider flex items-center gap-1">
               <span>💎</span> Axofichas (AXF)
@@ -62,14 +62,6 @@ export default function StoreHelpModal({ open, onClose }: StoreHelpModalProps) {
             <p>
               Adopta un huevo para que nazca un Axolotito con rareza y estadísticas únicas, listo para competir en las salas de
               juego.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-extrabold text-sm text-cyan-400 mb-1 uppercase tracking-wider flex items-center gap-1">
-              <span>🎰</span> La Suertuda (Gashapon)
-            </h4>
-            <p>
-              Prueba tu suerte rodando la máquina para conseguir accesorios estéticos que puedes equipar a tus Axolotitos.
             </p>
           </div>
         </div>

@@ -23,6 +23,7 @@ const MP_PACKS: Array<{ axf: number; mxn: number; best?: boolean }> = [
 interface CaveLevelPath {
   type: string;
   cost_axg?: number;
+  cost_frj?: number;
 }
 
 interface CaveLevel {
@@ -131,19 +132,36 @@ export default function OfficialTab({
     totalEggsInInventory !== undefined &&
     totalAxolotitosHatched !== undefined &&
     ocupadosTotal >= maxNidos;
-  const paidCavePath = nextCaveLevel?.paths?.find((path) => path.type === 'pago');
+  // Primer path disponible de expansión del cenote (cualquier tipo)
+  const firstCavePath = nextCaveLevel?.paths?.[0] ?? null;
 
   const requestPurchase = (
     itemId: number,
     currency: string,
     requiresRandomReward = false,
   ): boolean => {
-    if (!fixedItemShopEnabled) return false;
-    if (!canSpendStoreCurrency(currency, accountCapabilities)) return false;
-    if (requiresRandomReward && !randomizedPurchasesEnabled) return false;
+    if (!fixedItemShopEnabled) {
+      toast.error('Esta sección está desactivada temporalmente');
+      return false;
+    }
+    if (!canSpendStoreCurrency(currency, accountCapabilities)) {
+      toast.error('Tu cuenta no tiene permiso para usar esa moneda en este momento');
+      return false;
+    }
+    if (requiresRandomReward && !randomizedPurchasesEnabled) {
+      toast.error('Las recompensas aleatorias no están habilitadas ahora');
+      return false;
+    }
 
     void comprarItem(itemId, currency);
     return true;
+  };
+
+  /** Elimina sufijos de jerga interna del nombre visible; señala si lleva "1ra Edición". */
+  const sanitizeName = (raw: string): { clean: string; is1raEdicion: boolean } => {
+    const is1raEdicion = /\(1ra Edición\)/i.test(raw);
+    const clean = raw.replace(/\s*\((Fase \d+|1ra Edición)\)/gi, '').trim();
+    return { clean, is1raEdicion };
   };
 
   return (
@@ -180,7 +198,7 @@ export default function OfficialTab({
             <h3 className="text-xl font-black text-yellow-400 tracking-tight uppercase">
               Créditos internos
             </h3>
-            <p className="text-xs text-slate-450">Para personalización y progresión dentro del juego</p>
+            <p className="text-xs text-slate-400">Para personalización y progresión dentro del juego</p>
           </div>
         </div>
 
@@ -283,6 +301,16 @@ export default function OfficialTab({
       </div>
 
       {/* === FILAS DE CATEGORÍAS (STACK VERTICAL) === */}
+      {productPolicyLoading ? (
+        <div className="flex flex-col gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="w-full h-[82px] rounded-3xl bg-slate-900/70 animate-pulse border border-slate-800/50"
+            />
+          ))}
+        </div>
+      ) : (
       <div className="flex flex-col gap-4">
         {/* ROW 1: LOS SOBRES */}
         <button
@@ -304,7 +332,7 @@ export default function OfficialTab({
                   Los Sobres
                 </h4>
                 <span className="bg-gradient-to-r from-pink-500 to-[#E4007C] text-white font-black text-[8px] tracking-wider px-2 py-0.5 rounded-full shadow-md uppercase">
-                  {canBrowseRandomCatalog ? 'Contenido aleatorio' : 'Pausado'}
+                  {canBrowseRandomCatalog ? 'Contenido aleatorio' : 'Desactivado por configuración'}
                 </span>
               </div>
               <p className="text-xs text-slate-400">
@@ -347,11 +375,11 @@ export default function OfficialTab({
                 )}
                 {!canBuyRandomWithAxf && (
                   <span className="bg-slate-700/50 border border-slate-600/40 text-slate-300 font-black text-[7px] px-2 py-0.5 rounded-full uppercase tracking-wider">
-                    Pausado
+                    Desactivado por configuración
                   </span>
                 )}
               </div>
-              <p className="text-xs text-slate-440">
+              <p className="text-xs text-slate-400">
                 {canBuyRandomWithAxf
                   ? 'Adopta un axolotito con créditos internos'
                   : 'El catálogo de adopción no está habilitado'}
@@ -361,15 +389,14 @@ export default function OfficialTab({
           <div className={`w-8 h-8 rounded-xl flex items-center justify-center transition-all ${
             sinNidosGlobal
               ? 'bg-red-500/10 border border-red-500/20 text-red-400 group-hover:bg-red-500 group-hover:text-white'
-              : 'bg-pink-500/10 border border-pink-500/20 text-pink-450 group-hover:bg-pink-500 group-hover:text-white'
+              : 'bg-pink-500/10 border border-pink-500/20 text-pink-400 group-hover:bg-pink-500 group-hover:text-white'
           }`}>
             <ChevronRight size={16} />
           </div>
         </button>
 
         {/* ROW 2.5: BAZAR DEL CENOTE (decoración de cueva, FRJ) */}
-        {decoraciones.length > 0 && (
-          <button
+        <button
             disabled={!canSpendFrj}
             onClick={() => canSpendFrj && setDecorDrawerAbierto(true)}
             className={`w-full text-left bg-gradient-to-r from-slate-950 via-teal-950/20 to-slate-950 border border-teal-500/20 rounded-3xl p-4 flex items-center justify-between transition-all duration-300 group shadow-[0_0_20px_rgba(0,0,0,0.4)] ${
@@ -401,8 +428,7 @@ export default function OfficialTab({
             <div className="w-8 h-8 rounded-xl bg-teal-500/10 border border-teal-500/20 flex items-center justify-center text-teal-400 group-hover:bg-teal-500 group-hover:text-white transition-all">
               <ChevronRight size={16} />
             </div>
-          </button>
-        )}
+        </button>
 
         {/* ROW 3: EL CENOTE MÍSTICO */}
         <button
@@ -424,7 +450,7 @@ export default function OfficialTab({
                   El Reciclón
                 </h4>
                 <span className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-black text-[8px] tracking-wider px-2 py-0.5 rounded-full shadow-md uppercase">
-                  {reciclonEnabled ? 'NUEVO' : 'EN PAUSA'}
+                  {reciclonEnabled ? 'NUEVO' : 'Desactivado por configuración'}
                 </span>
               </div>
               <p className="text-xs text-slate-400">Recicla duplicados por cartas</p>
@@ -470,6 +496,7 @@ export default function OfficialTab({
           </div>
         </button>
       </div>
+      )}
 
       {/* === BOTTOM SHEET: BAZAR DEL CENOTE (decoraciones) === */}
       <BottomSheet open={decorDrawerAbierto && canSpendFrj} onClose={() => setDecorDrawerAbierto(false)} accent="#14b8a6">
@@ -490,6 +517,11 @@ export default function OfficialTab({
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {decoraciones.length === 0 && (
+              <div className="col-span-2 text-center py-8">
+                <p className="text-slate-500 font-bold text-sm">Aún no hay decoraciones a la venta</p>
+              </div>
+            )}
             {decoraciones.map((deco) => {
               const rareza = (deco.rarity || 'common').toLowerCase();
               const rarezaLabel: Record<string, string> = {
@@ -501,7 +533,7 @@ export default function OfficialTab({
                 epic: 'bg-purple-600/60 text-purple-100',
                 legendary: 'bg-amber-500/70 text-amber-950',
               };
-              const precioFrj = Math.round((deco.price_gal ?? 0) / 10_000);
+              const precioFrj = deco.price_gal ?? 0;
               const agotado =
                 deco.max_per_user != null && (deco.user_owned ?? 0) >= deco.max_per_user;
               return (
@@ -514,7 +546,10 @@ export default function OfficialTab({
                   </span>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-sm font-bold text-white truncate">{deco.name}</span>
+                      <span className="text-sm font-bold text-white truncate">{sanitizeName(deco.name).clean}</span>
+                      {sanitizeName(deco.name).is1raEdicion && (
+                        <span className="shrink-0 bg-amber-500/20 border border-amber-500/40 text-amber-400 font-black text-[7px] px-1 py-0.5 rounded-full uppercase tracking-wider">1ra Ed.</span>
+                      )}
                       <span className={`px-1.5 rounded-full text-[8px] font-black uppercase shrink-0 ${rarezaBadge[rareza] ?? rarezaBadge.common}`}>
                         {rarezaLabel[rareza] ?? rareza}
                       </span>
@@ -526,7 +561,7 @@ export default function OfficialTab({
                   <HoldButton
                     variant="amber"
                     label={agotado ? 'Agotado' : `🪙 ${precioFrj} FRJ`}
-                    sublabel={agotado ? 'Máximo alcanzado' : 'Créditos internos · sin retiro'}
+                    sublabel={agotado ? 'Máximo alcanzado' : 'Mantén presionado para confirmar'}
                     disabled={agotado || !canSpendFrj}
                     className="shrink-0"
                     onConfirm={() => {
@@ -537,6 +572,9 @@ export default function OfficialTab({
               );
             })}
           </div>
+          <p className="mt-4 text-[9px] text-slate-600 text-center leading-relaxed">
+            FRJ son créditos de uso interno · no representan dinero ni valor retirable
+          </p>
         </div>
       </BottomSheet>
 
@@ -556,6 +594,12 @@ export default function OfficialTab({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {items.filter((i) => i.item_type?.toLowerCase() === 'booster').length === 0 && (
+              <div className="col-span-2 text-center py-10">
+                <span className="text-3xl block mb-2">📦</span>
+                <p className="text-slate-500 font-bold text-sm">No hay sobres disponibles ahora</p>
+              </div>
+            )}
             {items
               .filter((i) => i.item_type?.toLowerCase() === 'booster')
               .map((booster) => {
@@ -594,7 +638,7 @@ export default function OfficialTab({
                     }`}
                   >
                     {isFoil && (
-                      <div className="absolute top-2.5 right-2.5 bg-amber-400 text-slate-950 font-black text-[7px] px-1.5 py-0.5 rounded uppercase tracking-widest border border-amber-250 z-10 animate-pulse">
+                      <div className="absolute top-2.5 right-2.5 bg-amber-400 text-slate-950 font-black text-[7px] px-1.5 py-0.5 rounded uppercase tracking-widest border border-amber-200 z-10 animate-pulse">
                         ¡100 al Mes!
                       </div>
                     )}
@@ -616,15 +660,27 @@ export default function OfficialTab({
                         📦
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4
-                          className={`font-bold text-md leading-tight mb-1 truncate ${
-                            isFoil
-                              ? 'text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-fuchsia-300 to-purple-300 font-extrabold'
-                              : 'text-white'
-                          }`}
-                        >
-                          {booster.name}
-                        </h4>
+                        {(() => {
+                          const { clean: boosterName, is1raEdicion } = sanitizeName(booster.name);
+                          return (
+                            <div className="flex items-center gap-1.5 mb-1">
+                              <h4
+                                className={`font-bold text-md leading-tight truncate ${
+                                  isFoil
+                                    ? 'text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-fuchsia-300 to-purple-300 font-extrabold'
+                                    : 'text-white'
+                                }`}
+                              >
+                                {boosterName}
+                              </h4>
+                              {is1raEdicion && (
+                                <span className="shrink-0 bg-amber-500/20 border border-amber-500/40 text-amber-400 font-black text-[7px] px-1.5 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">
+                                  1ra Ed.
+                                </span>
+                              )}
+                            </div>
+                          );
+                        })()}
                         <p className="text-[10px] text-slate-400 leading-tight mb-1 line-clamp-2 h-7">
                           {booster.description}
                         </p>
@@ -667,7 +723,7 @@ export default function OfficialTab({
                           <HoldButton
                             variant="primary"
                             label={`💎 ${booster.price_axg} AXF`}
-                            sublabel="Créditos internos · contenido aleatorio"
+                            sublabel="Mantén presionado para confirmar"
                             disabled={!canBuyRandomWithAxf}
                             className="flex-1"
                             onConfirm={() => {
@@ -680,7 +736,7 @@ export default function OfficialTab({
                             <HoldButton
                               variant="amber"
                               label={`🪙 ${booster.price_gal} FRJ`}
-                              sublabel="Créditos internos · contenido aleatorio"
+                              sublabel="Mantén presionado para confirmar"
                               disabled={!canBuyRandomWithFrj}
                               className="flex-1"
                               onConfirm={() => {
@@ -697,6 +753,9 @@ export default function OfficialTab({
                 );
               })}
           </div>
+          <p className="mt-4 text-[9px] text-slate-600 text-center leading-relaxed">
+            AXF y FRJ son créditos de uso interno · contenido aleatorio · no representan dinero
+          </p>
         </div>
       </BottomSheet>
 
@@ -756,10 +815,14 @@ export default function OfficialTab({
                       y obtén{' '}
                       <span className="text-emerald-300 font-bold">{nextCaveLevel.spots} nidos</span>.
                     </p>
-                    {paidCavePath ? (
+                    {firstCavePath ? (
                       <div className="flex items-center justify-between">
                         <span className="text-yellow-400 font-black text-sm">
-                          💎 {paidCavePath.cost_axg} AXF
+                          {firstCavePath.cost_frj
+                            ? `🪙 ${firstCavePath.cost_frj} FRJ`
+                            : firstCavePath.cost_axg
+                            ? `💎 ${firstCavePath.cost_axg} AXF`
+                            : ''}
                         </span>
                         <button
                           onClick={() => {
@@ -768,7 +831,7 @@ export default function OfficialTab({
                           }}
                           className="py-2 px-4 bg-gradient-to-r from-emerald-700 to-teal-700 hover:from-emerald-600 hover:to-teal-600 text-white font-black text-[10px] uppercase tracking-wider rounded-xl transition-all shadow-md shadow-emerald-900/30 active:scale-[0.98]"
                         >
-                          Comprar nido
+                          Ir al Santuario
                         </button>
                       </div>
                     ) : (
@@ -802,6 +865,12 @@ export default function OfficialTab({
                     Cerrar
                   </button>
                 </div>
+              </div>
+            )}
+            {items.filter((i) => i.item_type?.toLowerCase() === 'egg').length === 0 && (
+              <div className="text-center py-10">
+                <span className="text-3xl block mb-2">🥚</span>
+                <p className="text-slate-500 font-bold text-sm">No hay webitos disponibles ahora</p>
               </div>
             )}
             {items
@@ -877,7 +946,19 @@ export default function OfficialTab({
                       🥚
                     </div>
 
-                    <h4 className={`text-lg mb-1 ${nameColor}`}>{egg.name}</h4>
+                    {(() => {
+                      const { clean: eggCleanName, is1raEdicion: eggIs1ra } = sanitizeName(egg.name);
+                      return (
+                        <div className="flex items-center justify-center gap-1.5 mb-1">
+                          <h4 className={`text-lg ${nameColor}`}>{eggCleanName}</h4>
+                          {eggIs1ra && (
+                            <span className="bg-amber-500/20 border border-amber-500/40 text-amber-400 font-black text-[7px] px-1.5 py-0.5 rounded-full uppercase tracking-wider whitespace-nowrap">
+                              1ra Ed.
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
                     <p className="text-xs text-slate-400 leading-relaxed mb-4 max-w-xs">
                       {egg.description}
                     </p>
@@ -925,7 +1006,7 @@ export default function OfficialTab({
                     {limiteAlcanzado ? (
                       <button
                         disabled
-                        className="w-full max-w-xs py-3.5 text-white font-black rounded-xl uppercase tracking-widest text-xs bg-slate-850 border border-slate-800 text-slate-500 cursor-not-allowed shadow-none"
+                        className="w-full max-w-xs py-3.5 text-slate-500 font-black rounded-xl uppercase tracking-widest text-xs bg-slate-800 border border-slate-800 cursor-not-allowed shadow-none"
                       >
                         Límite alcanzado (Máx 7)
                       </button>
@@ -940,7 +1021,7 @@ export default function OfficialTab({
                       <HoldButton
                         variant={isAstral ? 'amber' : 'primary'}
                         label={`Adoptar por ${egg.price_axg} AXF`}
-                        sublabel="Créditos internos · sin retiro"
+                        sublabel="Mantén presionado para confirmar"
                         disabled={!canBuyRandomWithAxf}
                         className="w-full max-w-xs"
                         onConfirm={() => {
@@ -954,6 +1035,9 @@ export default function OfficialTab({
                 );
               })}
           </div>
+          <p className="mt-4 text-[9px] text-slate-600 text-center leading-relaxed">
+            AXF son créditos de uso interno · sin retiro · no representan dinero
+          </p>
         </div>
       </BottomSheet>
 

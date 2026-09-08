@@ -497,7 +497,7 @@ export default function MarketP2P({ userId, token, recargarSaldos }: {
                 </div>
                 <div className="flex flex-col gap-1 text-[9px] font-bold flex-1">
                   <div className="flex justify-between text-slate-400">
-                    <span>Fase</span><span className="text-white font-black">{item.raw.item?.item_metadata?.fase || 1}</span>
+                    <span>Edición</span><span className="text-white font-black">{item.raw.item?.item_metadata?.fase || 1}</span>
                   </div>
                   <div className="flex justify-between text-slate-400">
                     <span>Cantidad</span><span className="text-pink-400 font-black">x{item.quantity}</span>
@@ -549,7 +549,7 @@ export default function MarketP2P({ userId, token, recargarSaldos }: {
           </div>
           <div className="flex-1" />
           {!token ? (
-            <span className="text-[9px] text-slate-600 font-bold italic">Conecta wallet</span>
+            <span className="text-[9px] text-slate-600 font-bold italic">Inicia sesión</span>
           ) : isOwn ? (
             <button onClick={() => openConfirm(item)}
               className="px-3 py-1.5 rounded-lg border border-red-500/30 bg-red-950/30 text-red-300 hover:bg-red-950/50 text-[9px] font-black uppercase tracking-wide transition-all active:scale-95">

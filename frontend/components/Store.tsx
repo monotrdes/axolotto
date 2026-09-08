@@ -19,6 +19,8 @@ export default function AxolottoStore({
   recargarSaldos,
   initialSection,
   sectionNonce,
+  initialDrawer,
+  drawerNonce,
 }: StoreProps) {
   const store = useStore({ userId, token, recargarSaldos, cambiarTab });
   const { capabilities } = useProductPolicy();
@@ -30,10 +32,34 @@ export default function AxolottoStore({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialSection, sectionNonce]);
 
+  // Hotspot 3D buy-booster / buy-egg: abrir el drawer correspondiente directamente
+  React.useEffect(() => {
+    if (!initialDrawer) return;
+    store.setStoreTab('official');
+    if (initialDrawer === 'sobres') store.setSobresDrawerAbierto(true);
+    if (initialDrawer === 'webitos') store.setWebitosDrawerAbierto(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialDrawer, drawerNonce]);
+
   if (store.cargando) {
     return (
       <div className="text-center text-[#E4007C] animate-pulse py-10 font-bold tracking-widest">
         CARGANDO EL CRIADERO...
+      </div>
+    );
+  }
+
+  if (store.itemsError) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-16 text-center">
+        <span className="text-3xl">⚠️</span>
+        <p className="text-slate-500 text-sm font-bold">{store.itemsError}</p>
+        <button
+          onClick={() => { store.setItemsError(null); void store.fetchItems(); }}
+          className="px-5 py-2 bg-yellow-700/60 hover:bg-yellow-600/60 text-yellow-200 font-black text-xs uppercase rounded-xl transition-all active:scale-95"
+        >
+          Reintentar
+        </button>
       </div>
     );
   }
@@ -57,6 +83,21 @@ export default function AxolottoStore({
       <StoreHeader storeTab={store.storeTab} onBack={handleBack} onHelp={() => store.setHelpOpen(true)} />
 
       {store.storeTab === 'official' && (
+        <>
+        {/* === FRANJA DE MONEDAS === */}
+        <div className="flex items-center justify-between bg-slate-900/60 border border-slate-800/70 rounded-2xl px-4 py-2.5 mb-5">
+          <p className="text-[10px] text-slate-300 font-semibold leading-snug">
+            💎 <span className="text-yellow-400 font-black">AXF</span> — se compran con dinero{' '}
+            <span className="text-slate-600">·</span>{' '}
+            🪙 <span className="text-amber-400 font-black">FRJ</span> — se ganan jugando
+          </p>
+          <button
+            onClick={() => store.setHelpOpen(true)}
+            className="text-[9px] font-black text-yellow-400 hover:text-yellow-300 transition-colors whitespace-nowrap ml-3 shrink-0"
+          >
+            ¿Qué es cada una?
+          </button>
+        </div>
         <OfficialTab
           items={store.items}
           userId={userId}
@@ -76,6 +117,7 @@ export default function AxolottoStore({
           totalAxolotitosHatched={store.totalAxolotitosHatched}
           nextCaveLevel={store.nextCaveLevel}
         />
+        </>
       )}
 
       {store.storeTab === 'reciclon' && (

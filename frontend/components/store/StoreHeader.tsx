@@ -14,7 +14,7 @@ export default function StoreHeader({ storeTab, onBack, onHelp }: StoreHeaderPro
     <div className="flex items-center justify-between mb-8 sm:mb-12">
       <button
         onClick={onBack}
-        className="w-10 h-10 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 flex items-center justify-center text-slate-350 hover:text-white active:scale-95 transition-all cursor-pointer shadow-md"
+        className="w-10 h-10 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 flex items-center justify-center text-slate-300 hover:text-white active:scale-95 transition-all cursor-pointer shadow-md"
         title="Atrás"
       >
         <ChevronLeft size={20} />
@@ -62,10 +62,11 @@ export default function StoreHeader({ storeTab, onBack, onHelp }: StoreHeaderPro
 
       <button
         onClick={onHelp}
-        className="w-10 h-10 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 flex items-center justify-center text-slate-350 hover:text-white active:scale-95 transition-all cursor-pointer shadow-md"
-        title="Ayuda"
+        aria-label="Ayuda"
+        className="flex items-center gap-1 rounded-xl bg-slate-900/60 border border-slate-800 hover:border-slate-700 px-3 h-10 text-slate-300 hover:text-white active:scale-95 transition-all cursor-pointer shadow-md"
       >
-        <span className="font-extrabold text-lg leading-none">?</span>
+        <span className="font-extrabold text-base leading-none">?</span>
+        <span className="text-[10px] font-bold hidden sm:inline">Ayuda</span>
       </button>
     </div>
   );
