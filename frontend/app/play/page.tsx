@@ -19,6 +19,7 @@ import AmigosPage from "@/components/social/AmigosPage";
 import VipModal, { type VipNotification } from "@/components/VipModal";
 import SettingsModal from "@/components/SettingsModal";
 import HostingSetupModal from "@/components/HostingSetupModal";
+import HubStatusDot from "@/components/ui/HubStatusDot";
 import { GameCanvas } from "@/components/world/GameCanvas";
 import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 import type { AxolotitoData } from "@/types/axolotito";
@@ -1101,6 +1102,9 @@ export default function Home() {
               >
                 <Settings size={13} />
               </button>
+
+              {/* Tridyland Hub Status Dot */}
+              <HubStatusDot className="ml-1" />
             </div>
           </header>
 
