@@ -39,6 +39,8 @@ os.environ.setdefault("ENABLE_BOARD_ASSET_MUTATIONS", "true")
 os.environ.setdefault("ENABLE_HATCHING", "true")
 os.environ.setdefault("ENABLE_RECICLON", "true")
 os.environ.setdefault("ALLOW_DEV_PAYMENTS", "true")
+# Sin esto el sandbox heredaba la pasarela real del .env del desarrollador.
+os.environ.setdefault("PAYMENT_GATEWAY_PROVIDER", "mock")
 
 # Asegurar que los módulos de app sean importables desde tests/
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))

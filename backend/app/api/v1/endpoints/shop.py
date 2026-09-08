@@ -168,6 +168,13 @@ def get_store_items(user_id: Optional[str] = None, session: Session = Depends(ge
                 user_owned = _user_inv.get(item.id, 0)
 
         item_dict = item.model_dump()
+        # Los precios se guardan en unidad mínima entera (VULN-06); el cliente
+        # los consume en unidades humanas. La compra viaja por item_id, no por
+        # precio, así que convertir aquí no afecta ninguna validación.
+        if item_dict.get("price_axg") is not None:
+            item_dict["price_axg"] = axf_to_display(item_dict["price_axg"])
+        if item_dict.get("price_gal") is not None:
+            item_dict["price_gal"] = frj_to_display(item_dict["price_gal"])
         if item.name == "Booster Brillante (Foil)":
             now = datetime.utcnow()
             start_of_month = datetime(now.year, now.month, 1)

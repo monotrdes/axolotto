@@ -46,6 +46,14 @@ def account_capabilities(user: Any) -> dict[str, bool]:
         and getattr(user, "privacy_accepted_version", None) == privacy_version
     )
 
+    # Modo tienda: comercio digital cerrado, sin cash-out. Mientras no exista
+    # una versión legal publicada ni age-assurance implementada, exigirlas
+    # dejaría la compra imposible. Si TERMS_VERSION se llena algún día, la
+    # rama normal de consentimiento vigente vuelve a aplicar.
+    # TODO pre-lanzamiento: activar TERMS_VERSION y age-gate.
+    store_compliant = settings.PRODUCT_MODE == "store_compliant"
+    store_legal_ok = store_compliant and not terms_version
+
     is_adult = age_band == "adult_18_plus" and bool(age_assured_at)
     is_teen_with_consent = (
         age_band == "teen_13_17"
@@ -56,19 +64,23 @@ def account_capabilities(user: Any) -> dict[str, bool]:
         is_adult or is_teen_with_consent or age_band == "under_13"
     )
 
+    # En modo tienda basta con que la cuenta no esté restringida.
+    account_ok = (
+        commerce_status not in {"suspended", "pending_guardian"}
+        if store_legal_ok
+        else (is_adult and legal_consents_current and commerce_status == "eligible")
+    )
+
     can_purchase = (
-        (settings.ENABLE_FIAT_PAYMENTS or settings.ENABLE_CRYPTO_CHECKOUT)
-        and settings.REQUIRE_ADULT_FOR_COMMERCE
-        and is_adult
-        and legal_consents_current
-        and commerce_status == "eligible"
+        (
+            settings.ENABLE_FIAT_PAYMENTS
+            or settings.ENABLE_CRYPTO_CHECKOUT
+            or (store_compliant and settings.ENABLE_FIXED_ITEM_SHOP)
+        )
+        and (store_legal_ok or settings.REQUIRE_ADULT_FOR_COMMERCE)
+        and account_ok
     )
-    can_use_marketplace = (
-        settings.ENABLE_PLAYER_MARKETPLACE
-        and is_adult
-        and legal_consents_current
-        and commerce_status == "eligible"
-    )
+    can_use_marketplace = settings.ENABLE_PLAYER_MARKETPLACE and account_ok
     can_publish_for_sale = (
         can_use_marketplace
         and creator_status == "approved"

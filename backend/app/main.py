@@ -9,7 +9,7 @@ from slowapi import _rate_limit_exceeded_handler
 from app.api.v1.endpoints import bank, user, axolotito, shop, incubation, metadata, legacy, board, game, ranking, multiplayer, checkout, market, market_escrow, payments, leonardo, admin, codes, f2p, tutorial, cave_expansion, cave_decor, admin_events, events, dev, rewards, staking, social, referrals, product, collection
 from app.api.v1.ws import game_ws
 from app.core.config import settings
-from app.core.product_policy import is_legacy_local
+from app.core.product_policy import commerce_routers_enabled, is_legacy_local
 
 app = FastAPI(title="Axolotto API")
 app.state.limiter = limiter
@@ -560,10 +560,10 @@ app.include_router(multiplayer.router, prefix="/api/v1/multiplayer", tags=["Lote
 app.include_router(game_ws.router, prefix="/api/v1/ws", tags=["WebSocket — Juego Manual"])
 if is_legacy_local() and settings.ENABLE_CRYPTO_CHECKOUT:
     app.include_router(checkout.router, prefix="/api/v1/bank/checkout", tags=["Checkout Cripto"])
-if is_legacy_local() and settings.ENABLE_PLAYER_MARKETPLACE:
+if commerce_routers_enabled() and settings.ENABLE_PLAYER_MARKETPLACE:
     app.include_router(market.router, prefix="/api/v1/market", tags=["Marketplace P2P Inventario"])
     app.include_router(market_escrow.router, prefix="/api/v1/market/escrow", tags=["Tianguis P2P Escrow"])
-if is_legacy_local() and settings.ENABLE_FIAT_PAYMENTS:
+if commerce_routers_enabled() and settings.ENABLE_FIAT_PAYMENTS:
     app.include_router(payments.router, prefix="/api/v1/payments", tags=["Pagos Fiat (Webhooks)"])
 app.include_router(leonardo.router, prefix="/api/v1/leonardo", tags=["Leonardo.ai Cards"])
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin"])

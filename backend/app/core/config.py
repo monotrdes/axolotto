@@ -131,7 +131,12 @@ class Settings(BaseSettings):
     # ── Product policy: non-gambling by default ──────────────────────────
     # `legacy_simulation` exists only so local balance/test tooling can inspect
     # the previous economy. It is rejected outside BLOCKCHAIN_MODE=local.
-    PRODUCT_MODE: str = "non_gambling"  # non_gambling | legacy_simulation
+    # `store_compliant` es el modo de lanzamiento en tiendas (Play Store /
+    # App Store): comercio digital cerrado — tienda fija, sobres con odds
+    # publicadas, VIP, pagos fiat y mercado P2P en moneda de juego — sin
+    # cash-out, sin retiros y sin FRJ comprable. Válido en cualquier
+    # BLOCKCHAIN_MODE.
+    PRODUCT_MODE: str = "non_gambling"  # non_gambling | store_compliant | legacy_simulation
 
     # Every value-bearing feature is fail-closed. Enabling commerce later also
     # requires legal identity, versioned terms/privacy and adult gating.
@@ -301,9 +306,10 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _enforce_product_policy(self) -> 'Settings':
         mode = self.PRODUCT_MODE.strip().lower()
-        if mode not in {"non_gambling", "legacy_simulation"}:
+        if mode not in {"non_gambling", "store_compliant", "legacy_simulation"}:
             raise ValueError(
-                "PRODUCT_MODE debe ser 'non_gambling' o 'legacy_simulation'."
+                "PRODUCT_MODE debe ser 'non_gambling', 'store_compliant' "
+                "o 'legacy_simulation'."
             )
         self.PRODUCT_MODE = mode
 
@@ -360,10 +366,23 @@ class Settings(BaseSettings):
             # driven by finalized vault events and user-signed transfers.
             "ENABLE_RECICLON": self.ENABLE_RECICLON,
         }
+        if mode == "store_compliant":
+            # Comercio digital cerrado: lo que entra se gasta dentro del juego.
+            # Solo se prohíbe la salida de valor hacia el jugador (cash-out,
+            # payouts, remesas libres) y comprar FRJ, que convertiría la cuota
+            # de sala multijugador en una apuesta.
+            prohibited = {
+                "ENABLE_TOKEN_CASHOUT": self.ENABLE_TOKEN_CASHOUT,
+                "ENABLE_CREATOR_PAYOUTS": self.ENABLE_CREATOR_PAYOUTS,
+                # Solo gatea POST /bank/transfer (remesa libre entre amigos).
+                # El mercado P2P liquida por su propio escrow, no por este flag.
+                "ENABLE_PLAYER_TOKEN_TRANSFERS": self.ENABLE_PLAYER_TOKEN_TRANSFERS,
+                "FRJ_PURCHASE_ENABLED": self.FRJ_PURCHASE_ENABLED,
+            }
         enabled_prohibited = [name for name, enabled in prohibited.items() if enabled]
         if enabled_prohibited:
             raise ValueError(
-                "PRODUCT_MODE=non_gambling prohíbe: "
+                f"PRODUCT_MODE={mode} prohíbe: "
                 + ", ".join(enabled_prohibited)
             )
 
@@ -382,7 +401,9 @@ class Settings(BaseSettings):
             "ENABLE_VIP_SALES": self.ENABLE_VIP_SALES,
         }
         enabled_commerce = [name for name, enabled in commercial_features.items() if enabled]
-        if enabled_commerce:
+        # TODO pre-lanzamiento: activar TERMS_VERSION / PRIVACY_NOTICE_VERSION /
+        # LEGAL_ENTITY_NAME y el age-gate también en store_compliant.
+        if enabled_commerce and mode != "store_compliant":
             missing = []
             if not self.REQUIRE_ADULT_FOR_COMMERCE:
                 missing.append("REQUIRE_ADULT_FOR_COMMERCE")

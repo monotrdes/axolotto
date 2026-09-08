@@ -27,6 +27,11 @@ def is_legacy_local() -> bool:
     )
 
 
+def commerce_routers_enabled() -> bool:
+    """Whether the payments/marketplace routers may be mounted at all."""
+    return is_legacy_local() or settings.PRODUCT_MODE == "store_compliant"
+
+
 def require_legacy_local(feature: str) -> None:
     """Reject simulation-only operations outside the explicit local sandbox."""
     require_feature(is_legacy_local(), feature)

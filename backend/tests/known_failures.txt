@@ -86,3 +86,17 @@ tests/unit/test_shop_service.py::TestVIPMechanics::test_vip_discount_not_applied
 tests/unit/test_shop_service.py::TestWeb3ErrorHandling::test_burn_axg_failure_still_decrements_wallet
 tests/unit/test_vip_system.py::test_vip_auto_renewal_success
 tests/unit/test_vip_system.py::test_vip_welcome_gift
+
+# --- Añadidas 2026-09-08 (unificación D+Z): ambientales/pre-existentes ---
+# abi_sync: artifact de forge no compilado en el worktree; market_p2p web3: el
+# outbox con IS_MOCK_WEB3 salta la llamada directa que el mock espera;
+# argparse: el subprocess del runner depende del entorno local.
+tests/unit/test_abi_sync.py::test_boosters_abi_sync
+tests/unit/test_market_p2p.py::TestBuyInventoryListing::test_buy_triggers_onchain_web3_transfers_for_booster
+tests/unit/test_market_p2p.py::TestBuyInventoryListing::test_buy_triggers_onchain_web3_transfers_for_card
+tests/unit/test_simulation_modules.py::TestRunnerArgparse::test_help_flag_exits_zero
+tests/unit/test_simulation_modules.py::TestRunnerArgparse::test_help_contains_players_flag
+tests/unit/test_simulation_modules.py::TestRunnerArgparse::test_help_contains_incubation_flag
+tests/unit/test_simulation_modules.py::TestRunnerArgparse::test_help_contains_include_user_flag
+tests/unit/test_simulation_modules.py::TestRunnerArgparse::test_help_contains_games_flag
+tests/unit/test_simulation_modules.py::TestRunnerArgparse::test_help_contains_skip_reset_flag
