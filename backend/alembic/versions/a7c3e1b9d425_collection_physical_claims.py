@@ -102,7 +102,7 @@ def upgrade() -> None:
             "(name, description, item_type, rarity, price_axg, price_gal, "
             " is_active, is_sellable, item_metadata, times_called) "
             "SELECT :name, :descr, 'CARD', 'MYTHIC', NULL, NULL, true, false, "
-            "       :meta::json, 0 "
+            "       CAST(:meta AS json), 0 "
             "WHERE NOT EXISTS ("
             "  SELECT 1 FROM itemcatalog "
             "  WHERE item_type = 'CARD' "
@@ -126,7 +126,7 @@ def upgrade() -> None:
             "INSERT INTO physicaledition "
             "(name, description, edition_cap, claimed_count, kit_config, "
             " tridyland_sku, is_active, created_at) "
-            "SELECT :name, :descr, :cap, 0, :kit::json, :sku, true, NOW() "
+            "SELECT :name, :descr, :cap, 0, CAST(:kit AS json), :sku, true, NOW() "
             "WHERE NOT EXISTS (SELECT 1 FROM physicaledition WHERE name = :name)"
         ).bindparams(
             name=EDITION_NAME,
