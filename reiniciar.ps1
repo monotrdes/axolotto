@@ -6,7 +6,7 @@
     Taskboard NO se reinicia con "axo".
 
 .PARAMETER Target
-    "axo" = backend + frontend + DB + Anvil + contratos (default)
+    "axo" = backend + frontend + DB (default; sin blockchain — modo off-chain)
     "task" = solo taskboard
     "all" = todo incluyendo taskboard
     "frontend" = solo frontend (build + PM2 restart)
@@ -41,18 +41,8 @@ function Restart-Taskboard {
     Write-Host "  Taskboard -> http://localhost:8181" -ForegroundColor Green
 }
 
-# ── Deploy contratos ─────────────────────────────────────────────────
-
-function Invoke-Deploy {
-    Write-Step "Contratos (forge via Docker)..."
-    $deployScript = Join-Path $PSScriptRoot "scripts\deploy_local.ps1"
-    & powershell -ExecutionPolicy Bypass -File $deployScript
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "  WARNING: Deploy fallo (codigo $LASTEXITCODE)" -ForegroundColor Red
-    }
-}
-
 # ── Restart Axolotto Stack ───────────────────────────────────────────
+# (anvil y deploy de contratos eliminados 2026-08: el juego corre off-chain)
 
 function Restart-Axo {
     # Verificar que Docker Desktop está corriendo
@@ -68,24 +58,14 @@ function Restart-Axo {
     docker rm -f axolotto_backend axolotto_db axolotto_anvil 2>$null
     Write-Host "  Listo"
 
-    Write-Step "Liberando puerto 8545..."
-    $p8545 = (Get-NetTCPConnection -LocalPort 8545 -ErrorAction SilentlyContinue).OwningProcess
-    foreach ($p in $p8545) { Stop-Process -Id $p -Force -ErrorAction SilentlyContinue }
-    Write-Host "  Listo"
-
-    Write-Step "DB + Anvil..."
-    docker compose up -d db_axolotto anvil_axolotto
+    Write-Step "Base de datos..."
+    docker compose up -d db_axolotto
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "  ERROR: No se pudo levantar DB + Anvil" -ForegroundColor Red
+        Write-Host "  ERROR: No se pudo levantar la DB" -ForegroundColor Red
         return
     }
 
-    Write-Step "Esperando Anvil (4s)..."
-    Start-Sleep 4
-
-    Invoke-Deploy
-
-    Write-Step "Backend..."
+    Write-Step "Backend (alembic corre solo al arrancar)..."
     docker compose up -d --build backend_axolotto
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  WARNING: No se pudo compilar/reconstruir el backend (sin conexion / proxy Docker?). Intentando iniciar con la imagen local..." -ForegroundColor Yellow
@@ -125,7 +105,6 @@ function Restart-Axo {
     Write-Host ""
     Write-Host "Backend  -> http://localhost:8001" -ForegroundColor Green
     Write-Host "Frontend -> http://localhost:3000" -ForegroundColor Green
-    Write-Host "Anvil    -> http://localhost:8545" -ForegroundColor Green
 }
 
 # ── Docker health check helper ────────────────────────────────────────

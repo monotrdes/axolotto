@@ -14,31 +14,9 @@ services:
     networks:
       - axolotto_net
 
-  anvil_axolotto:
-    image: ghcr.io/foundry-rs/foundry:latest
-    container_name: axolotto_anvil
-    restart: always
-    ports:
-      - "8545:8545"
-    entrypoint:
-      - "anvil"
-      - "--host"
-      - "0.0.0.0"
-      - "--port"
-      - "8545"
-      - "--accounts"
-      - "10"
-      - "--balance"
-      - "10000"
-      - "--block-time"
-      - "1"
-    networks:
-      - axolotto_net
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
+  # anvil eliminado (2026-08): el MVP corre off-chain custodial (IS_MOCK_WEB3=true).
+  # Con --block-time 1 minaba un bloque por segundo y saturaba memoria/disco.
+  # Los contratos siguen en contracts/ para un futuro deploy fuera de tiendas.
 
   backend_axolotto:
     build: ./backend
@@ -56,7 +34,6 @@ services:
       - ADMIN_PRIVY_DID=${ADMIN_PRIVY_DID}
     depends_on:
       - db_axolotto
-      - anvil_axolotto
     networks:
       - axolotto_net
     extra_hosts:
