@@ -79,7 +79,8 @@ class TestVuln07PaymentBypass:
 # ---------------------------------------------------------------------------
 
 def _make_axolotito(session: Session, user_id: str, name: str) -> Axolotito:
-    axo = Axolotito(user_id=user_id, name=name)
+    # status="studying" → efectivamente en staking (claim_all solo toca stakeados).
+    axo = Axolotito(user_id=user_id, name=name, status="studying")
     session.add(axo)
     session.commit()
     session.refresh(axo)

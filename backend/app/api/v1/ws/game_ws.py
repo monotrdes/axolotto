@@ -178,12 +178,20 @@ async def manual_game_ws(
     session_obj = ws_manager.get_session(room_id)
 
     if room and room.status == "waiting" and session_obj:
+        # Modo SOLO: 1 humano + bots en memoria → no se exige player_count >= 2
+        is_solo = room.room_type == "solo"
         player_count = ws_manager.get_player_count(room_id)
-        if player_count >= 2:
+        if is_solo or player_count >= 2:
             all_cards = session.exec(
                 select(ItemCatalog).where(ItemCatalog.item_type == ItemType.CARD)
             ).all()
             all_card_ids = [c.id for c in all_cards]
+
+            if is_solo:
+                room_cfg = json.loads(room.room_config or "{}")
+                await ws_manager.add_bot_players(
+                    room_id, n=int(room_cfg.get("bot_count", 2)), session=session
+                )
 
             room.status = "playing"
             session.add(room)

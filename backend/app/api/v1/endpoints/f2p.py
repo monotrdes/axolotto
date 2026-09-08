@@ -4,6 +4,7 @@ f2p.py — Endpoints de economía F2P: huevo durmiente y micro-recompensas.
 Routes:
   GET  /api/v1/f2p/egg-status        → Estado actual del huevo durmiente
   POST /api/v1/f2p/watch-reward      → Acredita GAL y fragmentos por ver una partida
+  POST /api/v1/f2p/hatch             → Eclosiona el huevo durmiente (consume fragmentos)
 """
 
 from datetime import datetime, timedelta
@@ -19,6 +20,7 @@ from app.models.economy import (
     TransactionType,
     Wallet,
 )
+from app.models.items import ItemCatalog, ItemType, WebitoIncubation
 from app.models.user import User
 from app.services.bank_service import BankService
 from app.core.config import frj_to_internal, frj_to_display, settings
@@ -193,3 +195,88 @@ def watch_reward(
         )
 
     return response
+
+
+# ---------------------------------------------------------------------------
+# POST /hatch
+# ---------------------------------------------------------------------------
+
+@router.post("/hatch")
+def hatch_egg(
+    session: Session = Depends(get_session),
+    verified_user_id: str = Depends(get_verified_user_id),
+):
+    """
+    Eclosiona el huevo durmiente del jugador F2P.
+
+    Consume F2PService.FRAGMENTS_TO_HATCH Fragmentos Astrales y despierta al
+    Webito común de iniciación: crea la incubación real (lista para eclosionar)
+    que el jugador continúa por el flujo normal del Criadero.
+
+    Transaccional: lock pesimista sobre el usuario (contador de fragmentos)
+    y registro en TransactionLedger para auditoría.
+    """
+    user = session.exec(
+        select(User).where(User.privy_did == verified_user_id).with_for_update()
+    ).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado.")
+
+    needed: int = _f2p.FRAGMENTS_TO_HATCH
+    fragments: int = getattr(user, "f2p_astral_fragments", 0) or 0
+    if fragments < needed:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Fragmentos Astrales insuficientes: {fragments}/{needed}. "
+                "Sigue viendo partidas para despertar a tu Webito."
+            ),
+        )
+
+    egg_item = session.exec(
+        select(ItemCatalog).where(ItemCatalog.item_type == ItemType.EGG)
+    ).first()
+    if not egg_item:
+        raise HTTPException(
+            status_code=500,
+            detail="Sin huevos en el catálogo. Contacta al administrador.",
+        )
+
+    now = datetime.utcnow()
+
+    # Consumir los fragmentos
+    user.f2p_astral_fragments = fragments - needed
+    session.add(user)
+
+    # Webito común de iniciación — listo para eclosionar desde ya
+    incubation = WebitoIncubation(
+        user_id=verified_user_id,
+        item_id=egg_item.id,
+        fecha_eclosion_estimada=now,
+    )
+    session.add(incubation)
+
+    # Ledger (auditoría — no hay movimiento monetario, solo fragmentos)
+    session.add(TransactionLedger(
+        user_id=verified_user_id,
+        amount=0,
+        currency=CurrencyType.FRIJOLITO,
+        tx_type=TransactionType.WEBITO_UNLOCK,
+        description=(
+            f"Eclosión del huevo durmiente F2P — {needed} Fragmentos Astrales consumidos"
+        ),
+    ))
+
+    session.commit()
+    session.refresh(incubation)
+
+    remaining: int = getattr(user, "f2p_astral_fragments", 0) or 0
+    return {
+        "hatched": True,
+        "incubation_id": incubation.id,
+        "item_id": egg_item.id,
+        "fragments_spent": needed,
+        "fragments_remaining": remaining,
+        "egg_reaction_stage": _f2p.egg_reaction_stage(remaining),
+        "message": "¡Tu Webito ha despertado! Ve al Criadero para conocerlo.",
+    }

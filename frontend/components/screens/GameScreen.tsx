@@ -9,6 +9,8 @@ import TensionEffects, { type TensionLevel } from "../ui/TensionEffects";
 import AxoAvatar, { type AxoReaction } from "../ui/AxoAvatar";
 import MiniGriton from "../ui/MiniGriton";
 import CalledCardsHistory, { type CardHistoryEntry } from "../ui/CalledCardsHistory";
+import DeckBoard from "../ui/DeckBoard";
+import BottomSheet from "../ui/BottomSheet";
 import ChatFeed, { type ChatMessage } from "../chat/ChatFeed";
 import { LOTERIA_EMOJI, CARD_IMAGE } from "../ui/LoteriaCard";
 import Image from "next/image";
@@ -374,6 +376,56 @@ export default function GameScreen(props: GameScreenProps) {
     return null;
   }, [phase, result, primaryMatched, priorityLine]);
 
+  // ── Deck panel state ──────────────────────────────────────────────────────
+  const [showDeck, setShowDeck] = useState(false);
+  const [isLg, setIsLg] = useState(false);
+
+  // Detect lg breakpoint (≥1024px) to decide sheet vs sidebar
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    setIsLg(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setIsLg(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
+  // Accumulate called card numbers during playing phase
+  const [accCalledNums, setAccCalledNums] = useState<Array<{ num: number; turn: number }>>([]);
+
+  useEffect(() => {
+    if (phase !== "playing" || !currentCard?.cardNumber) return;
+    const num = currentCard.cardNumber;
+    const turnIdx = currentCard.turn - 1; // turn is 1-based, store 0-based
+    setAccCalledNums((prev) => {
+      if (prev.some((e) => e.turn === turnIdx)) return prev;
+      return [...prev, { num, turn: turnIdx }];
+    });
+  }, [currentCard?.turn, currentCard?.cardNumber, phase]);
+
+  // Reset accumulation when game restarts
+  useEffect(() => {
+    if (phase === "loading" || phase === "countdown") {
+      setAccCalledNums([]);
+    }
+  }, [phase]);
+
+  // ── Deck entries for DeckBoard ───────────────────────────────────────────────
+  // Playing: accumulated calls. Result: cardHistoryEntries with matched/missed.
+  const deckEntries: CardHistoryEntry[] = useMemo(() => {
+    if (phase === "result") return cardHistoryEntries;
+    return accCalledNums.map(({ num, turn }) => ({
+      name: `#${num}`,
+      number: num,
+      turn,
+      matched: false,
+      missed: false,
+    }));
+  }, [phase, cardHistoryEntries, accCalledNums]);
+
+  const currentCardNumber: number | undefined =
+    phase !== "result" ? (currentCard?.cardNumber ?? undefined) : undefined;
+
   // ── CPU speed hold gesture ────────────────────────────────────────────────
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [holding, setHolding] = useState(false);
@@ -637,6 +689,21 @@ export default function GameScreen(props: GameScreenProps) {
               </div>
             )}
 
+            {/* ── Full Deck View (STAGED: fades in after history) ───────────── */}
+            {cardHistoryEntries.length > 0 && (
+              <div
+                className="animate-result-fade-in pt-1"
+                style={{ animationDelay: "1100ms", animationFillMode: "both" }}
+              >
+                <div className="flex items-center justify-center gap-2 mb-2">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">
+                    Mazo Completo
+                  </span>
+                </div>
+                <DeckBoard entries={cardHistoryEntries} allCards={allCards} />
+              </div>
+            )}
+
             {/* Stats */}
             <div
               className="animate-result-fade-in grid grid-cols-3 gap-2"
@@ -718,10 +785,21 @@ export default function GameScreen(props: GameScreenProps) {
   // ── Playing (mode = cpu | auto | manual) ─────────────────────────────────
   return (
     <TensionEffects level={tensionLevel} disableHeartbeat={mode === "auto"}>
-      <div className="relative w-full h-full min-h-[92vh] flex flex-col justify-between">
-        
+      <div className="relative w-full h-full min-h-[92vh] flex flex-col lg:flex-row lg:gap-3">
+
+        {/* ── Main game column ── */}
+        <div className="flex flex-col flex-1 justify-between gap-1">
+
+        {/* 0. GritonBanner — carta actual encima del cenote */}
+        <GritonBanner
+          card={currentCard}
+          totalCards={totalCards}
+          allCards={allCards}
+          showTimer={mode === "manual"}
+        />
+
         {/* 1. Immersive CenoteRoom at the top half */}
-        <div className="w-full relative flex-1 min-h-[380px] sm:min-h-[460px] rounded-3xl overflow-hidden shadow-2xl border border-indigo-500/20">
+        <div className="w-full relative flex-1 min-h-[300px] sm:min-h-[380px] rounded-3xl overflow-hidden shadow-2xl border border-indigo-500/20">
           <CenoteRoom
             playerCount={opponents.length + 1}
             tensionLevel={tensionLevel}
@@ -870,8 +948,51 @@ export default function GameScreen(props: GameScreenProps) {
             </p>
           )}
 
-        </div>
-      </div>
+          {/* Mazo button — always visible in playing phase */}
+          <div className="flex justify-center">
+            <button
+              onClick={() => setShowDeck((d) => !d)}
+              aria-label="Ver mazo completo de 54 cartas"
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest border rounded-xl transition-all ${
+                showDeck
+                  ? "text-amber-300 bg-amber-950/40 border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.2)]"
+                  : "text-indigo-300 bg-indigo-950/40 border-indigo-500/20 hover:border-indigo-500/50"
+              }`}
+            >
+              🂠 Mazo ({deckEntries.length}/54)
+            </button>
+          </div>
+
+        </div>{/* end controls */}
+        </div>{/* end main column */}
+
+        {/* ── Deck Sidebar (lg+ only) ── */}
+        {showDeck && (
+          <div className="hidden lg:flex flex-col w-64 xl:w-72 shrink-0 bg-slate-950/80 border border-indigo-500/20 rounded-3xl overflow-hidden">
+            <div className="px-4 pt-4 pb-2 flex items-center justify-between shrink-0">
+              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mazo 54 Cartas</span>
+              <button
+                onClick={() => setShowDeck(false)}
+                aria-label="Cerrar panel mazo"
+                className="text-slate-500 hover:text-white text-lg leading-none p-1 transition-colors"
+              >
+                ×
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto scrollbar-hide">
+              <DeckBoard entries={deckEntries} currentNumber={currentCardNumber} allCards={allCards} />
+            </div>
+          </div>
+        )}
+
+      </div>{/* end flex row */}
+
+      {/* ── BottomSheet (mobile only) ── */}
+      {!isLg && (
+        <BottomSheet open={showDeck} onClose={() => setShowDeck(false)} title="Mazo — 54 Cartas">
+          <DeckBoard entries={deckEntries} currentNumber={currentCardNumber} allCards={allCards} />
+        </BottomSheet>
+      )}
     </TensionEffects>
   );
 }

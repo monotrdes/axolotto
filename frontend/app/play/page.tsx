@@ -5,11 +5,14 @@ import axios from "axios";
 
 import { usePrivy } from "@privy-io/react-auth";
 import { useEffect, useState, useCallback, useRef } from "react";
+import { useTabVisibility } from "@/hooks/useTabVisibility";
+import { isLiteTier } from "@/components/world3d/qualityTier";
 import { Settings } from "lucide-react";
 import { useBlockchainEvents } from "@/hooks/useBlockchainEvents";
 import { useToast } from "@/context/ToastContext";
 
 import AxolottoStore from "@/components/Store";
+import EarnHub from "@/components/EarnHub";
 import Inventory from "@/components/Inventory";
 import Santuario from "@/components/Santuario";
 import PlayMode from "@/components/PlayMode";
@@ -151,12 +154,15 @@ export default function Home() {
     setTabActiva(tab);
   }, [isGameLocked]);
 
-  // Poll active game status to lock navigation and UI controls
+  // Poll active game status to lock navigation and UI controls.
+  // Paused when the tab is hidden (saves battery/data on mobile).
+  const isTabVisible = useTabVisibility();
   useEffect(() => {
     if (!accessToken || !authenticated) {
       setActiveGame(null);
       return;
     }
+    if (!isTabVisible) return; // pause when tab hidden
     const checkActiveGame = async () => {
       try {
         const headers = { Authorization: `Bearer ${accessToken}` };
@@ -170,9 +176,9 @@ export default function Home() {
       }
     };
     checkActiveGame();
-    const interval = setInterval(checkActiveGame, 5000);
+    const interval = setInterval(checkActiveGame, 15000);
     return () => clearInterval(interval);
-  }, [accessToken, authenticated, tabActiva]);
+  }, [accessToken, authenticated, tabActiva, isTabVisible]);
 
   const [onboardingPhase, setOnboardingPhase] = useState<OnboardingPhase>("loading");
   const isInTutorial = onboardingPhase === "tutorial" || onboardingPhase === "intro" || onboardingPhase === "branch";
@@ -201,6 +207,17 @@ export default function Home() {
   // GameCanvas solo se monta con datosBanco + onboarding terminado: los fetch
   // del mundo deben esperar a que exista o sus set* caen al vacío.
   const [canvasReady, setCanvasReady] = useState(false);
+
+  // Lite tier: detect on client only (avoids SSR hydration mismatch)
+  const [isLite, setIsLite] = useState(false);
+  useEffect(() => { setIsLite(isLiteTier()); }, []);
+
+  // On lite tier + active game: unmount canvas and reset canvasReady so that
+  // when the game ends and the canvas remounts, data effects re-sync.
+  const shouldHideCanvas = isLite && isGameLocked;
+  useEffect(() => {
+    if (shouldHideCanvas) setCanvasReady(false);
+  }, [shouldHideCanvas]);
 
   // Panel de decoración de la sala (slot tipado tocado en el diorama)
   const [decorSlotId, setDecorSlotId] = useState<string | null>(null);
@@ -595,6 +612,56 @@ export default function Home() {
     }
   };
 
+  // ── Mercado Pago return handling ───────────────────────────────────────────
+  const mpHandledRef = useRef(false);
+  useEffect(() => {
+    if (mpHandledRef.current || !accessToken || !authenticated) return;
+    const params = new URLSearchParams(window.location.search);
+    const mpStatus = params.get('mp_status');
+    const orderRef = params.get('order_ref');
+    if (!mpStatus || !orderRef) return;
+    mpHandledRef.current = true;
+    history.replaceState({}, '', window.location.pathname);
+
+    if (mpStatus === 'failure') {
+      toast.error('Pago cancelado');
+      return;
+    }
+
+    // success or pending — poll until approved/failed or timeout (~2 min)
+    toast.info('Procesando tu pago...');
+    let packAxf: number | null = null;
+    try { const d = localStorage.getItem(`mp_order_${orderRef}`); if (d) packAxf = JSON.parse(d).pack_axf; } catch {}
+
+    let tries = 0;
+    const iv = setInterval(async () => {
+      tries++;
+      if (tries > 40) { // 40 x 3s = 2 min
+        clearInterval(iv);
+        toast.info('Tu pago OXXO/SPEI puede tardar horas — se acreditara automaticamente al confirmarse');
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/payments/order/${orderRef}/status`, {
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        const data: { status: string } = await res.json();
+        if (data.status === 'approved') {
+          clearInterval(iv);
+          toast.ok(packAxf ? `Pago aprobado +${packAxf} AXF acreditadas` : 'Pago aprobado — tus AXF fueron acreditadas');
+          actualizarSaldosSilencioso();
+          try { localStorage.removeItem(`mp_order_${orderRef}`); } catch {}
+        } else if (data.status === 'failed') {
+          clearInterval(iv);
+          toast.error('Tu pago no pudo procesarse');
+        }
+      } catch { /* network error, keep polling */ }
+    }, 3000);
+
+    return () => clearInterval(iv);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessToken, authenticated]);
+
   const walletAddress = (() => {
     if (!user) return undefined;
     if (user.wallet?.address) return user.wallet.address;
@@ -892,6 +959,14 @@ export default function Home() {
       {authenticated && datosBanco ? (
         <>
           {/* ── 2.5D Paper World background ──────────────────────────── */}
+          {shouldHideCanvas ? (
+            /* Lite tier + active game: static cenote gradient replaces 3D canvas */
+            <div
+              className="fixed inset-0 z-0"
+              style={{ background: 'linear-gradient(180deg, #0A2540 0%, #134E6F 55%, #1B7A8C 100%)' }}
+              aria-hidden
+            />
+          ) : (
           <GameCanvas
             ref={gameCanvasRef}
             onReady={() => {
@@ -1011,9 +1086,10 @@ export default function Home() {
             }}
             initialZone="tianguis"
           />
+          )}
 
           {/* HUD TOP BAR — brand (desktop only) → tokens → VIP → settings */}
-          <header className="fixed top-0 left-0 right-0 z-40 h-14 flex items-center justify-between px-4 sm:px-6 bg-[#060610]/80 backdrop-blur-xl border-b border-white/5">
+          <header className="fixed top-0 left-0 right-0 z-40 min-h-14 flex items-center justify-between px-4 sm:px-6 bg-[#060610]/80 backdrop-blur-xl border-b border-white/5 pt-[env(safe-area-inset-top)]">
             {/* Brand — solo visible en desktop */}
             <div className="hidden sm:flex items-center gap-2 select-none">
               <span className="text-xl">🦎</span>
@@ -1271,6 +1347,16 @@ export default function Home() {
                   token={accessToken}
                   recargarSaldos={actualizarSaldosSilencioso}
                   balances={datosBanco || { frijolitos: 0 }}
+                />
+              )}
+              {tabActiva === 'gana' && (
+                <EarnHub
+                  token={accessToken}
+                  userId={user?.id || ""}
+                  onNavigate={(tab) => {
+                    safeSetTab(tab);
+                    setPanelVisible(true);
+                  }}
                 />
               )}
             </div>

@@ -1,9 +1,13 @@
 "use client";
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Flame } from 'lucide-react';
+import axios from 'axios';
 import LoteriaCard from '@/components/ui/LoteriaCard';
 import type { CardRarityFilter, CardShinyFilter, CardOwnedFilter } from '@/types/inventory';
+import { API_BASE } from '@/lib/api';
+import BurnCeremony, { type EditionInfo } from '@/components/collection/BurnCeremony';
+import { isStoreChannel } from '@/lib/storeChannel';
 
 function renderPortal(content: React.ReactNode) {
   if (typeof window === 'undefined') return null;
@@ -23,18 +27,109 @@ interface CardGridProps {
   onOpenSellModal: (item: any, name?: string) => void;
   marketplaceEnabled: boolean;
   cambiarTab?: (tab: string) => void;
+  /** Optional auth token — required for collection claim features */
+  token?: string | null;
 }
 
 export default function CardGrid({
   allCards, ownedItems, catalogItems,
   cardRarityFilter, cardShinyFilter, cardOwnedFilter,
   setCardRarityFilter, setCardShinyFilter, setCardOwnedFilter,
-  onOpenSellModal, marketplaceEnabled, cambiarTab,
+  onOpenSellModal, marketplaceEnabled, cambiarTab, token,
 }: CardGridProps) {
   // ── Internal UI States ──
   const [hoveredCard, setHoveredCard] = useState<any | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
   const [selectedCardForAction, setSelectedCardForAction] = useState<any | null>(null);
+
+  // ── Store channel detection (client-side only to avoid SSR mismatch) ──
+  const [inStoreChannel, setInStoreChannel] = useState(false);
+  useEffect(() => { setInStoreChannel(isStoreChannel()); }, []);
+
+  // ── Collection claim states ──
+  const [editions, setEditions] = useState<EditionInfo[]>([]);
+  const [loadingEditions, setLoadingEditions] = useState(false);
+  const [burnOpen, setBurnOpen] = useState(false);
+  const [pendingClaimId, setPendingClaimId] = useState<string | null>(null);
+
+  // ── Split allCards into main (1–54) and trophy (55+) ──
+  const mainCards = allCards.filter(
+    (c: any) => Number(c.item_metadata?.numero_loteria ?? 0) < 55,
+  );
+  const trophyCards = allCards.filter(
+    (c: any) => Number(c.item_metadata?.numero_loteria ?? 0) >= 55,
+  );
+
+  // ── Collection meter (distinct main cards owned, not quantities) ──
+  const ownedQtyByCardId = new Map<number, number>();
+  for (const oi of ownedItems) {
+    ownedQtyByCardId.set(oi.id, (ownedQtyByCardId.get(oi.id) ?? 0) + (oi.quantity ?? 0));
+  }
+  const totalCards = mainCards.length;
+  const distinctOwned = mainCards.filter((c: any) => (ownedQtyByCardId.get(c.id) ?? 0) > 0).length;
+  const collectionPct = totalCards > 0 ? Math.round((distinctOwned / totalCards) * 100) : 0;
+  const isCollectionComplete = distinctOwned === totalCards && totalCards > 0;
+
+  // Owned trophy cards (for the trophy section)
+  const ownedTrophyCards = trophyCards.filter(
+    (c: any) => (ownedQtyByCardId.get(c.id) ?? 0) > 0,
+  );
+
+  // ── Fetch editions + pending claims in parallel (API is source of truth) ──
+  const loadCollectionData = useCallback(async () => {
+    if (!token) return;
+    setLoadingEditions(true);
+    const authHeaders = { Authorization: `Bearer ${token}` };
+    const [edResult, claimResult] = await Promise.allSettled([
+      axios.get(`${API_BASE}/collection/editions`, { headers: authHeaders }),
+      axios.get(`${API_BASE}/collection/claims/me`, { headers: authHeaders }),
+    ]);
+    if (edResult.status === 'fulfilled') {
+      const data = Array.isArray(edResult.value?.data)
+        ? (edResult.value.data as EditionInfo[])
+        : [];
+      setEditions(data);
+    }
+    if (claimResult.status === 'fulfilled') {
+      const claims: any[] = Array.isArray(claimResult.value?.data)
+        ? claimResult.value.data
+        : [];
+      const pending = claims.find((c: any) => c.status === 'pending_address') ?? null;
+      setPendingClaimId(pending ? String(pending.id) : null);
+    }
+    setLoadingEditions(false);
+  }, [token]);
+
+  useEffect(() => {
+    if (isCollectionComplete) {
+      loadCollectionData();
+    }
+  }, [isCollectionComplete, loadCollectionData]);
+
+  const firstActiveEdition = editions.find(e => e.is_active) ?? null;
+  const isCapFull =
+    firstActiveEdition != null &&
+    firstActiveEdition.claimed_count >= firstActiveEdition.edition_cap;
+
+  const handleBurnClose = () => {
+    setBurnOpen(false);
+    // Re-fetch from API so the pending-claim CTA reflects server state
+    loadCollectionData();
+  };
+
+  const RARITY_METER_ORDER = ['Común', 'Poco Común', 'Rara', 'Épica', 'Legendaria', 'Mítica'] as const;
+  const RARITY_METER_COLOR: Record<string, string> = {
+    'Común': 'text-slate-400', 'Poco Común': 'text-emerald-400', 'Rara': 'text-cyan-400',
+    'Épica': 'text-fuchsia-400', 'Legendaria': 'text-amber-400', 'Mítica': 'text-purple-300',
+  };
+  type RarityStatEntry = { rarity: string; owned: number; total: number };
+  const rarityMeterStats: RarityStatEntry[] = RARITY_METER_ORDER
+    .map((r) => {
+      const cards = mainCards.filter((c: any) => c.dynamic_rarity === r);
+      if (cards.length === 0) return null;
+      return { rarity: r as string, owned: cards.filter((c: any) => (ownedQtyByCardId.get(c.id) ?? 0) > 0).length, total: cards.length };
+    })
+    .filter((x): x is RarityStatEntry => x !== null);
 
   const handleMouseMove = (e: React.MouseEvent) => {
     const tooltipWidth = 240;
@@ -56,9 +151,109 @@ export default function CardGrid({
   return (
     <>
       <div className="mb-4">
-        <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
-          <span>🃏</span> ÁLBUM DE CARTAS
-        </h3>
+        <div className="flex items-center justify-between mb-2">
+          <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider flex items-center gap-1.5">
+            <span>🃏</span> ÁLBUM DE CARTAS
+          </h3>
+          <span className="text-[10px] font-black text-slate-300">
+            {distinctOwned}/{totalCards}
+            <span className="text-[9px] text-slate-500 font-normal ml-0.5">cartas</span>
+          </span>
+        </div>
+
+        {/* Progress bar */}
+        <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mb-1.5">
+          <div
+            className="h-full rounded-full transition-all duration-700"
+            style={{
+              width: `${collectionPct}%`,
+              background: isCollectionComplete
+                ? 'linear-gradient(90deg,#fbbf24,#f472b6,#c084fc,#22d3ee,#fbbf24)'
+                : 'linear-gradient(90deg,#92400e,#d97706,#fbbf24)',
+            }}
+          />
+        </div>
+
+        {/* Per-rarity breakdown chips */}
+        <div className="flex flex-wrap gap-x-2 gap-y-0.5 mb-1">
+          {rarityMeterStats.map(({ rarity, owned, total }, i) => (
+            <span key={rarity} className="text-[8px] text-slate-500 leading-none">
+              <span className={RARITY_METER_COLOR[rarity] ?? 'text-slate-400'}>{rarity}</span>
+              {' '}{owned}/{total}
+              {i < rarityMeterStats.length - 1 && <span className="ml-1 opacity-40">·</span>}
+            </span>
+          ))}
+        </div>
+
+        {isCollectionComplete && (
+          <div data-collection-complete="true" className="flex flex-col items-center gap-1.5 mt-2">
+            <p className="text-[10px] font-black text-center bg-gradient-to-r from-amber-400 via-pink-400 to-purple-400 bg-clip-text text-transparent">
+              ¡Colección completa!
+            </p>
+
+            {/* Canal tienda (TWA / Play Store) — canje físico fuera de la app */}
+            {inStoreChannel ? (
+              <div className="mt-1 rounded-2xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-center max-w-xs">
+                <p className="text-amber-300 font-bold text-[11px] leading-snug mb-1.5 select-text">
+                  🏆 Tu colección está completa — canjea tu pieza física en axolot.to desde tu navegador
+                </p>
+                <a
+                  href="https://axolot.to/play"
+                  className="text-amber-400 text-[10px] underline hover:text-amber-300 transition-colors select-text"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  axolot.to/play
+                </a>
+              </div>
+            ) : (
+              <>
+                {/* Pending claim recovery */}
+                {pendingClaimId && (
+                  <button
+                    onClick={() => setBurnOpen(true)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-400/10 border border-amber-400/30 hover:border-amber-400/60 hover:bg-amber-400/15 text-amber-300 text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
+                    aria-label="Completar datos de envío del reclamo pendiente"
+                  >
+                    <span aria-hidden="true">📦</span> Completar datos de envío
+                  </button>
+                )}
+
+                {/* New claim CTA — only shown if no pending claim */}
+                {!pendingClaimId && (
+                  <>
+                    {loadingEditions && (
+                      <span className="text-[9px] text-slate-500 animate-pulse">Cargando ediciones...</span>
+                    )}
+                    {!loadingEditions && firstActiveEdition && (
+                      isCapFull ? (
+                        <button
+                          disabled
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/60 border border-slate-700/40 text-slate-500 text-[10px] font-black uppercase tracking-wider cursor-not-allowed"
+                          aria-label="Edición agotada"
+                        >
+                          <span aria-hidden="true">🏺</span> Edición agotada
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => setBurnOpen(true)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-orange-500/20 border border-amber-500/40 hover:border-amber-400/70 hover:from-amber-500/30 hover:to-orange-500/30 shadow-[0_0_14px_rgba(251,191,36,0.15)] text-amber-300 text-[10px] font-black uppercase tracking-wider transition-all active:scale-95"
+                          aria-label={`Reclamar Edición Física #${firstActiveEdition.claimed_count + 1} de ${firstActiveEdition.edition_cap}`}
+                        >
+                          <span aria-hidden="true">🏆</span>{' '}
+                          Reclamar Edición Física #{firstActiveEdition.claimed_count + 1}/{firstActiveEdition.edition_cap}
+                        </button>
+                      )
+                    )}
+                    {!loadingEditions && !firstActiveEdition && editions.length > 0 && (
+                      <span className="text-[9px] text-slate-500">No hay ediciones activas disponibles.</span>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {/* FILTROS DE CARTAS */}
@@ -73,6 +268,7 @@ export default function CardGrid({
               { key: 'rara' as const, label: 'Rara' },
               { key: 'epica' as const, label: 'Épica' },
               { key: 'legendaria' as const, label: 'Legendaria' },
+              { key: 'mitica' as const, label: 'Mítica' },
             ].map((r) => (
               <button
                 key={r.key}
@@ -138,15 +334,16 @@ export default function CardGrid({
         </div>
       </div>
 
-      {/* CARD GRID */}
+      {/* CARD GRID — main collection (cards 1–54) */}
       <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 gap-3 sm:gap-4 mt-4 animate-in fade-in duration-300">
-        {allCards
+        {mainCards
           .filter((card: any) => {
             if (cardRarityFilter === 'comun' && card.dynamic_rarity !== 'Común') return false;
             if (cardRarityFilter === 'poco_comun' && card.dynamic_rarity !== 'Poco Común') return false;
             if (cardRarityFilter === 'rara' && card.dynamic_rarity !== 'Rara') return false;
             if (cardRarityFilter === 'epica' && card.dynamic_rarity !== 'Épica') return false;
             if (cardRarityFilter === 'legendaria' && card.dynamic_rarity !== 'Legendaria') return false;
+            if (cardRarityFilter === 'mitica' && card.dynamic_rarity !== 'Mítica' && card.dynamic_rarity !== 'mythic') return false;
 
             const ownedCopies = ownedItems.filter((oi) => oi.id === card.id);
             const totalOwnedQty = ownedCopies.reduce((acc: number, curr: any) => acc + curr.quantity, 0);
@@ -205,6 +402,7 @@ export default function CardGrid({
           className="w-60 bg-slate-950/95 border border-slate-800/80 rounded-2xl p-4 backdrop-blur-md shadow-[0_12px_40px_rgba(0,0,0,0.9)] z-[9999] pointer-events-none animate-in fade-in zoom-in-95 duration-150 flex flex-col gap-3"
         >
           <div className={`absolute -inset-px rounded-2xl opacity-15 blur-lg pointer-events-none transition-all duration-300
+            ${(hoveredCard.dynamic_rarity === 'Mítica' || hoveredCard.dynamic_rarity === 'mythic') ? 'bg-purple-400' : ''}
             ${hoveredCard.dynamic_rarity === 'Legendaria' ? 'bg-amber-500' : ''}
             ${hoveredCard.dynamic_rarity === 'Épica' ? 'bg-fuchsia-500' : ''}
             ${hoveredCard.dynamic_rarity === 'Rara' ? 'bg-cyan-500' : ''}
@@ -237,6 +435,7 @@ export default function CardGrid({
             <div className="flex items-center justify-between">
               <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">Rareza Escasez</span>
               <span className={`text-[8px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md border leading-none
+                ${(hoveredCard.dynamic_rarity === 'Mítica' || hoveredCard.dynamic_rarity === 'mythic') ? 'bg-purple-500/10 border-purple-400/60 text-purple-300 mythic-ring' : ''}
                 ${hoveredCard.dynamic_rarity === 'Legendaria' ? 'bg-amber-500/10 border-amber-500/60 text-amber-300 shadow-[0_0_8px_rgba(245,158,11,0.2)]' : ''}
                 ${hoveredCard.dynamic_rarity === 'Épica' ? 'bg-fuchsia-500/10 border-fuchsia-500/60 text-fuchsia-300' : ''}
                 ${hoveredCard.dynamic_rarity === 'Rara' ? 'bg-cyan-500/10 border-cyan-500/60 text-cyan-300' : ''}
@@ -319,7 +518,10 @@ export default function CardGrid({
             const rarity = selectedCardForAction.dynamic_rarity || 'Común';
             let rarityStyles = 'border-slate-800 shadow-[0_0_30px_rgba(148,163,184,0.1)]';
             let titleColor = 'text-slate-400';
-            if (rarity === 'Legendaria') {
+            if (rarity === 'Mítica' || rarity === 'mythic') {
+              rarityStyles = 'border-purple-400/60 mythic-ring';
+              titleColor = 'text-purple-300';
+            } else if (rarity === 'Legendaria') {
               rarityStyles = 'border-amber-500/60 shadow-[0_0_50px_rgba(251,191,36,0.35)]';
               titleColor = 'text-amber-400';
             } else if (rarity === 'Épica') {
@@ -403,6 +605,59 @@ export default function CardGrid({
             );
           })()}
         </div>,
+      )}
+
+      {/* ── TROFEOS SECTION — card #55 "El Coleccionista" and any future trophies ── */}
+      {ownedTrophyCards.length > 0 && (
+        <div className="mt-8 border-t border-white/5 pt-6">
+          <h3 className="text-xs font-black uppercase text-purple-400/70 tracking-wider flex items-center gap-1.5 mb-3">
+            <span aria-hidden="true">🏆</span> TROFEOS
+          </h3>
+          <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-9 gap-3 sm:gap-4">
+            {ownedTrophyCards.map((card: any) => {
+              const ownedCopies = ownedItems.filter((oi: any) => oi.id === card.id);
+              const totalOwnedQty = ownedCopies.reduce((acc: number, curr: any) => acc + curr.quantity, 0);
+              const hasFirstEdition = ownedCopies.some((oi: any) => oi.is_first_edition);
+              const hasShiny = ownedCopies.some((oi: any) => oi.is_shiny);
+              return (
+                <div
+                  key={card.id}
+                  className="relative cursor-pointer transition-all duration-300 hover:scale-105 hover:z-30"
+                  onMouseEnter={() => setHoveredCard(card)}
+                  onMouseMove={handleMouseMove}
+                  onMouseLeave={() => setHoveredCard(null)}
+                  onClick={() => setSelectedCardForAction(card)}
+                >
+                  {/* Mítica glow ring */}
+                  <div className="absolute -inset-1 rounded-xl bg-purple-500/20 blur-md pointer-events-none" aria-hidden="true" />
+                  <LoteriaCard
+                    card={{
+                      ...card,
+                      availableQty: totalOwnedQty,
+                      is_first_edition: hasFirstEdition,
+                      is_shiny: hasShiny,
+                      dynamic_rarity: card.dynamic_rarity ?? 'Mítica',
+                    }}
+                    size="sm"
+                    interactive
+                    isFirstEdition={hasFirstEdition}
+                    showQty={false}
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── BURN CEREMONY MODAL ── */}
+      {burnOpen && (
+        <BurnCeremony
+          token={token ?? null}
+          edition={firstActiveEdition}
+          initialClaimId={pendingClaimId}
+          onClose={handleBurnClose}
+        />
       )}
     </>
   );

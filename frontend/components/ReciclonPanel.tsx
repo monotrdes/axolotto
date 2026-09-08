@@ -2,6 +2,7 @@
 import { API_BASE } from "@/lib/api";
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { CARD_IMAGE } from '@/components/ui/LoteriaCard';
 import axios from 'axios';
 import { Search, Loader2, ChevronLeft, Ticket, RefreshCw, ShoppingCart, Trash2 } from 'lucide-react';
 import { useToast } from '@/context/ToastContext';
@@ -360,7 +361,7 @@ export default function ReciclonPanel({
                   {/* Card image */}
                   <div className="w-12 h-16 bg-slate-950 rounded-lg flex items-center justify-center border border-white/10 overflow-hidden shrink-0">
                     <img
-                      src={`${typeof window !== 'undefined' ? (window.location.hostname.endsWith('axolot.to') ? 'https://api.axolot.to' : window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:8001' : 'http://' + window.location.hostname + ':8001') : 'http://localhost:8001'}/api/v1/metadata/cards/${item.id}.jpg`}
+                      src={CARD_IMAGE[Number(item.item_metadata?.numero_loteria)] || ''}
                       alt={item.name}
                       className="w-full h-full object-cover rounded-md"
                       onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}
@@ -508,7 +509,7 @@ export default function ReciclonPanel({
                   {/* Card image */}
                   <div className="relative w-full aspect-[3/4] rounded-2xl bg-slate-900/60 border border-white/5 overflow-hidden p-1 flex items-center justify-center mb-3">
                     <img
-                      src={`${typeof window !== 'undefined' ? (window.location.hostname.endsWith('axolot.to') ? 'https://api.axolot.to' : window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' ? 'http://localhost:8001' : 'http://' + window.location.hostname + ':8001') : 'http://localhost:8001'}/api/v1/metadata/cards/${card.id}.jpg`}
+                      src={CARD_IMAGE[Number(card.item_metadata?.numero_loteria)] || ''}
                       alt={card.name}
                       className="w-full h-full object-cover rounded-xl"
                       onError={(e) => { (e.target as HTMLElement).style.display = 'none'; }}

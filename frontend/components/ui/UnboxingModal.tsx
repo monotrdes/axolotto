@@ -863,6 +863,9 @@ export default function UnboxingModal({
 
                 const getFrontRarityBorder = (rarity: string) => {
                   switch (rarity) {
+                    case 'Mítica':
+                    case 'mythic':
+                      return 'border-purple-400 mythic-ring bg-gradient-to-b from-slate-950 via-slate-900 to-purple-950/40';
                     case 'Legendaria':
                       return 'border-amber-400 shadow-[0_0_25px_rgba(245,158,11,0.7)] bg-gradient-to-b from-slate-950 via-slate-900 to-amber-950/40';
                     case 'Épica':

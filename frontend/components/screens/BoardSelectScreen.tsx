@@ -7,7 +7,7 @@ import BoardCardGrid from '../ui/BoardCardGrid';
 import { useProductPolicy } from '@/hooks/useProductPolicy';
 
 interface BoardSelectScreenProps {
-  mode: 'cpu' | 'multi';
+  mode: 'cpu' | 'multi' | 'solo';
   playerBoards: any[];
   allCards: any[];
   axolotitos: any[];
@@ -186,12 +186,12 @@ export default function BoardSelectScreen({
   const handleMouseMove = (e: React.MouseEvent) => setMousePos({ x: e.clientX, y: e.clientY });
 
   const isBoardSelected = (id: number) =>
-    mode === 'cpu' ? singleBoardId === id : multiBoards.includes(id);
+    mode === 'cpu' || mode === 'solo' ? singleBoardId === id : multiBoards.includes(id);
 
   const handleClick = (board: any) => {
     if (!modeAllowed) return;
     if (occupiedMap.has(board.id)) return;
-    if (mode === 'cpu') {
+    if (mode === 'cpu' || mode === 'solo') {
       onSelectSingle(singleBoardId === board.id ? null : board.id);
     } else {
       onToggleMulti(board.id);
@@ -199,13 +199,13 @@ export default function BoardSelectScreen({
     onClearError();
   };
 
-  const hasSelection = mode === 'cpu' ? singleBoardId !== null : multiBoards.length > 0;
+  const hasSelection = mode === 'cpu' || mode === 'solo' ? singleBoardId !== null : multiBoards.length > 0;
 
   if (playerBoards.length === 0) {
     return (
       <div className="space-y-4">
         <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">
-          {mode === 'cpu' ? 'Elige tu Tabla' : 'Elige tus Tablas (1–3)'}
+          {mode === 'cpu' || mode === 'solo' ? 'Elige tu Tabla' : 'Elige tus Tablas (1–3)'}
         </h3>
         <div className="bg-slate-950/40 border border-dashed border-amber-500/20 rounded-2xl p-10 text-center">
           <p className="text-xs font-black text-amber-400">⚠️ Sin tablas disponibles</p>
@@ -219,7 +219,7 @@ export default function BoardSelectScreen({
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest">
-          {mode === 'cpu' ? 'Elige tu Tabla' : `Elige tus Tablas (${multiBoards.length}/3)`}
+          {mode === 'cpu' || mode === 'solo' ? 'Elige tu Tabla' : `Elige tus Tablas (${multiBoards.length}/3)`}
         </h3>
         {mode === 'multi' && (
           <span className="text-[9px] font-black text-amber-400">
@@ -416,6 +416,13 @@ export default function BoardSelectScreen({
               onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 0 30px var(--brand-glow)'; }}
             >
               <Play size={20} fill="currentColor" /> {paidEntriesEnabled ? 'JUGAR' : 'JUGAR GRATIS'}
+            </button>
+          ) : mode === 'solo' ? (
+            <button
+              onClick={onContinue}
+              className="w-full py-4 bg-gradient-to-r from-teal-700 to-indigo-700 hover:from-teal-600 hover:to-indigo-600 text-white font-black text-sm uppercase tracking-widest rounded-2xl transition-all active:scale-[0.98] animate-sheet-up"
+            >
+              Elegir Sala →
             </button>
           ) : (
             <button

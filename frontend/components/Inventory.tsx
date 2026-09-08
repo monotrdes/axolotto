@@ -209,6 +209,7 @@ export default function Inventory({
             onOpenSellModal={handleOpenSellModal}
             marketplaceEnabled={canPublishForSale}
             cambiarTab={cambiarTab}
+            token={token}
           />
         </>
       )}

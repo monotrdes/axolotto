@@ -5,7 +5,8 @@ from collections import Counter
 from datetime import datetime, timedelta
 from sqlmodel import Session, select, func
 from fastapi import HTTPException
-from app.core.config import settings, VIP_CONFIG, axf_to_display, frj_to_display, axf_to_internal, frj_to_internal
+from app.core.config import settings, VIP_CONFIG, RARITY_DROP_WEIGHTS, axf_to_display, frj_to_display, axf_to_internal, frj_to_internal
+from app.core.rarity_map import rarity_label_es
 from app.core.product_policy import require_feature
 from app.core.account_policy import require_account_capability
 from app.models.items import ItemCatalog, PlayerInventory, ItemType
@@ -37,6 +38,66 @@ COSMOS_CARDS = {
 }
 
 
+def _drop_weight(card) -> int:
+    """Peso de drop de una carta según su rareza impresa (fallback: common)."""
+    key = str(getattr(getattr(card, "rarity", None), "value", getattr(card, "rarity", None)) or "").lower()
+    return RARITY_DROP_WEIGHTS.get(key, RARITY_DROP_WEIGHTS["common"])
+
+
+def pick_weighted_cards(pool, count: int = 7, rng=_rng):
+    """Elige `count` cartas del pool, ponderado por rareza impresa y SIN reemplazo.
+
+    Pity floor: si todos los picks salieron common y el pool tiene alguna carta
+    rare+, el último pick se reemplaza por un pick ponderado del sub-pool rare+.
+    """
+    candidates = list(pool)
+    picked = []
+    for _ in range(min(count, len(candidates))):
+        chosen = rng.choices(candidates, weights=[_drop_weight(c) for c in candidates])[0]
+        candidates = [c for c in candidates if c is not chosen]
+        picked.append(chosen)
+
+    if picked and all(_drop_weight(c) == RARITY_DROP_WEIGHTS["common"] for c in picked):
+        rare_plus = [c for c in candidates if _drop_weight(c) != RARITY_DROP_WEIGHTS["common"]]
+        if rare_plus:
+            picked[-1] = rng.choices(rare_plus, weights=[_drop_weight(c) for c in rare_plus])[0]
+
+    return picked
+
+
+# ── Transparencia de odds (compliance Play Store) ─────────────────────────────
+BOOSTER_GUARANTEE_ES = "Cada sobre de 7 cartas garantiza al menos 1 carta Rara o superior."
+
+_THEME_SETS = {"fiesta": FIESTA_CARDS, "nido": NIDO_CARDS, "cosmos": COSMOS_CARDS}
+
+
+def booster_drop_odds(cards, pack_theme: str = "pure") -> list[dict]:
+    """Probabilidades por rareza sobre el pool efectivo de un sobre.
+
+    P(carta individual) = peso_rareza / suma_total_ponderada;
+    P(rareza) = peso_rareza * n_cartas_de_esa_rareza / suma_total_ponderada.
+    """
+    theme_set = _THEME_SETS.get(pack_theme)
+    pool = [c for c in cards if c.name in theme_set] if theme_set else list(cards)
+    if len(pool) < 7:  # mismo fallback que open_booster
+        pool = list(cards)
+
+    weighted: Counter = Counter()
+    for c in pool:
+        key = str(getattr(getattr(c, "rarity", None), "value", getattr(c, "rarity", None)) or "").lower()
+        if key not in RARITY_DROP_WEIGHTS:
+            key = "common"
+        weighted[key] += RARITY_DROP_WEIGHTS[key]
+
+    total = sum(weighted.values())
+    if not total:
+        return []
+    return [
+        {"rarity": key, "label_es": rarity_label_es(key), "percent": round(100 * w / total, 2)}
+        for key, w in sorted(weighted.items(), key=lambda kv: -RARITY_DROP_WEIGHTS[kv[0]])
+    ]
+
+
 class ShopService:
 
     @staticmethod
@@ -61,10 +122,10 @@ class ShopService:
         if not item or not item.is_active:
             raise HTTPException(status_code=404, detail="El item no está disponible en la tienda.")
 
-        if item.item_type == ItemType.CURRENCY_PACK:
+        if item.item_type == ItemType.CURRENCY_PACK and not settings.FRJ_PURCHASE_ENABLED:
             raise HTTPException(
                 status_code=403,
-                detail="La compra de Frijolitos con Axofichas está deshabilitada por motivos regulatorios."
+                detail="La compra de Frijolitos está deshabilitada: los Frijolitos solo se ganan jugando."
             )
 
         # 3a. Desvío especial: compra de Pase VIP (no requiere wallet Web3)
@@ -208,10 +269,10 @@ class ShopService:
                 ).one_or_none() or 0
 
         # 5. Validar Saldo y Cobrar
-        if item.item_type == ItemType.CURRENCY_PACK:
+        if item.item_type == ItemType.CURRENCY_PACK and not settings.FRJ_PURCHASE_ENABLED:
             raise HTTPException(
                 status_code=403,
-                detail="La compra de Frijolitos con Axofichas está deshabilitada por motivos regulatorios."
+                detail="La compra de Frijolitos está deshabilitada: los Frijolitos solo se ganan jugando."
             )
 
         wallet = BankService.get_or_create_wallet(session, user_id)
@@ -734,8 +795,8 @@ class ShopService:
 
         is_fe = (booster_fase == 1)
 
-        # Seleccionar 7 cartas únicas (Duplicate Prevention)
-        cartas_ganadas = _rng.sample(todas_las_cartas, 7)
+        # Seleccionar 7 cartas únicas (Duplicate Prevention), ponderadas por rareza impresa
+        cartas_ganadas = pick_weighted_cards(todas_las_cartas, 7)
         cartas_shiny_flags = []
 
         # Determinar shiny flags
@@ -788,6 +849,7 @@ class ShopService:
                 "id": c.id,
                 "name": c.name,
                 "rarity": c.rarity,
+                "rarity_label": rarity_label_es(c.rarity),
                 "dynamic_rarity": dyn_rar,
                 "is_shiny": is_shiny,
                 "is_first_edition": is_fe,

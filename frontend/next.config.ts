@@ -2,6 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: ["axolot.to", "play.axolot.to", "192.168.100.11"],
+  compiler: {
+    removeConsole: {
+      exclude: ['error'],
+    },
+  },
   async redirects() {
     return [
       { source: '/join', destination: '/', permanent: true },

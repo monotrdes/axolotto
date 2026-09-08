@@ -26,6 +26,7 @@ RECYCLE_TICKETS = {
     Rarity.RARE: settings.RECYCLE_TICKETS_RARE,
     Rarity.EPIC: settings.RECYCLE_TICKETS_EPIC,
     Rarity.LEGENDARY: settings.RECYCLE_TICKETS_LEGENDARY,
+    Rarity.MYTHIC: settings.RECYCLE_TICKETS_MYTHIC,
 }
 
 REDEEM_COST = {
@@ -33,6 +34,7 @@ REDEEM_COST = {
     Rarity.RARE: settings.REDEEM_COST_RARE,
     Rarity.EPIC: settings.REDEEM_COST_EPIC,
     Rarity.LEGENDARY: settings.REDEEM_COST_LEGENDARY,
+    Rarity.MYTHIC: settings.REDEEM_COST_MYTHIC,
 }
 
 

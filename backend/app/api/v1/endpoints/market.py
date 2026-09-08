@@ -57,6 +57,12 @@ def list_inventory_item(
     if not item or not item.is_sellable:
         raise HTTPException(status_code=400, detail="Este ítem no se puede vender.")
 
+    # Fase 3: la carta trofeo #55 ("El Coleccionista") es intransferible.
+    # Doble candado: is_sellable=False en el catálogo + este filtro por metadata,
+    # por si un seed viejo dejó la carta marcada como vendible.
+    if (item.item_metadata or {}).get("trophy"):
+        raise HTTPException(status_code=400, detail="La carta trofeo no se puede vender ni intercambiar.")
+
     # 3. Descontar del inventario activo
     inv_item.quantity -= request.quantity
     if inv_item.quantity <= 0:

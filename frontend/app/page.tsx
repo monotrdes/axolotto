@@ -15,9 +15,11 @@ import {
   Layers, 
   ArrowRight, 
   Users, 
-  Zap, 
+  Zap,
   Heart,
-  Gift
+  Gift,
+  Percent,
+  TrendingUp
 } from 'lucide-react';
 
 const CARDS = [
@@ -213,7 +215,7 @@ function JoinPageInner() {
               </h1>
 
               <p className="text-lg sm:text-xl md:text-2xl text-gray-300 font-medium max-w-2xl mx-auto leading-relaxed">
-                El clásico juego de la <span className="text-[#FF8DA1] font-bold">lotería mexicana</span> convertido en una experiencia social gratuita. Colecciona Axolotitos, personaliza tus tableros y juega con tu comunidad sin pagar por entrar.
+                La <span className="text-[#FF8DA1] font-bold">lotería mexicana</span> de siempre, ahora con coleccionables de verdad. Completa el álbum y recibe una pieza física numerada. Empieza gratis, sin pagar por entrar.
               </p>
 
               {effectiveCodeFromUrl && (
@@ -263,7 +265,7 @@ function JoinPageInner() {
         <div className="text-center space-y-4 mb-16">
           <h2 className="text-4xl sm:text-5xl font-black tracking-tight">¿Cómo funciona Axolotto?</h2>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Axolotto combina colección digital, cuidado de mascotas y partidas gratuitas de lotería mexicana.
+            Axolotto combina el coleccionismo digital, la cría de mascotas coleccionables y partidas de lotería mexicana — incluidas partidas gratuitas.
           </p>
         </div>
 
@@ -272,13 +274,13 @@ function JoinPageInner() {
             {
               icon: <Egg className="w-8 h-8 text-[#FF8DA1]" />,
               title: '1. Cría Axolotitos',
-              desc: 'Empieza con un Webito, cuídalo durante su incubación y descubre un Axolotito con apariencia y personalidad propias. El tutorial incluye una forma gratuita de comenzar.',
+              desc: 'Empieza gratis con el Webito del tutorial, incúbalo dándole cuidados diarios y mira nacer un Axolotito único con DNA irrepetible. Su naturaleza determina su carisma y suerte en las partidas.',
               glow: 'shadow-[0_0_20px_rgba(255,141,161,0.15)] border-[#FF8DA1]/20'
             },
             {
               icon: <Layers className="w-8 h-8 text-[#E4007C]" />,
               title: '2. Arma tus Tableros',
-              desc: 'Colecciona cartas y crea tableros de 16 posiciones. Combina estilos, variantes visuales y decoraciones para construir una identidad propia.',
+              desc: 'Colecciona cartas oficiales y crea tableros de 16 posiciones. Súbelos de nivel jugando para generar recompensas pasivas o réntalos a otros jugadores mediante acuerdos de beca.',
               glow: 'shadow-[0_0_20px_rgba(228,0,124,0.15)] border-[#E4007C]/20'
             },
             {
@@ -336,7 +338,7 @@ function JoinPageInner() {
                 </li>
                 <li className="flex items-start gap-3">
                   <div className="w-1.5 h-1.5 rounded-full bg-amber-400 mt-2 shrink-0" />
-                  <span><strong>Sin azar comprado:</strong> No se venderán resultados aleatorios ni ventajas basadas en una compra incierta.</span>
+                  <span><strong>Fácil adquisición:</strong> Obtén Axofichas directamente en el juego usando tu tarjeta de crédito o transferencia bancaria. Probabilidades siempre visibles en cada sobre.</span>
                 </li>
               </ul>
             </div>
@@ -376,9 +378,9 @@ function JoinPageInner() {
       <section className="py-24 px-6 relative z-10">
         <div className="max-w-5xl mx-auto">
           <div className="text-center space-y-4 mb-16">
-            <h2 className="text-4xl sm:text-5xl font-black">Colecciona y personaliza tu estilo</h2>
+            <h2 className="text-4xl sm:text-5xl font-black">Colecciona y Potencia tus Tableros</h2>
             <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-              Cada carta es una pieza visual para jugar y crear tableros. Las rarezas describen su estilo y disponibilidad, no una rentabilidad financiera.
+              Cada carta es un coleccionable digital único. Consigue versiones brillantes (foil) y mejora el rendimiento de tus tableros — dentro del juego, sin promesas de valor económico.
             </p>
           </div>
 
@@ -415,16 +417,16 @@ function JoinPageInner() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-center text-sm mt-12 bg-white/[0.02] border border-white/5 rounded-3xl p-8 backdrop-blur-sm">
             <div className="space-y-1.5">
-              <div className="text-[#FF8DA1] font-black text-xl flex items-center justify-center gap-1.5"><Sparkles size={18} /> Variantes visuales</div>
-              <p className="text-gray-400 text-xs">Las cartas Shiny aportan acabados holográficos y opciones de personalización, sin promesas de valor económico.</p>
+              <div className="text-[#FF8DA1] font-black text-xl flex items-center justify-center gap-1.5"><Percent size={18} /> +80% Bonus en Tableros</div>
+              <p className="text-gray-400 text-xs">Las cartas brillantes (Foil) mejoran sustancialmente el rendimiento de tus tableros activos.</p>
             </div>
             <div className="space-y-1.5 border-y md:border-y-0 md:border-x border-white/5 py-4 md:py-0 md:px-4">
-              <div className="text-[#FF8DA1] font-black text-xl flex items-center justify-center gap-1.5"><Layers size={18} /> Tableros personales</div>
-              <p className="text-gray-400 text-xs">Ordena tus cartas, guarda composiciones y cambia la presentación de cada tablero para distintos eventos.</p>
+              <div className="text-[#FF8DA1] font-black text-xl flex items-center justify-center gap-1.5"><TrendingUp size={18} /> Recompensas Pasivas</div>
+              <p className="text-gray-400 text-xs">Coloca tus tableros inactivos en reposo para generar un flujo constante de Frijolitos (FRJ) cada hora.</p>
             </div>
             <div className="space-y-1.5">
-              <div className="text-[#FF8DA1] font-black text-xl flex items-center justify-center gap-1.5"><Users size={18} /> Creadores en el futuro</div>
-              <p className="text-gray-400 text-xs">Se estudia un mercado curado para creadores adultos verificados. Todavía no está disponible.</p>
+              <div className="text-[#FF8DA1] font-black text-xl flex items-center justify-center gap-1.5"><Users size={18} /> Becas / Alquiler</div>
+              <p className="text-gray-400 text-xs">Renta tus tableros premium a otros jugadores. Reparte premios por victoria automáticamente.</p>
             </div>
           </div>
         </div>
@@ -437,9 +439,9 @@ function JoinPageInner() {
             <div className="inline-flex items-center gap-2 px-3 py-1 bg-purple-500/10 border border-purple-500/25 rounded-full text-purple-300 text-xs font-bold uppercase tracking-wider">
               <Zap size={12} /> Genética y personalización
             </div>
-            <h2 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight">Axolotitos digitales únicos</h2>
+            <h2 className="text-4xl sm:text-5xl font-black tracking-tight leading-tight">Axolotitos Inteligentes</h2>
             <p className="text-gray-300 text-base leading-relaxed">
-              Cada Axolotito cuenta con un <span className="text-[#FF8DA1] font-bold">DNA digital</span> que determina su color, tipo de branquias, cola y rasgos de juego. La cadena puede registrar estos datos para hacerlos verificables, sin convertirlos en una inversión.
+              Cada Axolotito cuenta con un <span className="text-[#FF8DA1] font-bold">DNA único</span> irrepetible. Esto no solo determina su color, tipo de branquias y cola, sino también estadísticas que alteran el curso de la lotería:
             </p>
             
             <div className="space-y-4 text-sm">
@@ -504,7 +506,7 @@ function JoinPageInner() {
                 <Heart size={14} className="animate-pulse" /> ¡Gracias por el esfuerzo! ❤️
               </div>
               <p className="text-[10px] text-center text-gray-500 leading-normal">
-                Al terminar, el progreso se guarda en tu perfil y el Axolotito descansa para recuperar energía. No se genera un saldo retirable.
+                Al liquidar, tus recompensas acumuladas se depositan en tu cuenta, el Axolotito gana Loyalty Points y se va a dormir para rellenar su energía. No se genera un saldo retirable.
               </p>
             </div>
           </div>
@@ -632,7 +634,7 @@ function JoinPageInner() {
           </div>
           <h2 className="text-3xl sm:text-4xl font-black mb-4 tracking-tight">¿Listo para comenzar?</h2>
           <p className="text-gray-300 text-sm leading-relaxed mb-8">
-            Entra, completa el tutorial gratuito y recibe un Webito de prueba para comenzar tu colección. No necesitas comprar créditos ni artículos.
+            Entra ahora, completa el tutorial gratuito y te obsequiamos un Webito de prueba. Experimenta la lotería mexicana reinventada, gratis — no necesitas comprar nada para empezar.
           </p>
           <button
             onClick={handleStartPlaying}
@@ -646,7 +648,7 @@ function JoinPageInner() {
             )}
           </button>
           <p className="text-gray-500 text-xs mt-5 font-medium">
-            Google · Apple · Email — Sin wallet, tarjeta ni compra inicial
+            Google · Apple · Email — Sin tarjeta, sin compra inicial y sin cuenta cripto
           </p>
         </div>
       </section>

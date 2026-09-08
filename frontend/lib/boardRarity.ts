@@ -1,4 +1,4 @@
-const RARITY_ORDER = ['Común', 'Poco Común', 'Rara', 'Épica', 'Legendaria'] as const;
+const RARITY_ORDER = ['Común', 'Poco Común', 'Rara', 'Épica', 'Legendaria', 'Mítica'] as const;
 export type BoardRarity = (typeof RARITY_ORDER)[number];
 
 function findCard(cid: number, allCards: any[]): any | undefined {
@@ -31,6 +31,7 @@ export function rarityFrameClass(rarity: BoardRarity): string {
     'Rara':       'board-frame-rara',
     'Épica':      'board-frame-epica',
     'Legendaria': 'board-frame-legendaria',
+    'Mítica':     'board-frame-mitica',
   };
   return map[rarity] ?? 'board-frame-comun';
 }

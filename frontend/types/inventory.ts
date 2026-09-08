@@ -132,7 +132,7 @@ export interface CatalogItem {
   [key: string]: any;
 }
 
-export type CardRarityFilter = 'all' | 'comun' | 'poco_comun' | 'rara' | 'epica' | 'legendaria';
+export type CardRarityFilter = 'all' | 'comun' | 'poco_comun' | 'rara' | 'epica' | 'legendaria' | 'mitica';
 export type CardShinyFilter = 'all' | 'shiny' | 'normal';
 export type CardOwnedFilter = 'all' | 'owned' | 'not_owned';
 export type InventoryMode = 'cartas' | 'axolotitos' | 'tablas' | 'items';

@@ -82,6 +82,8 @@ export const CARD_IMAGE: Record<number, string> = {
 };
 
 export const RARITY_RING: Record<string, string> = {
+  'Mítica':     'mythic-ring',
+  'mythic':     'mythic-ring',
   'Legendaria': 'shadow-[0_0_0_1.5px_rgba(251,191,36,0.95),0_0_14px_rgba(251,191,36,0.55)]',
   'Épica':      'shadow-[0_0_0_1.5px_rgba(217,70,239,0.85),0_0_12px_rgba(217,70,239,0.4)]',
   'Rara':       'shadow-[0_0_0_1.5px_rgba(34,211,238,0.8),0_0_10px_rgba(34,211,238,0.35)]',
@@ -238,8 +240,8 @@ export default function LoteriaCard({
         >
           {(card.name || '').replace(/^(EL |LA |Las |Los |El |La )/i, '')}
         </div>
-        {/* Holo overlay para shiny / Legendaria */}
-        {(card.is_shiny || rarity === 'Legendaria') && !placed && (
+        {/* Holo overlay para shiny / Legendaria / Mítica */}
+        {(card.is_shiny || rarity === 'Legendaria' || rarity === 'Mítica' || rarity === 'mythic') && !placed && (
           <div className="holo-overlay z-20" />
         )}
       </div>

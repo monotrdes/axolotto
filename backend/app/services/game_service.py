@@ -49,6 +49,8 @@ def _enqueue_chain_op(session: Session, user_id: str, operation: str, payload: d
                                try: Web3Service.burn_frj(...)
                                except: print(...)  # error tragado
     """
+    if not settings.CHAIN_OUTBOX_ENABLED:
+        logger.warning("ChainOutbox deshabilitado (CHAIN_OUTBOX_ENABLED=False): la entrada '%s' se registra solo para auditoría y ningún worker la procesará.", operation)
     entry = ChainOutbox(
         user_id=user_id,
         operation=operation,

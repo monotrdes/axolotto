@@ -27,6 +27,10 @@ export interface StoreItem {
   max_nidos?: number;
   nidos_libres?: number;
   total_huevos?: number;
+  // Loot-box odds (Play Store compliance) — populated by backend for booster items
+  drop_odds?: Array<{ rarity: string; label_es: string; percent: number }>;
+  pity_floor?: boolean;
+  guarantee_es?: string;
 }
 
 export interface CardItem {

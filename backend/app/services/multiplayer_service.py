@@ -209,6 +209,11 @@ class MultiplayerService:
         with Session(engine) as session:
             rooms = session.exec(select(GameRoom).where(GameRoom.status == "waiting")).all()
             for room in rooms:
+                # Salas SOLO: las arranca el WebSocket del humano (con bots en
+                # memoria). El scheduler nunca las toca ni las auto-simula.
+                if room.room_type == "solo":
+                    continue
+
                 regs = session.exec(select(RoomRegistration).where(RoomRegistration.room_id == room.id)).all()
 
                 # ── Lobby Timeout: Disolución por Host AFK (5 min) ──
@@ -269,6 +274,14 @@ class MultiplayerService:
                         return axo is not None and axo.user_id.startswith("did:privy:dev_mock_")
                     if all(_is_mock(r) for r in regs):
                         continue
+
+                # ── Modo manual / sesión WS viva: el scheduler NO auto-simula ──
+                # Si algún jugador eligió modo manual, o ya existe una sesión de
+                # tiempo real para la sala, arrancarla aquí provocaría una carrera
+                # (doble arranque: simulación AFK + partida WebSocket).
+                from app.services.ws_manager import ws_manager  # import local: evita ciclo
+                if any(r.play_mode == "manual" for r in regs) or ws_manager.get_session(room.id):
+                    continue
 
                 # Condiciones para iniciar la partida:
                 # 1. Capacidad máxima alcanzada (30 tablas)
@@ -1047,6 +1060,120 @@ class MultiplayerService:
             ItemCatalog.increment_called_counts(session, drawn_cards_history)
             session.commit()
             print(f"✅ [Multiplayer Service] Simulación de la sala {room.name} terminada en {turns} cartas.")
+
+    @staticmethod
+    def resolve_solo_match(
+        room_id: int,
+        winner_axo_id: Optional[int],
+        turns: int,
+        player_marked_data: dict[int, list[int]],
+        drawn_cards_history: list[int]
+    ) -> None:
+        """
+        Finaliza una partida en modo SOLO (1 humano + bots en memoria).
+
+        Los bots NO tienen RoomRegistration ni Wallet: solo existen como
+        PlayerState en `ws_manager`, por lo que jamás aparecen aquí. Si el
+        `winner_axo_id` no corresponde a ninguna registración real, significa
+        que ganó un bot → el humano cobra la consolación de la sala.
+
+        La bolsa NO es un pozo repartido (no hay varios pagadores): se usan los
+        montos fijos de ROOM_CONFIG (prize / consolation), igual que el modo CPU.
+        """
+        from app.services.game_logic import ROOM_CONFIG
+
+        with Session(engine) as session:
+            room = session.get(GameRoom, room_id)
+            if not room or room.status == "finished":
+                return
+
+            registrations = session.exec(
+                select(RoomRegistration).where(RoomRegistration.room_id == room.id)
+            ).all()
+
+            # ── 1. Batch-load + cobro de entrada/energía (reusa el path manual) ──
+            _axos_by_id, _users_by_did = MultiplayerService._load_registration_data(
+                room, registrations, session
+            )
+            participating_boards, _human_players, _human_boards_count, axo_registrations_map = (
+                MultiplayerService._collect_human_players(
+                    room, registrations, session, _axos_by_id, _users_by_did,
+                    marked_data=player_marked_data,
+                )
+            )
+
+            # ── 2. Premios fijos de la sala ──
+            room_cfg = json.loads(room.room_config or "{}")
+            cfg = ROOM_CONFIG.get(room_cfg.get("room_key", ""), ROOM_CONFIG["rookie_pool"])
+            prize_int = frj_to_internal(cfg["prize"])
+            consolation_int = frj_to_internal(cfg["consolation"])
+
+            axo_prize_won = {axo_id: 0 for axo_id in axo_registrations_map}
+            axo_xp_gained = {axo_id: 0 for axo_id in axo_registrations_map}
+            axo_prize_breakdown = {axo_id: [] for axo_id in axo_registrations_map}
+
+            # Ganador humano solo si el axo_id pertenece a una registración real
+            human_won = winner_axo_id is not None and winner_axo_id in axo_registrations_map
+            premio_1_winners: list[dict] = []
+
+            for axo_id, (axo_obj, b_ids) in axo_registrations_map.items():
+                won = human_won and axo_id == winner_axo_id
+                payout = prize_int if won else consolation_int
+                axo_obj.escrow_balance_gal += payout
+                axo_prize_won[axo_id] = payout
+                axo_prize_breakdown[axo_id].append({
+                    "prize_type": "premio_1" if won else "consolation",
+                    "label": "Victoria en solitario" if won else "Consolación",
+                    "gross_gal": payout,
+                    "luck_bonus": 0,
+                    "vip_bonus": 0,
+                })
+
+                xp_axo = cfg["win_xp_axo"] if won else cfg["loss_xp_axo"]
+                xp_board = cfg["win_xp_board"] if won else cfg["loss_xp_board"]
+                axo_obj.experience += xp_axo
+                axo_xp_gained[axo_id] += xp_axo
+                for board_id in b_ids:
+                    board_obj = session.get(PlayerBoard, board_id)
+                    if board_obj:
+                        board_obj.xp += xp_board
+                        board_obj.games_played += 1
+                        if won:
+                            board_obj.games_won += 1
+                        session.add(board_obj)
+
+                if won:
+                    winner_board = next(
+                        (pb for pb in participating_boards if pb["axo_id"] == axo_id), None
+                    )
+                    if winner_board:
+                        premio_1_winners.append(winner_board)
+                session.add(axo_obj)
+
+            # ── 3. Logs (incluye penalización AFK del modo manual) ──
+            MultiplayerService._create_game_logs(
+                axo_registrations_map, room, participating_boards,
+                [], premio_1_winners, [], drawn_cards_history,
+                axo_prize_won, axo_xp_gained, axo_prize_breakdown, session,
+                registrations=registrations,
+            )
+
+            # ── 4. Nivelación + liquidación ──
+            MultiplayerService._level_up_boards_and_axos(axo_registrations_map, session)
+            for axo_id, (axo_obj, b_ids) in axo_registrations_map.items():
+                axo_obj.status = "waiting_settlement"
+                axo_obj.wants_to_stop = False
+                session.add(axo_obj)
+
+            room.status = "finished"
+            session.add(room)
+            for reg in registrations:
+                session.delete(reg)
+
+            ItemCatalog.increment_called_counts(session, drawn_cards_history)
+            session.commit()
+            print(f"✅ [Multiplayer Service] Partida solo de la sala {room.name} resuelta "
+                  f"({'victoria humana' if human_won else 'victoria de bot'}).")
 
     @staticmethod
     def resolve_multiplayer_match(

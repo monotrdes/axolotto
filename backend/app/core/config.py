@@ -59,6 +59,20 @@ for _tier, _cfg in VIP_CONFIG.items():
     _cfg.setdefault("jackpot_bonus", _cfg.get("jackpot_bonus_bps", 0) / 10000.0)
     _cfg.setdefault("multiplayer_discount", _cfg.get("multiplayer_discount_bps", 0) / 10000.0)
 
+# ── RARITY_DROP_WEIGHTS: pesos de drop por rareza impresa ────────────────
+# Peso relativo de cada tier del enum estático `Rarity` (models/items.py) al
+# repartir cartas de un sobrecito. Sampling ponderado SIN reemplazo: cuanto
+# mayor el peso, más probable el pick. Una carta sin rareza mapeada cae al
+# peso de "common". NO confundir con la rareza dinámica por escasez de
+# mercado (services/rarity_service.py), que es solo de display.
+RARITY_DROP_WEIGHTS: Dict[str, int] = {
+    "common": 100,
+    "rare": 40,
+    "epic": 12,
+    "legendary": 3,
+    "mythic": 1,
+}
+
 # ── Helpers de conversión frontend ↔ backend (VULN-06) ───────────────────
 # El frontend envía/recibe montos en unidades humanas (float/string).
 # El backend almacena en unidad mínima entera.
@@ -155,6 +169,14 @@ class Settings(BaseSettings):
     TERMS_VERSION: str = ""
     PRIVACY_NOTICE_VERSION: str = ""
 
+    # ── Compliance tiendas (Play Store / ley MX de juegos de apuesta) ────────
+    # FRJ NO debe poder comprarse ni directa ni indirectamente: las salas
+    # multijugador cobran cuota en FRJ y un FRJ comprable convierte la sala en
+    # apuesta. False (default) = los CURRENCY_PACK AXF→FRJ no se listan en
+    # /shop/items y comprarlos responde 403. Los regalos de FRJ (bienvenida,
+    # VIP drip, recompensas) son gratis y siguen permitidos.
+    FRJ_PURCHASE_ENABLED: bool = False
+
     # ── Modo de Blockchain ────────────────────────────────────────────────────
     # "local"        = Anvil local (simulaciones / desarrollo)
     # "polygon_amoy" = Polygon Amoy Testnet (staging / pre-producción)
@@ -200,6 +222,13 @@ class Settings(BaseSettings):
     PAYMENT_WEBHOOK_SECRET: str = "axolotto_dev_webhook_secret"  # HMAC webhooks pasarela
     P2P_QUARANTINE_HOURS: int = 72           # cuarentena AXF_Earned (§4 AML)
 
+    # ── Mercado Pago Checkout Pro (rail de dinero-in MX: tarjeta/SPEI/OXXO) ──
+    # Si MP_ACCESS_TOKEN está vacío, los endpoints MP responden 503 (fail-safe).
+    MP_ACCESS_TOKEN: str = ""                # credencial privada de la app MP
+    MP_WEBHOOK_SECRET: str = ""              # clave secreta para firmar x-signature
+    MP_BACK_URL_BASE: str = ""               # ej. https://axolot.to/play (back_urls)
+    MP_NOTIFICATION_URL: str = ""            # ej. https://api.axolot.to/api/v1/payments/webhook/mercadopago
+
     # ── Auth & Admin ──────────────────────────────────────────────────────────
     # Privy App ID for JWT Verification
     PRIVY_APP_ID: Optional[str] = None
@@ -239,17 +268,30 @@ class Settings(BaseSettings):
     RECYCLE_TICKETS_RARE: int = 9
     RECYCLE_TICKETS_EPIC: int = 30
     RECYCLE_TICKETS_LEGENDARY: int = 100
+    RECYCLE_TICKETS_MYTHIC: int = 250
     # Costo en tickets para canjear 1 carta específica del catálogo.
     REDEEM_COST_COMMON: int = 15
     REDEEM_COST_RARE: int = 45
     REDEEM_COST_EPIC: int = 150
     REDEEM_COST_LEGENDARY: int = 500
+    REDEEM_COST_MYTHIC: int = 1250
     # Dirección del ReciclonVault — contrato de custodia para cartas recicladas.
     # Si está vacío, las cartas recicladas solo se borran de la DB (sin on-chain).
     RECICLON_VAULT_ADDRESS: str = ""
     # Feature flag: activa operaciones on-chain en El Reciclón (transferCard al vault).
     # False = solo DB (default). True = enqueua ChainOutbox para transferir cartas al vault.
     RECICLON_ONCHAIN_ENABLED: bool = False
+
+    # ── ChainOutbox (en pausa / mothballed) ───────────────────────────────────
+    # False = no hay worker agendado que despache las entradas on-chain.
+    # Las entradas se siguen creando para auditoría, pero quedan 'pending'.
+    CHAIN_OUTBOX_ENABLED: bool = False
+
+    # ── Schema truth: Alembic gana ────────────────────────────────────────────
+    # El DDL imperativo de main.py (create_all + ALTER TABLE guardados) queda
+    # apagado por defecto. Un deploy limpio debe correr `alembic upgrade head`.
+    # Poner en True solo para entornos legacy sin migraciones aplicadas.
+    RUN_LEGACY_STARTUP_DDL: bool = False
 
     # ── Dev Corcholata Auto-Reward ────────────────────────────────────────────
     # Movido a backend/app/api/v1/endpoints/dev.py como constantes del módulo.

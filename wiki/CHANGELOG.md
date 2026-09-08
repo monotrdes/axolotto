@@ -22,6 +22,14 @@ last_modified: "2026-06-11"
 
 ---
 
+## 2026-08-27 | MVP fases 0-6 | Merge del súper plan MVP a dev
+- **Campo**: Juego + economía + monetización completos: modo solo interactivo con bots (`POST /multiplayer/solo` + ciclo Gritón de ws_manager), pantalla del mazo de 54 (`DeckBoard.tsx`) y GritonBanner activo; drops de sobres ponderados por rareza con pity floor (`RARITY_DROP_WEIGHTS`, `pick_weighted_cards`) y nuevo tier **Mítica** (cartas 1/6/21, reciclón 250/1250, board staking 2.50 FRJ/h); quema de colección 54/54 → premio físico 3D "Edición Tridyland" numerada (modelos `PhysicalEdition`/`CollectionClaim`, carta trofeo #55, ceremonia BurnCeremony, admin CSV); compra de AXF vía Mercado Pago Checkout Pro (packs 50-1000 AXF, webhook firmado idempotente); panel EarnHub; PWA completa (íconos PNG, viewport/safe-areas, tier ligera en iOS, SW con precache).
+- **Anterior**: staking pagaba 10,000× menos (bug de unidades VULN-06); build de frontend roto en clean install (axios/lucide-react sin declarar); drops uniformes; sin detección de colección completa; sin rail fiat; emojis de lotería clásica en vez del mazo Axolotto; `POST /f2p/hatch` y `/metadata/cards/*.jpg` en 404; scheduler auto-resolvía salas manuales; DDL imperativo en main.py compitiendo con Alembic.
+- **Nuevo**: todo lo anterior corregido; 3 migraciones nuevas (`d7c9a1f4b3e2` reconcile baseline, `e8a2c5d9f1b7` mythic, `a7c3e1b9d425` collection); CI mínimo en `.github/workflows/ci.yml` con `backend/tests/known_failures.txt` (60 fallas pre-existentes documentadas como deuda); security pass aplicado (anti-faucet solo mode: bots 0.97, ventana 0.5-1.2s; anti CSV-injection en shipping; 502 sin detalle interno).
+- **Motivo**: súper plan MVP aprobado 2026-08-26 (jugable móvil PWA + webapp, colección/rareza como núcleo, premio físico coleccionable, dinero-in sin retiros, off-chain custodial).
+- **Autor**: Claude
+- **Fuente en código**: merge de `feature/mvp-fase5-6` a `dev` (12 commits, 075d46f..7720d2f)
+
 ## 2026-06-12 | frontend mundo 3D | Rediseño puppet Axolotito: caminado bípedo, nado y ADN completo
 - **Campo**: Nuevo rig cut-out `frontend/components/world3d/puppet/` (poses, animations, axolotitoPainter, frameAtlas, dnaDefaults, spriteContract, parts/*) + reescritura de `AxolotitoBillboard.ts` + migración de Tianguis/Santuario/Pirámide a `setState`.
 - **Anterior**: Billboard con 4 texturas fijas; locomoción simulada con brinquitos verticales de position.y en cada escena; solo skinColor+seed del ADN.

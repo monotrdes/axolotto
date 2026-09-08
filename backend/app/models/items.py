@@ -19,6 +19,7 @@ class Rarity(str, Enum):
     RARE = "rare"
     EPIC = "epic"
     LEGENDARY = "legendary"
+    MYTHIC = "mythic"
 
 class ItemCatalog(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)

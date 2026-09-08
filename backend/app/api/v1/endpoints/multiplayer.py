@@ -8,8 +8,8 @@ from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from app.database import get_session
-from app.core.prices import MULTIPLAYER_FEES
-from app.core.auth import get_verified_user_id
+from app.core.prices import MULTIPLAYER_FEES, MULTIPLAYER_ROOMS
+from app.core.auth import get_verified_user_id, verify_no_active_game
 from app.core.config import frj_to_internal, frj_to_display, FRJ_DECIMALS_BACKEND, settings
 from app.core.product_policy import require_feature
 from app.models.axolotito import Axolotito
@@ -25,6 +25,16 @@ from app.services.pila_service import recovery_multiplier
 from app.core.config import MULTIPLAYER_CURRENCY
 
 router = APIRouter()
+
+# --- MODO SOLO (1 humano + bots) ---
+SOLO_ROOM_TYPE = "solo"
+SOLO_ROOM_KEYS = {
+    "rookie": "rookie_pool",
+    "rookie_pool": "rookie_pool",
+    "champion": "champion_abyss",
+    "champion_abyss": "champion_abyss",
+}
+SOLO_BOT_COUNT = {"rookie_pool": 2, "champion_abyss": 3}
 
 # --- INPUT SCHEMAS ---
 class RegisterRequest(BaseModel):
@@ -45,6 +55,11 @@ class CreateRoomRequest(BaseModel):
     speed: str = "normal"                        # "normal" | "rápido" | "turbo"
     win_patterns: List[str] = ["line", "cuadrito"]
     password: Optional[str] = None               # Contraseña opcional
+
+class SoloRoomRequest(BaseModel):
+    axolotito_id: int
+    board_id: int
+    room_key: str = "rookie"   # "rookie" | "champion"
 
 class JoinRoomRequest(BaseModel):
     axolotito_id: int
@@ -312,10 +327,135 @@ def register_axolotito(
         "escrow_balance_gal": frj_to_display(axo.escrow_balance_gal)
     }
 
+@router.post("/solo")
+def create_solo_room(
+    req: SoloRoomRequest,
+    session: Session = Depends(get_session),
+    verified_user_id: str = Depends(verify_no_active_game),
+):
+    """
+    Crea una sala privada de LOTERÍA SOLO (1 humano + 2-3 bots) y registra al
+    jugador cobrando la cuota de entrada en FRJ.
+
+    El cliente abre después el WebSocket existente `/ws/game/{room_id}`: ahí se
+    siembran los bots (memoria) y arranca el Gritón sin esperar a otros humanos.
+    """
+    from app.services.game_logic import ROOM_CONFIG
+
+    # 0. Usuario + tutorial
+    user = session.exec(select(User).where(User.privy_did == verified_user_id)).first()
+    if not user:
+        raise HTTPException(status_code=404, detail="Usuario no encontrado.")
+    from app.core.auth import require_tutorial
+    require_tutorial(user)
+
+    # 1. Normalizar la clave de sala
+    _room_key = SOLO_ROOM_KEYS.get(req.room_key)
+    if not _room_key:
+        raise HTTPException(status_code=400, detail="Sala de juego no válida. Usa 'rookie' o 'champion'.")
+
+    # 2. Validar Axolotito (bloqueo pesimista) y su estado
+    axo = session.exec(
+        select(Axolotito).where(Axolotito.id == req.axolotito_id).with_for_update()
+    ).first()
+    if not axo:
+        raise HTTPException(status_code=404, detail="Axolotito no encontrado.")
+    if axo.user_id != verified_user_id:
+        raise HTTPException(status_code=403, detail="No eres dueño de este Axolotito.")
+    if axo.status != "idle":
+        raise HTTPException(status_code=400, detail=f"Axolotito ocupado (estado: {axo.status}).")
+    if axo.energy_current < 10:
+        raise HTTPException(status_code=400, detail="Energía insuficiente (mínimo 10).")
+
+    # 3. Validar tabla (propiedad o arriendo activo)
+    board = session.get(PlayerBoard, req.board_id)
+    if not board or board.is_dead:
+        raise HTTPException(status_code=400, detail=f"Tabla #{req.board_id} inválida.")
+    is_owner = board.user_id == verified_user_id
+    is_renter = (board.renter_id == verified_user_id and board.is_rented
+                 and board.rent_expires_at and board.rent_expires_at > datetime.utcnow())
+    if not (is_owner or is_renter):
+        raise HTTPException(status_code=400, detail=f"No tienes permiso sobre la tabla #{req.board_id}.")
+
+    # 4. Una sola sala solo en espera por usuario (evita drenar FRJ con salas huérfanas)
+    existing_solo = session.exec(
+        select(RoomRegistration)
+        .join(GameRoom, RoomRegistration.room_id == GameRoom.id)
+        .join(Axolotito, RoomRegistration.axolotito_id == Axolotito.id)
+        .where(GameRoom.room_type == SOLO_ROOM_TYPE)
+        .where(GameRoom.status == "waiting")
+        .where(Axolotito.user_id == verified_user_id)
+    ).first()
+    if existing_solo:
+        raise HTTPException(
+            status_code=400,
+            detail="Ya tienes una partida en solitario pendiente. Entra a ella o espera a que termine.",
+        )
+
+    # 5. Cobro de la cuota de entrada en FRJ (escrow del Axolotito)
+    fee_frj = MULTIPLAYER_ROOMS[_room_key]["fee"]     # human-readable
+    fee_int = frj_to_internal(fee_frj)
+    wallet = BankService.get_or_create_wallet(session, verified_user_id, for_update=True)
+    assert_multijugador_currency(wallet, fee_int)
+
+    wallet.frijolitos -= fee_int
+    axo.escrow_balance_gal = fee_int
+    axo.bot_budget_axg = fee_int
+    axo.bot_loss_limit_axg = 0
+    axo.bot_profit_limit_axg = 0
+    axo.bot_enabled = False
+    axo.status = "playing_manual"
+
+    session.add(TransactionLedger(
+        user_id=verified_user_id,
+        amount=fee_frj,
+        currency=CurrencyType.FRIJOLITO,
+        tx_type=TransactionType.MARKET_BUY,
+        description=f"Escrow FRJ para partida en solitario — Axo {axo.name}",
+    ))
+
+    # 6. Crear la sala privada + registrar al jugador
+    cfg = ROOM_CONFIG[_room_key]
+    room = GameRoom(
+        name=f"Solitario — {cfg['title']}",
+        room_type=SOLO_ROOM_TYPE,
+        entry_fee_gal=fee_frj,
+        status="waiting",
+        host_id=verified_user_id,
+        visibility="private",
+        room_config=json.dumps({
+            "solo": True,
+            "room_key": _room_key,
+            "bot_count": SOLO_BOT_COUNT[_room_key],
+            "win_patterns": cfg["win_patterns"],
+        }),
+    )
+    session.add(room)
+    session.flush()
+
+    session.add(RoomRegistration(
+        room_id=room.id,
+        axolotito_id=axo.id,
+        boards_json=json.dumps([req.board_id]),
+        play_mode="manual",
+    ))
+    session.add(axo)
+    session.add(wallet)
+    session.commit()
+    session.refresh(room)
+
+    return {"room_id": room.id}
+
+
 @router.get("/lobby")
 def get_lobby_status(session: Session = Depends(get_session)):
     """Retorna las salas en espera con detalles de los Axolotitos y tablas registradas."""
-    rooms = session.exec(select(GameRoom).where(GameRoom.status == "waiting")).all()
+    # Las salas SOLO son privadas (1 humano + bots): nunca se listan en el lobby.
+    rooms = session.exec(
+        select(GameRoom)
+        .where(GameRoom.status == "waiting")
+        .where(GameRoom.room_type != SOLO_ROOM_TYPE)
+    ).all()
     room_details = []
     
     for r in rooms:
