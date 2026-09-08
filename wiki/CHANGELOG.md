@@ -22,6 +22,14 @@ last_modified: "2026-06-11"
 
 ---
 
+## 2026-09-08 | unificación D+Z | Merge de las dos líneas de desarrollo + stack off-chain
+- **Campo**: Unificación del repo local D: (product policy free-mode, puppets 2D, creator ledger, jul-2026) con la línea Z: (MVP fases 0-6 + compliance tiendas + infra, ago-2026). Anvil eliminado del docker-compose (`--block-time 1` saturaba memoria); `IS_MOCK_WEB3=true`; `reiniciar.ps1` sin blockchain; migración de merge alembic `a73a6fcb7b48`; fix `CAST(:param AS json)` en la migración de collection (primera ejecución real en PG).
+- **Anterior**: dos clones divergentes desde `e12f5b1` (14-jul); anvil minando 1 bloque/seg.
+- **Nuevo**: `dev` unificado en D: (fuente de verdad local); los gates de product policy envuelven las features del MVP; landing con pitch phygital + cláusulas defensivas.
+- **Motivo**: pivote a Play Store vía TWA; D: es el workspace canónico (Docker y builds nativos).
+- **Autor**: Claude
+- **Fuente en código**: merge `d77df24` + fixes `495a4e3`/`0657c56`
+
 ## 2026-08-27 | MVP fases 0-6 | Merge del súper plan MVP a dev
 - **Campo**: Juego + economía + monetización completos: modo solo interactivo con bots (`POST /multiplayer/solo` + ciclo Gritón de ws_manager), pantalla del mazo de 54 (`DeckBoard.tsx`) y GritonBanner activo; drops de sobres ponderados por rareza con pity floor (`RARITY_DROP_WEIGHTS`, `pick_weighted_cards`) y nuevo tier **Mítica** (cartas 1/6/21, reciclón 250/1250, board staking 2.50 FRJ/h); quema de colección 54/54 → premio físico 3D "Edición Tridyland" numerada (modelos `PhysicalEdition`/`CollectionClaim`, carta trofeo #55, ceremonia BurnCeremony, admin CSV); compra de AXF vía Mercado Pago Checkout Pro (packs 50-1000 AXF, webhook firmado idempotente); panel EarnHub; PWA completa (íconos PNG, viewport/safe-areas, tier ligera en iOS, SW con precache).
 - **Anterior**: staking pagaba 10,000× menos (bug de unidades VULN-06); build de frontend roto en clean install (axios/lucide-react sin declarar); drops uniformes; sin detección de colección completa; sin rail fiat; emojis de lotería clásica en vez del mazo Axolotto; `POST /f2p/hatch` y `/metadata/cards/*.jpg` en 404; scheduler auto-resolvía salas manuales; DDL imperativo en main.py compitiendo con Alembic.
