@@ -252,6 +252,11 @@ export function buildSantuarioScene3D(
     hotspots.push(tableBoard);
     salaGroup.add(tableBoard);
 
+    // Task 5c — label floating above mesa de juego
+    const mesaLabel = textPlane("🎴 Mesa · Hostear partida", 0.18, "#fff7ec");
+    mesaLabel.position.set(0, TOP + 1.22 + 0.52, -0.6);
+    salaGroup.add(mesaLabel);
+
     if (mantelItem) {
       const mantelColor = parseHexColor(mantelItem.color, 0xe4007c);
       const mantelShape = ellipseShape(0.9, 0.5);
@@ -382,7 +387,7 @@ export function buildSantuarioScene3D(
           const eggGeo = new THREE.SphereGeometry(0.18, 12, 10);
           const eggMat = paperMat(eggColor);
           eggMat.emissive = new THREE.Color(eggColor).multiplyScalar(0.15);
-          
+
           const eggMesh = new THREE.Mesh(eggGeo, eggMat);
           eggMesh.scale.y = 1.35;
           eggMesh.position.set(pos.x, slotY + 0.18, pos.z);
@@ -390,6 +395,13 @@ export function buildSantuarioScene3D(
           eggMesh.userData.stallId = slotId;
           hotspots.push(eggMesh);
           nestGroup.add(eggMesh);
+
+          // Task 5b — nameplate above egg: show name with time or "listo!" indicator
+          const eggReady = (egg.eggProgress ?? 0) >= 100;
+          const eggLabel = egg.name || (eggReady ? '🐣 ¡Listo!' : '🥚');
+          const eggNamePlate = textPlane(eggLabel, 0.14, eggReady ? "#fbbf24" : "#fff7ec");
+          eggNamePlate.position.set(pos.x, slotY + 0.46, pos.z + 0.05);
+          nestGroup.add(eggNamePlate);
         } else if (owner) {
           // Camita/Cuna para axolotito nacido
           const mattress = box(0.65, 0.12, 0.55, 0xfff7ec);
@@ -583,13 +595,17 @@ export function buildSantuarioScene3D(
         // Crear nuevo títere
         const b = new AxolotitoBillboard(axo, 0.9);
         const salaTarget = new THREE.Vector3(rand(-2.2, 2.2), TOP + 1.22 + 0.16, rand(-1.2, 1.2));
-        
+
         if (isSleeping) {
           b.position.copy(bedPos);
         } else {
           b.position.copy(salaTarget);
         }
-        
+
+        // Task 5a — make walking billboard clickable → opens AxoSheet via stallId
+        b.userData.stallId = "nido-axo:" + axo.id;
+        hotspots.push(b);
+
         puppetsGroup.add(b);
         billboards.push(b);
 
@@ -617,9 +633,13 @@ export function buildSantuarioScene3D(
       }
     }
 
-    // Remover axolotitos obsoletos
+    // Remover axolotitos obsoletos + sus hotspots
     for (const [id, entry] of puppets.entries()) {
       if (!activeIds.has(id)) {
+        // Remove from hotspots
+        const hIdx = hotspots.indexOf(entry.billboard);
+        if (hIdx > -1) hotspots.splice(hIdx, 1);
+
         puppetsGroup.remove(entry.billboard);
         const bIdx = billboards.indexOf(entry.billboard);
         if (bIdx > -1) billboards.splice(bIdx, 1);
@@ -787,9 +807,9 @@ export function buildSantuarioScene3D(
       group.position.y += 0.85;
 
       const actions = [
-        { emoji: "❤️", kind: "amigo-like", x: -0.38, y: 0.1 },
-        { emoji: "👁", kind: "amigo-visita", x: 0.0, y: 0.24 },
-        { emoji: "🎲", kind: "amigo-invita", x: 0.38, y: 0.1 }
+        { emoji: "❤️", label: "Like",   kind: "amigo-like",   x: -0.38, y: 0.1 },
+        { emoji: "👁",  label: "Visitar", kind: "amigo-visita", x: 0.0,   y: 0.24 },
+        { emoji: "🎲", label: "Invitar", kind: "amigo-invita", x: 0.38,  y: 0.1 }
       ];
 
       actions.forEach((act) => {
@@ -807,6 +827,11 @@ export function buildSantuarioScene3D(
         const txt = textPlane(act.emoji, 0.18, "#e04a7a");
         txt.position.z = 0.01;
         bubble.add(txt);
+
+        // Task 5d — mini-label under each action bubble
+        const miniLabel = textPlane(act.label, 0.10, "#fff7ec");
+        miniLabel.position.set(0, -0.2, 0.01);
+        bubble.add(miniLabel);
 
         bubble.traverse((child) => {
           child.userData.stallId = act.kind + ":" + amigoId;

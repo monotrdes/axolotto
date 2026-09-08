@@ -21,9 +21,11 @@ interface AxoSheetProps {
   stakingInfo?: StakingAxolotitoInfo | null;
   /** Triggered after claiming staking rewards */
   onStakingClaimed?: () => void;
+  /** Overall staking slot counts for "X/Y slots" display */
+  stakingSlots?: { used: number; total: number };
 }
 
-export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, stakingInfo, onStakingClaimed }: AxoSheetProps) {
+export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, stakingInfo, onStakingClaimed, stakingSlots }: AxoSheetProps) {
   const { toast } = useToast();
   const { capabilities } = useProductPolicy();
   const passiveRewardsEnabled = capabilities.gameplay.passive_token_rewards;
@@ -126,6 +128,12 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
                 <div className="text-[9px] text-pink-400 font-bold uppercase tracking-wide mt-0.5">
                   {axo.skin_color?.replace(/_/g, ' ')}
                 </div>
+                {/* Task 4 — VIP frozen badge */}
+                {axo.is_frozen_by_vip && (
+                  <div className="mt-1 px-2 py-0.5 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 text-[8px] font-black inline-flex items-center gap-1">
+                    ❄️ Congelado — renueva tu VIP
+                  </div>
+                )}
               </div>
               <button onClick={onClose} className="p-2 rounded-full bg-slate-800/60 border border-white/5 text-slate-500 hover:text-white transition-colors mt-1">
                 <X size={14} />
@@ -150,6 +158,8 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
                   <div className="h-2 bg-slate-800 rounded-full overflow-hidden">
                     <div className="h-full bg-green-500 rounded-full transition-all" style={{ width: `${energyPct}%` }} />
                   </div>
+                  {/* Task 7 — energy cause-effect */}
+                  <p className="text-[7px] text-slate-600 font-bold mt-0.5">Jugar consume 10 ⚡ por partida</p>
                 </div>
                 {axo.stat_luck > 80 && (
                   <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[8px] font-black uppercase tracking-widest ${
@@ -204,20 +214,36 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
               </div>
             )}
 
-            {/* ── STAKING SECTION ── */}
+            {/* ── STAKING ACTIVE SECTION ── */}
             {passiveRewardsEnabled && stakingInfo && (axo.status === 'studying' || axo.status === 'resting') && (
               <div className="mb-4 rounded-2xl bg-gradient-to-br from-amber-950/20 to-slate-900/60 border border-amber-500/25 p-4">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between mb-1">
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm">🪙</span>
                     <span className="text-[10px] font-black text-amber-400 uppercase tracking-wider">
-                      Staking FRJ ({axo.status === 'studying' ? 'Trabajando en Tianguis' : 'Limpiando Cenote'})
+                      {axo.status === 'studying' ? 'Trabajando en Tianguis' : 'Limpiando Cenote'}
                     </span>
                   </div>
                   <span className="text-[9px] font-bold text-amber-300">
-                    {axo.status === 'studying' ? `+${stakingInfo.hourly_rate.toFixed(2)} FRJ/h` : `~${stakingInfo.hourly_rate.toFixed(2)} FRJ/h (Variable)`}
+                    {axo.status === 'studying'
+                      ? `+${stakingInfo.hourly_rate.toFixed(2)} FRJ/h`
+                      : `~${stakingInfo.hourly_rate.toFixed(2)} FRJ/h`}
                   </span>
                 </div>
+
+                {/* Task 3 — staking copy */}
+                <div className="text-[8px] text-slate-500 font-bold mb-2 space-y-0.5">
+                  <p>🏪 Tianguis: tasa fija por hora · 🧹 Cenote: variable (×0.4–×1.8 según Suerte)</p>
+                  <p>Acumula hasta 12h — reclama seguido para maximizar.</p>
+                  <p>Se pausa si no juegas una partida en 24h.</p>
+                </div>
+
+                {/* Task 3 — slots used/total */}
+                {stakingSlots && (
+                  <p className="text-[8px] text-slate-600 font-bold mb-1.5">
+                    Slots de staking: {stakingSlots.used}/{stakingSlots.total}
+                  </p>
+                )}
 
                 {/* Progress bar toward 12h cap */}
                 <div className="mb-1.5">
@@ -260,7 +286,7 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
                     setClaimingStaking(true);
                     try {
                       const res = await claimAxolotitoStaking(axo.id, token);
-                      const multText = res.multiplier && res.multiplier !== 1.0 ? ` (¡Encontraste un bono de ${res.multiplier}x!)` : '';
+                      const multText = res.multiplier && res.multiplier !== 1.0 ? ` (¡Bono ${res.multiplier}x!)` : '';
                       toast.ok(`🪙 Reclamaste ${res.claimed_frj.toFixed(2)} FRJ de staking${multText}`);
                       if (onStakingClaimed) onStakingClaimed();
                       onClose();
@@ -276,10 +302,11 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
                   {claimingStaking ? 'Reclamando…' : `🪙 Reclamar ${stakingInfo.accrued_unclaimed.toFixed(2)} FRJ`}
                 </button>
 
-                {/* Unstake button */}
+                {/* Unstake button — Task 3: add title/note for lock */}
                 <button
                   onClick={handleUnstake}
                   disabled={unstaking || remainingLock > 0}
+                  title={remainingLock > 0 ? 'Descanso obligatorio tras stakear' : undefined}
                   className="w-full mt-2 py-2 rounded-xl font-black text-[9px] uppercase tracking-wider bg-slate-800/80 border border-slate-700/60 text-slate-300 hover:text-white hover:bg-slate-700/80 transition-all active:scale-95 disabled:opacity-50 flex items-center justify-center gap-1"
                 >
                   {unstaking
@@ -288,6 +315,11 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
                       ? `⏳ Ocupado (${Math.floor(remainingLock / 60)}:${String(remainingLock % 60).padStart(2, '0')})`
                       : 'Hacer que vuelva a la Cueva'}
                 </button>
+                {remainingLock > 0 && (
+                  <p className="text-center text-[7px] text-slate-600 font-bold mt-1">
+                    Descanso obligatorio tras stakear
+                  </p>
+                )}
               </div>
             )}
 
@@ -311,17 +343,30 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
               </div>
             )}
 
-            {/* Invite to stake when idle */}
+            {/* ── INVITE TO STAKE when idle ── */}
             {passiveRewardsEnabled && stakingInfo && axo.status === 'idle' && (
               <div className="mb-4 rounded-2xl bg-gradient-to-br from-slate-900/60 to-slate-950/40 border border-slate-800 p-4">
-                <div className="flex items-center gap-1.5 mb-2.5">
-                  <span className="text-sm">📈</span>
-                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-wider">
-                    Actividades Pasivas (FRJ)
-                  </span>
+                <div className="flex items-center justify-between mb-1">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm">📈</span>
+                    <span className="text-[10px] font-black text-slate-300 uppercase tracking-wider">
+                      Actividades Pasivas (FRJ)
+                    </span>
+                  </div>
+                  {/* Task 3 — slots total display */}
+                  {stakingSlots && (
+                    <span className="text-[8px] text-slate-500 font-bold">
+                      {stakingSlots.used}/{stakingSlots.total} slots
+                    </span>
+                  )}
+                </div>
+                {/* Task 3 — staking copy */}
+                <div className="text-[8px] text-slate-600 font-bold mb-2.5 space-y-0.5">
+                  <p>🏪 Tianguis: tasa fija por hora · 🧹 Limpiar Cenote: variable (×0.4–×1.8 según Suerte)</p>
+                  <p>Acumula hasta 12h — reclama seguido. Se pausa si no juegas en 24h.</p>
                 </div>
                 <p className="text-[10px] text-slate-500 mb-3 font-medium leading-relaxed">
-                  Envía a tu Axolotito a una actividad en el Cenote. Tasa base: <span className="text-amber-400 font-bold">+{stakingInfo.hourly_rate.toFixed(2)} FRJ/h</span>.
+                  Tasa base: <span className="text-amber-400 font-bold">+{stakingInfo.hourly_rate.toFixed(2)} FRJ/h</span>.
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -342,7 +387,7 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
               </div>
             )}
 
-            {/* En Juego banner — axolotito está en partida multijugador */}
+            {/* En Juego banner */}
             {axo.status === 'playing' && (
               <div className="mb-4 rounded-2xl bg-red-950/50 border-2 border-red-500/40 p-4 animate-pulse">
                 <div className="flex items-center gap-3">
@@ -352,8 +397,7 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
                       En Juego — Multijugador
                     </div>
                     <p className="text-[9px] text-red-400/80 mt-0.5 leading-relaxed">
-                      Este Axolotito está participando en una partida multijugador.
-                      Las acciones están bloqueadas hasta que termine.
+                      Las acciones están bloqueadas hasta que termine la partida.
                     </p>
                   </div>
                 </div>
@@ -366,14 +410,15 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
               </div>
             )}
 
-            {/* Quick actions: feed + sleep — bloqueadas si está en juego */}
+            {/* Quick actions: feed + sleep */}
             <div className="grid grid-cols-2 gap-2 mb-2">
+              {/* Task 7 — "+15 ⚡" on feed button */}
               <button
                 onClick={async () => {
                   if (!fixedSpendingEnabled || axo.status === 'playing') return;
                   try {
                     await feedAxolotito(axo.id, 'pellet', token);
-                    toast.ok('🍥 +15 energía (Alga Pellet)');
+                    toast.ok('🍥 +15 ⚡ energía (Alga Pellet)');
                     onSetMain?.();
                     onClose();
                   } catch (e: any) { toast.error(e.response?.data?.detail || 'Error al alimentar'); }
@@ -382,7 +427,7 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
                 title={!fixedSpendingEnabled ? 'Alimentación en revisión' : undefined}
                 className="py-2.5 rounded-xl font-black text-[9px] uppercase tracking-wider bg-emerald-900/40 hover:bg-emerald-800/40 border border-emerald-500/30 text-emerald-300 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-1"
               >
-                {fixedSpendingEnabled ? '🍥 Alimentar' : '🍥 En revisión'}
+                {fixedSpendingEnabled ? '🍥 Alimentar +15 ⚡' : '🍥 En revisión'}
               </button>
               {axo.status === 'sleeping' ? (
                 <button
@@ -396,25 +441,28 @@ export default function AxoSheet({ axo, onClose, token, onSetMain, onOpenCave, s
                     } catch (e: any) { toast.error(e.response?.data?.detail || 'Error al despertar'); }
                   }}
                   disabled={axo.status === 'playing'}
-                  className="py-2.5 rounded-xl font-black text-[9px] uppercase tracking-wider bg-amber-900/40 hover:bg-amber-800/40 border border-amber-500/30 text-amber-300 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-1 animate-pulse"
+                  className="py-2.5 rounded-xl font-black text-[9px] uppercase tracking-wider bg-amber-900/40 hover:bg-amber-800/40 border border-amber-500/30 text-amber-300 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed flex flex-col items-center justify-center gap-0.5 animate-pulse"
                 >
-                  ☀️ Despertar
+                  <span>☀️ Despertar</span>
                 </button>
               ) : (
+                /* Task 7 — sleep cause-effect note */
                 <button
                   onClick={async () => {
                     if (axo.status === 'playing') return;
                     try {
                       await sleepAxolotito(axo.id, token);
-                      toast.ok('💤 Axolotito durmiendo');
+                      toast.ok('💤 Axolotito durmiendo — energía se restaurará');
                       onSetMain?.();
                       onClose();
                     } catch (e: any) { toast.error(e.response?.data?.detail || 'Error al dormir'); }
                   }}
                   disabled={axo.status === 'playing'}
-                  className="py-2.5 rounded-xl font-black text-[9px] uppercase tracking-wider bg-indigo-900/40 hover:bg-indigo-800/40 border border-indigo-500/30 text-indigo-300 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center gap-1"
+                  title="Restaura energía · no puede apadrinar mientras duerme"
+                  className="py-2.5 rounded-xl font-black text-[9px] uppercase tracking-wider bg-indigo-900/40 hover:bg-indigo-800/40 border border-indigo-500/30 text-indigo-300 transition-all active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed flex flex-col items-center justify-center gap-0.5"
                 >
-                  💤 Dormir
+                  <span>💤 Dormir</span>
+                  <span className="text-[7px] text-indigo-500 normal-case font-bold leading-tight">restaura · no apadrina</span>
                 </button>
               )}
             </div>

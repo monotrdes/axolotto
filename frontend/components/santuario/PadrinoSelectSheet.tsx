@@ -31,12 +31,11 @@ export default function PadrinoSelectSheet({
   const [chosenId, setChosenId] = useState<number | string | null>(null);
   const estilos = obtenerEstiloHuevo(inc.name);
 
-  const eligibleAxos = (axolotitos || []).filter(axo =>
-    !axo.is_frozen_by_vip &&
-    axo.status !== "sleeping"
-  );
+  // Task 4 — show ALL axolotitos; disable frozen/sleeping with visible reason instead of silently filtering
+  const allCandidates = axolotitos || [];
+  const eligibleAxos = allCandidates; // renamed for compat; filtering replaced by per-row disability
 
-  const chosenAxo = eligibleAxos.find(a => String(a.id) === String(chosenId));
+  const chosenAxo = allCandidates.find(a => String(a.id) === String(chosenId) && !a.is_frozen_by_vip && a.status !== 'sleeping');
   const transferPct = (chosenAxo?.level ?? 1) >= 20 ? 15 : 10;
 
   return (
@@ -99,19 +98,33 @@ export default function PadrinoSelectSheet({
         ) : (
           <div className="space-y-2 mb-5 max-h-[40vh] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-slate-800">
             {eligibleAxos.map((axo) => {
-              const isSelected = chosenId === axo.id;
-              const canMentor = (axo.mentorship_count ?? 0) < 3;
+              const isFrozen = !!axo.is_frozen_by_vip;
+              const isSleeping = axo.status === 'sleeping';
+              const overMentorLimit = (axo.mentorship_count ?? 0) >= 3;
+              // Task 4: row is disabled if frozen, sleeping, or mentor limit reached
+              const isDisabled = isFrozen || isSleeping || overMentorLimit;
+              const canSelect = !isDisabled;
+              const isSelected = canSelect && chosenId === axo.id;
               const energyPct = Math.min(100, ((axo.energy_current ?? 0) / (axo.stat_stamina || 100)) * 100);
+
+              // Task 4: visible reason label
+              const disabledReason = isFrozen
+                ? '❄️ VIP expirado'
+                : isSleeping
+                  ? '💤 Durmiendo'
+                  : overMentorLimit
+                    ? '⚠️ Límite mentorías'
+                    : null;
 
               return (
                 <button
                   key={axo.id}
                   type="button"
-                  onClick={() => canMentor && setChosenId(axo.id)}
-                  disabled={!canMentor}
+                  onClick={() => canSelect && setChosenId(axo.id)}
+                  disabled={isDisabled}
                   className={`w-full text-left p-3 rounded-2xl border transition-all group ${
-                    !canMentor
-                      ? 'bg-slate-900/30 border-white/3 opacity-40 cursor-not-allowed'
+                    isDisabled
+                      ? 'bg-slate-900/30 border-white/3 opacity-50 cursor-not-allowed'
                       : isSelected
                         ? 'bg-purple-950/50 border-purple-500/70 shadow-[0_0_18px_rgba(167,139,250,0.2)]'
                         : 'bg-slate-900/60 border-white/5 hover:border-purple-500/30 hover:bg-slate-900/80'
@@ -174,11 +187,11 @@ export default function PadrinoSelectSheet({
                       </div>
                     </div>
 
-                    {/* Selection indicator */}
+                    {/* Selection indicator / disabled reason */}
                     <div className="shrink-0">
-                      {!canMentor ? (
-                        <span className="text-[8px] font-black text-rose-500 bg-rose-950/50 px-1.5 py-0.5 rounded-full border border-rose-500/20">
-                          Límite
+                      {disabledReason ? (
+                        <span className="text-[8px] font-black text-slate-400 bg-slate-800/80 px-1.5 py-0.5 rounded-full border border-slate-600/30 whitespace-nowrap">
+                          {disabledReason}
                         </span>
                       ) : isSelected ? (
                         <div className="w-6 h-6 rounded-full bg-purple-500 flex items-center justify-center shadow-[0_0_10px_rgba(167,139,250,0.5)]">
@@ -256,7 +269,7 @@ export default function PadrinoSelectSheet({
           </button>
         )}
 
-        {/* Close when no eligible */}
+        {/* Close when no axolotitos at all */}
         {eligibleAxos.length === 0 && (
           <button
             onClick={onClose}

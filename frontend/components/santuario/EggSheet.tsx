@@ -14,6 +14,8 @@ interface EggSheetProps {
   onHatch: (id: number) => void;
   onStartImprinting: (incId: number, padrinoId: number) => void;
   hatchingId: number | null;
+  /** Navigate to play tab so the user can play with the padrino */
+  onGoPlay?: () => void;
 }
 
 export default function EggSheet({
@@ -23,6 +25,7 @@ export default function EggSheet({
   onHatch,
   onStartImprinting,
   hatchingId,
+  onGoPlay,
 }: EggSheetProps) {
   const { capabilities } = useProductPolicy();
   const hatchingEnabled = capabilities.assets.hatching;
@@ -33,7 +36,28 @@ export default function EggSheet({
   const [showPadrinoSelect, setShowPadrinoSelect] = React.useState(false);
 
   const isTutorial = (inc.tutorial_phase ?? 0) > 0;
-  const isReady = isTutorial ? inc.horasRestantes === 0 : !!inc.imprinting_complete;
+
+  // Task 2a — isReady requires BOTH imprinting complete AND hours elapsed.
+  // Tutorial eggs only gate on time; non-tutorial eggs gate on both.
+  const horasDone = inc.horasRestantes === 0 || inc.horasRestantes === null || inc.horasRestantes === undefined;
+  const imprintingDone = !!inc.imprinting_complete;
+  const isReady = isTutorial ? horasDone : (imprintingDone && horasDone);
+
+  // Task 2b — what's missing when not ready (non-tutorial with padrino)
+  const gamesPlayed  = inc.imprinting_games_played ?? 0;
+  const gamesRequired = inc.required_games || (inc.rarity === "common" ? 3 : inc.rarity === "rare" ? 5 : 7);
+  const gamesDone = gamesPlayed >= gamesRequired;
+
+  let missingHint: string | null = null;
+  if (!isReady && !isTutorial && inc.imprinting_padrino_id) {
+    if (imprintingDone && !horasDone) {
+      missingHint = `Imprinting ✓ · faltan ${inc.horasRestantes}h`;
+    } else if (!imprintingDone && horasDone) {
+      missingHint = `Faltan ${gamesRequired - gamesPlayed}/${gamesRequired} partidas · tiempo ✓`;
+    } else if (!imprintingDone && !horasDone) {
+      missingHint = `Faltan ${gamesRequired - gamesPlayed}/${gamesRequired} partidas · faltan ${inc.horasRestantes}h`;
+    }
+  }
 
   const totalBonos = [
     inc.bonus_focus, inc.bonus_stamina, inc.bonus_luck,
@@ -52,7 +76,9 @@ export default function EggSheet({
                 <h3 className="text-lg font-black text-white mt-1 leading-tight">{inc.name}</h3>
                 {isReady
                   ? <div className="text-[10px] text-pink-400 font-black mt-0.5 animate-pulse">¡Listo para eclosionar!</div>
-                  : <div className="flex items-center gap-1 mt-0.5"><Clock size={9} className="text-slate-500" /><span className="text-[10px] text-slate-400 font-bold">{inc.horasRestantes}h restantes</span></div>
+                  : missingHint
+                    ? <div className="text-[10px] text-amber-400 font-bold mt-0.5">{missingHint}</div>
+                    : <div className="flex items-center gap-1 mt-0.5"><Clock size={9} className="text-slate-500" /><span className="text-[10px] text-slate-400 font-bold">{inc.horasRestantes}h restantes</span></div>
                 }
               </div>
               <button onClick={onClose} className="p-2 rounded-full bg-slate-800/60 border border-white/5 text-slate-500 hover:text-white transition-colors mt-1">
@@ -86,7 +112,7 @@ export default function EggSheet({
                   ? 'El webito eclosionará solo al cumplir su tiempo de incubación.'
                   : inc.imprinting_padrino_id
                     ? 'Juega partidas con el Padrino seleccionado para imprimir el huevo.'
-                    : 'Toca "Seleccionar Padrino" para iniciar el imprinting.'}
+                    : 'Elige un padrino para iniciar el imprinting.'}
             </p>
 
             {/* Bars */}
@@ -109,6 +135,10 @@ export default function EggSheet({
                     style={{ width: `${(purity / 120) * 100}%` }}
                   />
                 </div>
+                {/* Task 2d — purity explanation */}
+                <p className="text-[8px] text-slate-600 font-bold mt-0.5">
+                  La pureza aumenta las stats de nacimiento.
+                </p>
               </div>
 
               {totalBonos > 0 && (
@@ -119,7 +149,7 @@ export default function EggSheet({
               )}
             </div>
 
-            {/* Godfather selection trigger for non-tutorial eggs */}
+            {/* Task 2c — Primary CTA: no padrino → "Elegir Padrino" as primary */}
             {!isReady && !isTutorial && !inc.imprinting_padrino_id && (
               <div className="mb-5">
                 <button
@@ -127,22 +157,11 @@ export default function EggSheet({
                   onClick={() => hatchingEnabled && setShowPadrinoSelect(true)}
                   disabled={!hatchingEnabled}
                   title={!hatchingEnabled ? 'Imprinting en revisión' : undefined}
-                  className="w-full p-4 rounded-2xl bg-gradient-to-br from-purple-950/30 to-slate-950/40 border border-purple-500/20 hover:border-purple-500/50 transition-all group text-left disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full py-3.5 rounded-2xl font-black uppercase text-sm tracking-widest bg-gradient-to-r from-purple-600 to-[#E4007C] hover:from-purple-500 hover:to-[#FF1493] text-white shadow-lg shadow-purple-500/30 active:scale-95 transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-purple-900/30 border border-purple-500/30 flex items-center justify-center text-xl shrink-0 group-hover:scale-110 transition-transform">
-                      🐾
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="text-xs font-black text-purple-300 group-hover:text-purple-200 transition-colors">
-                        {hatchingEnabled ? 'Seleccionar Padrino' : 'Imprinting en revisión'}
-                      </div>
-                      <div className="text-[9px] text-slate-500 font-bold mt-0.5">
-                        Elige un Axolotito para guiar el imprinting
-                      </div>
-                    </div>
-                    <Sparkles size={16} className="text-purple-500 shrink-0 group-hover:text-purple-400 transition-colors" />
-                  </div>
+                  <span>🐾</span>
+                  {hatchingEnabled ? 'Elegir Padrino' : 'Imprinting en revisión'}
+                  <Sparkles size={14} />
                 </button>
               </div>
             )}
@@ -154,7 +173,7 @@ export default function EggSheet({
                 imprinting_started: true,
                 imprinting_complete: !!inc.imprinting_complete,
                 games_played: inc.imprinting_games_played ?? 0,
-                required_games: inc.required_games || (inc.rarity === "common" ? 3 : inc.rarity === "rare" ? 5 : 7),
+                required_games: gamesRequired,
                 padrino_name: inc.padrino_name || `Padrino #${inc.imprinting_padrino_id}`,
                 current_stats: {
                   suerte_delta: inc.bonus_luck ?? 0,
@@ -164,11 +183,22 @@ export default function EggSheet({
                 }
               };
               return (
-                <div className="mb-5">
+                <div className="mb-4">
                   <ImprintingProgress status={statusObj} />
                 </div>
               );
             })()}
+
+            {/* Task 2c — contextual primary: with padrino + games pending → "Jugar con {padrino}" */}
+            {!isReady && !isTutorial && inc.imprinting_padrino_id && !gamesDone && onGoPlay && (
+              <button
+                type="button"
+                onClick={() => { onClose(); onGoPlay(); }}
+                className="w-full mb-3 py-3.5 rounded-2xl font-black uppercase text-sm tracking-widest bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white shadow-lg shadow-teal-500/30 active:scale-95 transition-all flex items-center justify-center gap-2"
+              >
+                🎲 Jugar con {inc.padrino_name || `Padrino #${inc.imprinting_padrino_id}`}
+              </button>
+            )}
 
             {/* Action */}
             {isReady ? (
@@ -189,14 +219,18 @@ export default function EggSheet({
                 {isTutorial
                   ? 'Vuelve cuando el webito esté listo. 🥚'
                   : inc.imprinting_padrino_id
-                    ? 'El webito estará listo tras jugar las partidas requeridas con su padrino. 🐾'
-                    : 'Asigna un padrino para iniciar el imprinting. 🥚'}
+                    ? gamesDone
+                      ? horasDone
+                        ? '¡Todo listo! Toca el huevo para eclosionar.'
+                        : `Imprinting completo — espera ${inc.horasRestantes}h más. 🥚`
+                      : null /* "Jugar" button shown above */
+                    : null /* "Elegir Padrino" button shown above */}
               </div>
             )}
           </div>
     </BottomSheet>
 
-    {/* ── Padrino Selection Sheet ── */}
+    {/* Padrino Selection Sheet */}
     {hatchingEnabled && showPadrinoSelect && (
       <PadrinoSelectSheet
         inc={inc}

@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useToast } from '@/context/ToastContext';
 import BottomSheet from '@/components/ui/BottomSheet';
 import HostingSetupModal from '@/components/HostingSetupModal';
@@ -47,7 +47,6 @@ export default function Santuario({
   // ── Data states ──────────────────────────────────────
   const [incubaciones, setIncubaciones] = useState<any[]>([]);
   const [axolotitos,   setAxolotitos]   = useState<any[]>([]);
-  const [clima,        setClima]        = useState<any>(null);
   const [cargando,     setCargando]     = useState(true);
 
   // ── Cave expansion state ─────────────────────────────
@@ -55,7 +54,6 @@ export default function Santuario({
   const [hasTable,    setHasTable]    = useState(false);
   const [tableSeats,  setTableSeats]  = useState(0);
   const [caveName,    setCaveName]    = useState<string | null>(null);
-  const [viewMode,    setViewMode]    = useState<'libre' | 'gestion'>('libre');
   const [caveExpansion, setCaveExpansion] = useState<any>(null);
   const [nextLevel,     setNextLevel]     = useState<any>(null);
   const [allLevels,     setAllLevels]     = useState<any[]>([]);
@@ -64,10 +62,6 @@ export default function Santuario({
   const [caveWallet,      setCaveWallet]      = useState<any>({});
 
 
-
-  // ── Interaction states ───────────────────────────────
-  const [interactuando, setInteractuando] = useState<number | null>(null);
-  const [particulas,    setParticulas]    = useState<{ id: number; incId: number; tipo: string; x: number; y: number; cLeft?: number; cBottom?: number }[]>([]);
 
   // ── Hatch states ─────────────────────────────────────
   const [hatchingId,     setHatchingId]     = useState<number | null>(null);
@@ -96,9 +90,6 @@ export default function Santuario({
   const [caveShaking, setCaveShaking] = useState(false);
   const [caveMuddy, setCaveMuddy] = useState(false);
 
-  // ── Decoration mode ───────────────────────────────────
-  const [decoMode, setDecoMode] = useState(false);
-
   // ── Hosting modal ─────────────────────────────────────
   const [hostingModalOpen, setHostingModalOpen] = useState(false);
 
@@ -114,9 +105,6 @@ export default function Santuario({
   // ── Reload trigger & cooldown tick ───────────────────
   const [recargaTrigger, setRecargaTrigger] = useState(0);
   const [, setTickCooldown] = useState(0);
-
-  // ── Click queue ref ──────────────────────────────────
-  const clicksPendientes = useRef<Record<number, number>>({});
 
   // ── Cave expand handler ──────────────────────────────
   const handleExpandCave = async () => {
@@ -331,19 +319,24 @@ export default function Santuario({
   const spots: SpotSlot[] = Array.from({ length: totalSpots }, (_, i) => {
     // ── Primeros slots: dormitorios de axolotitos (fijos, uno por axo) ──
     if (i < axoBedrooms) {
-      const axo = axolotitos[i];
-      if (viewMode === 'gestion') {
-        return { type: 'axo', data: axo };
-      }
-      return { type: 'bed', data: axo };
+      return { type: 'bed', data: axolotitos[i] };
     }
-    // ── Slots restantes: nidos de incubación (hasta caveLevel) ──
+    // ── Slots restantes: nidos de incubación (hasta nestSlots) ──
     const eggIndex = i - axoBedrooms;
     if (eggIndex < incubaciones.length) {
       return { type: 'egg', data: incubaciones[eggIndex] };
     }
     return { type: 'empty', data: null };
   });
+
+  // Locked nest slots: beyond nestSlots up to max 8 visual slots
+  const lockedNestCount = Math.max(0, 8 - nestSlots);
+
+  // Current level decor_slots from allLevels data
+  const currentDecorSlots = allLevels.find(l => l.level === caveLevel)?.decor_slots ?? (caveLevel > 1 ? caveLevel * 2 : 2);
+
+  // Task 6d — tooltip open state for timeline level cards
+  const [openTooltipLevel, setOpenTooltipLevel] = useState<number | null>(null);
 
   // ── LOADING ──────────────────────────────────────────
   if (cargando) {
@@ -361,9 +354,100 @@ export default function Santuario({
   return (
     <div className={`flex flex-col h-screen w-full max-w-[430px] mx-auto overflow-hidden${caveShaking ? ' animate-cave-shake' : ''} pointer-events-none`}>
 
-      {/* === ESCENA CENTRAL === */}
-      {/* Ya no renderizamos la escena 2D de React (ZonaCentral), permitiendo ver e interactuar con la escena 3D/Pixi de fondo */}
-      <div className="flex-1 relative pointer-events-none" />
+      {/* === CENSO DE SLOTS — lista compacta sobre la escena 3D === */}
+      <div className="flex-1 relative overflow-y-auto pointer-events-auto">
+        <div className="p-2 space-y-1">
+          {spots.map((spot, i) => {
+            // ── Axolotito dormitorio ──
+            if (spot.type === 'bed' || spot.type === 'axo') {
+              const axo = spot.data;
+              const axoStaking = passiveRewardsEnabled
+                ? stakingData?.axolotitos?.find(s => s.id === axo.id) ?? null
+                : null;
+              const statusText =
+                axo.status === 'sleeping'
+                  ? '💤 Durmiendo'
+                  : axo.status === 'studying'
+                    ? `🏪 En el Tianguis${axoStaking ? ` · ~${axoStaking.accrued_unclaimed.toFixed(1)} FRJ acumulados` : ''}`
+                    : axo.status === 'resting'
+                      ? `🧹 Limpiando Cenote${axoStaking ? ` · ~${axoStaking.accrued_unclaimed.toFixed(1)} FRJ acumulados` : ''}`
+                      : axo.status === 'playing'
+                        ? '⚔️ En partida'
+                        : '🦎 Activo';
+              return (
+                <button
+                  key={`bed-${i}`}
+                  onClick={() => setSelectedSlot({ type: 'axo', data: axo })}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/70 border border-white/5 hover:bg-slate-800/80 hover:border-teal-500/20 active:scale-[0.98] transition-all text-left backdrop-blur-sm"
+                >
+                  <span className="text-base shrink-0">🦎</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[10px] font-black text-white truncate">{axo.name}</div>
+                    <div className="text-[8px] text-slate-400 font-bold mt-0.5">{statusText}</div>
+                  </div>
+                  <span className="text-[8px] text-slate-600 font-bold shrink-0">Nv.{axo.level}</span>
+                </button>
+              );
+            }
+            // ── Huevo incubando ──
+            if (spot.type === 'egg') {
+              const inc = spot.data;
+              const horasDone = inc.horasRestantes === 0 || inc.horasRestantes === null || inc.horasRestantes === undefined;
+              const imprintingDone = !!inc.imprinting_complete;
+              const isTutorial = (inc.tutorial_phase ?? 0) > 0;
+              const isReady = isTutorial ? horasDone : (imprintingDone && horasDone);
+              const gamesPlayed = inc.imprinting_games_played ?? 0;
+              const gamesRequired = inc.required_games || (inc.rarity === 'common' ? 3 : inc.rarity === 'rare' ? 5 : 7);
+              const eggStatus = isReady
+                ? '🐣 ¡Listo para eclosionar!'
+                : inc.imprinting_padrino_id
+                  ? `🥚 Incubando · ${gamesPlayed}/${gamesRequired} partidas con ${inc.padrino_name || `Padrino #${inc.imprinting_padrino_id}`}`
+                  : `🥚 Sin Padrino · ${inc.horasRestantes ?? '?'}h restantes`;
+              return (
+                <button
+                  key={`egg-${i}`}
+                  onClick={() => setSelectedSlot({ type: 'egg', data: inc })}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/70 border border-white/5 hover:bg-pink-950/40 hover:border-pink-500/20 active:scale-[0.98] transition-all text-left backdrop-blur-sm"
+                >
+                  <span className="text-base shrink-0">{isReady ? '🐣' : '🥚'}</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[10px] font-black text-white truncate">{inc.name}</div>
+                    <div className={`text-[8px] font-bold mt-0.5 ${isReady ? 'text-pink-400 animate-pulse' : 'text-slate-400'}`}>{eggStatus}</div>
+                  </div>
+                  {isReady && <span className="text-[8px] font-black text-pink-400 shrink-0">¡Eclosionar!</span>}
+                </button>
+              );
+            }
+            // ── Nido vacío ──
+            return (
+              <button
+                key={`empty-${i}`}
+                onClick={() => setSelectedSlot({ type: 'empty', data: null })}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/40 border border-dashed border-white/10 hover:bg-slate-800/50 active:scale-[0.98] transition-all text-left backdrop-blur-sm"
+              >
+                <span className="text-base shrink-0">🪺</span>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[9px] font-bold text-slate-500">Nido vacío — consigue un Webito</div>
+                </div>
+              </button>
+            );
+          })}
+          {/* Locked nests */}
+          {lockedNestCount > 0 && Array.from({ length: Math.min(lockedNestCount, 3) }, (_, i) => (
+            <button
+              key={`locked-${i}`}
+              onClick={() => setCavesPanelOpen(true)}
+              className="w-full flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900/30 border border-dashed border-slate-700/40 hover:bg-slate-800/40 active:scale-[0.98] transition-all text-left backdrop-blur-sm"
+            >
+              <span className="text-base shrink-0">🔒</span>
+              <div className="flex-1 min-w-0">
+                <div className="text-[9px] font-bold text-slate-600">Nido enterrado — expande tu cenote</div>
+              </div>
+              <span className="text-[8px] text-amber-600 font-bold shrink-0">⛏️ Expandir</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* Expand cave button — flotando top-left */}
       <button
@@ -451,6 +535,7 @@ export default function Santuario({
             onHatch={handleHatchEgg}
             onStartImprinting={handleStartImprinting}
             hatchingId={hatchingId}
+            onGoPlay={() => cambiarTab?.('jugar')}
           />
         )}
 
@@ -468,6 +553,11 @@ export default function Santuario({
               passiveRewardsEnabled
                 ? stakingData?.axolotitos?.find((s) => s.id === selectedSlot.data.id) ?? null
                 : null
+            }
+            stakingSlots={
+              stakingData
+                ? { used: stakingData.slots_used, total: stakingData.slots_total }
+                : undefined
             }
             onStakingClaimed={() => setRecargaTrigger(p => p + 1)}
           />
@@ -584,7 +674,7 @@ export default function Santuario({
                   <div className="w-10 h-10 rounded-xl bg-teal-900/50 border-2 border-teal-500/40 flex items-center justify-center text-xl shrink-0 ring-2 ring-teal-500/10">{caveLevel === 1 ? '🪺' : caveLevel >= 7 ? '✨' : caveLevel >= 4 ? '💎' : '🪨'}</div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2"><span className="text-sm font-black text-teal-300">{caveLevel === 1 ? 'El Nicho' : allLevels.find(l => l.level === caveLevel)?.name || `Nv.${caveLevel}`}</span><span className="text-[7px] font-black text-teal-500 bg-teal-950/60 px-1.5 py-0.5 rounded border border-teal-500/20">ACTUAL</span></div>
-                    <div className="text-[8px] text-slate-500 font-bold mt-0.5">🪺 {nestSlots} nido{nestSlots !== 1 ? 's' : ''} · 🛏️ {axoBedrooms} dormitorio{axoBedrooms !== 1 ? 's' : ''} · 🪸 {caveLevel > 1 ? caveLevel * 2 : 2} decor · {hasTable ? `🎴 ${tableSeats}p` : 'Sin mesa'}</div>
+                    <div className="text-[8px] text-slate-500 font-bold mt-0.5">🪺 {nestSlots} nido{nestSlots !== 1 ? 's' : ''} · 🛏️ {axoBedrooms} dormitorio{axoBedrooms !== 1 ? 's' : ''} · 🪸 {currentDecorSlots} decor · {hasTable ? `🎴 ${tableSeats}p` : 'Sin mesa'}</div>
                   </div>
                 </div>
                 {passiveRewardsEnabled && Object.keys(passiveBonuses).length > 0 && (
@@ -663,7 +753,7 @@ export default function Santuario({
                       <div className="text-xl mb-0.5">🪸</div>
                       <div className="flex items-center justify-center gap-1">
                         <span className="text-[10px] font-black text-white">{nextLevel.decor_slots}</span>
-                        <span className="text-[8px] font-black text-teal-400">+{nextLevel.decor_slots - (caveLevel > 1 ? caveLevel * 2 : 2)}</span>
+                        <span className="text-[8px] font-black text-teal-400">+{nextLevel.decor_slots - currentDecorSlots}</span>
                       </div>
                       <div className="text-[7px] text-slate-500 font-bold">Decoración</div>
                     </div>
@@ -679,6 +769,26 @@ export default function Santuario({
                       </div>
                       <div className="text-[7px] text-slate-500 font-bold">Mesa</div>
                     </div>
+                    {/* Task 6a — reward_egg, +1 axolotito, +1 staking slot */}
+                    {nextLevel.reward_egg && (
+                      <div className="bg-amber-900/30 rounded-xl p-2 text-center border border-amber-500/20">
+                        <div className="text-xl mb-0.5">🥚</div>
+                        <div className="text-[9px] font-black text-amber-300">Regalo</div>
+                        <div className="text-[7px] text-amber-500 font-bold">Webito</div>
+                      </div>
+                    )}
+                    <div className="bg-slate-900/60 rounded-xl p-2 text-center border border-white/5">
+                      <div className="text-xl mb-0.5">🦎</div>
+                      <div className="text-[9px] font-black text-teal-300">+1 Axo</div>
+                      <div className="text-[7px] text-slate-500 font-bold">dormitorio</div>
+                    </div>
+                    {passiveRewardsEnabled && (
+                      <div className="bg-slate-900/60 rounded-xl p-2 text-center border border-white/5">
+                        <div className="text-xl mb-0.5">📈</div>
+                        <div className="text-[9px] font-black text-amber-300">+1 Staking</div>
+                        <div className="text-[7px] text-slate-500 font-bold">slot</div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="text-[7px] font-black text-slate-500 uppercase tracking-widest mb-1.5">Requisito de expansión</div>
@@ -763,11 +873,17 @@ export default function Santuario({
                     const isNext=lvl.level===caveLevel+1;
                     const isUnlocked=lvl.unlocked;
                     return (
-                      <div key={lvl.level} className={`shrink-0 w-[72px] rounded-xl p-2 text-center transition-all group cursor-default ${
-                        isCurrent?'bg-teal-900/50 border-2 border-teal-500/50 ring-1 ring-teal-500/20':
-                        isNext?'bg-amber-900/30 border-2 border-amber-500/40':
-                        isUnlocked?'bg-slate-800/40 border border-white/5':
-                        'bg-slate-800/10 border border-white/3 opacity-40'}`}>
+                      <div
+                        key={lvl.level}
+                        onClick={() => !isUnlocked && !isCurrent && setOpenTooltipLevel(openTooltipLevel === lvl.level ? null : lvl.level)}
+                        className={`relative shrink-0 w-[72px] rounded-xl p-2 text-center transition-all ${
+                          !isUnlocked && !isCurrent ? 'cursor-pointer' : 'cursor-default'
+                        } ${
+                          isCurrent?'bg-teal-900/50 border-2 border-teal-500/50 ring-1 ring-teal-500/20':
+                          isNext?'bg-amber-900/30 border-2 border-amber-500/40':
+                          isUnlocked?'bg-slate-800/40 border border-white/5':
+                          'bg-slate-800/10 border border-white/3 opacity-40'}`}
+                      >
                         <div className={`w-7 h-7 rounded-full flex items-center justify-center text-[9px] font-black mx-auto mb-1 ${
                           isCurrent?'bg-teal-600 text-white':isUnlocked?'bg-teal-900/60 text-teal-400':'bg-slate-800 text-slate-600'}`}>
                           {isUnlocked?'✓':lvl.level}
@@ -777,8 +893,9 @@ export default function Santuario({
                           <span>🪺{lvl.spots}</span>
                           {lvl.has_table&&<span>🎴</span>}
                         </div>
-                        {!isUnlocked && !isCurrent && (
-                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 w-36 bg-slate-800 border border-slate-700 rounded-xl p-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 shadow-xl">
+                        {/* Task 6d — tap-toggled tooltip instead of hover-only */}
+                        {!isUnlocked && !isCurrent && openTooltipLevel === lvl.level && (
+                          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 w-36 bg-slate-800 border border-slate-700 rounded-xl p-2 z-50 shadow-xl pointer-events-none">
                             <p className="text-[7px] font-black text-slate-300 mb-0.5">{lvl.name}</p>
                             <p className="text-[6px] text-slate-500 leading-tight">🪺 {lvl.spots} spots · 🪸 {lvl.decor_slots} decor</p>
                             {lvl.has_table&&<p className="text-[6px] text-slate-500 leading-tight">🎴 Mesa {lvl.table_seats} jugadores</p>}
