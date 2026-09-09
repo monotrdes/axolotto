@@ -1,14 +1,11 @@
 import * as THREE from "three";
 import { detectQualityTier, TIER_PROFILE, type QualityTier } from "./qualityTier";
+import { type HotspotAction, legacyParse } from "./hotspots";
 
 /**
  * Motor three.js del mundo-diorama 3D de papel (decisión 2026-06-12).
- * Convive con el motor Pixi: GameCanvas monta este motor solo en las zonas
- * ya migradas (hoy: Tianguis) y oculta el canvas Pixi mientras tanto.
- *
- * Cámara ortográfica dimétrica (~34° de elevación — frontal suficiente para
- * ver a los tenderos bajo los toldos), parallax sutil con el puntero y
- * enfoque animado por puesto (focusStall/resetFocus).
+ * F1: diorama continuo — la cámara se desplaza entre las 3 áreas sin cortina.
+ * HotspotAction tipado; home reemplaza BASE_TARGET fijo; showBubbles/hideBubbles.
  */
 
 export interface SceneAnimation {
@@ -24,7 +21,7 @@ export interface StallFocus {
 
 export interface World3DScene {
   group: THREE.Object3D;
-  /** Objetos tocables; el primer ancestro con userData.stallId define el id. */
+  /** Objetos tocables; el primer ancestro con userData.action o userData.stallId define el id. */
   hotspots: THREE.Object3D[];
   animations: SceneAnimation[];
   /** Encuadres de enfoque por puesto (focusStall). */
@@ -36,12 +33,14 @@ export interface World3DScene {
   billboards?: THREE.Object3D[];
   /** Animación de fundido (equivalente 3D de playMeltAnimation del Tianguis Pixi). */
   playMelt?(): void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setStoreItems?(items: any[]): void;
   setShopActive?(stallId: string, active: boolean): void;
   dispose(): void;
 }
 
-const BASE_TARGET = new THREE.Vector3(0, 0.8, -0.4);
+const HOME_Y = 0.8;
+const HOME_Z = -0.4;
 
 export class ThreeWorldEngine {
   renderer!: THREE.WebGLRenderer;
@@ -49,7 +48,10 @@ export class ThreeWorldEngine {
   camera = new THREE.OrthographicCamera();
   quality: QualityTier = "media";
   reducedMotion = false;
-  onHotspot: ((stallId: string) => void) | null = null;
+  onHotspot: ((action: HotspotAction) => void) | null = null;
+
+  /** Invocados al final de cada tick (después de render). */
+  onAfterRender: Set<() => void> = new Set();
 
   private host!: HTMLElement;
   private current: World3DScene | null = null;
@@ -66,10 +68,12 @@ export class ThreeWorldEngine {
   private az = this.azBase;
   private el = this.elBase;
   private pointer = { x: 0, y: 0 };
-  private camTarget = BASE_TARGET.clone();
-  private camTargetGoal = BASE_TARGET.clone();
+  private home = new THREE.Vector3(0, HOME_Y, HOME_Z);
+  private camTarget = new THREE.Vector3(0, HOME_Y, HOME_Z);
+  private camTargetGoal = new THREE.Vector3(0, HOME_Y, HOME_Z);
   private zoom = 1;
   private zoomGoal = 1;
+  private cameraLocked = false;
 
   private resizeObserver: ResizeObserver | null = null;
   private raycaster = new THREE.Raycaster();
@@ -91,6 +95,10 @@ export class ThreeWorldEngine {
     wobbleAmp: number;
     seed: number;
   }> = [];
+
+  // Burbujas UI (showBubbles/hideBubbles)
+  private uiBubbleGroup: THREE.Group | null = null;
+  private uiBubbleTtlTimer: ReturnType<typeof setTimeout> | null = null;
 
   // Micro-interacciones: hover (solo desktop) y rebote de cartón al tocar.
   private hoverFine = false;
@@ -128,28 +136,39 @@ export class ThreeWorldEngine {
       ((e.clientX - rect.left) / rect.width) * 2 - 1,
       -((e.clientY - rect.top) / rect.height) * 2 + 1,
     );
-    this.spawnBubbleBurstAtNdc(ndc);
+    if (this.quality !== "ligera") this.spawnBubbleBurstAtNdc(ndc);
     const root = this.stallRootAt(ndc);
     if (root) {
       this.bounce(root);
-      this.onHotspot?.(root.userData.stallId as string);
+      const action = this.resolveAction(root);
+      if (action) this.onHotspot?.(action);
     } else {
+      this.hideBubbles();
       if (this.zoomGoal !== 1) {
         this.resetFocus();
-        this.onHotspot?.("reset-focus");
+        this.onHotspot?.({ kind: "empty" });
       }
     }
   };
 
-  /** Primer ancestro con userData.stallId bajo el puntero, o null. */
+  /** Resuelve la HotspotAction de un objeto: userData.action > legacyParse(stallId). */
+  private resolveAction(obj: THREE.Object3D): HotspotAction | null {
+    if (obj.userData.action) return obj.userData.action as HotspotAction;
+    return legacyParse(obj.userData.stallId as string | undefined);
+  }
+
+  /** Primer ancestro con userData.action o userData.stallId bajo el puntero, o null. */
   private stallRootAt(ndc: THREE.Vector2): THREE.Object3D | null {
     if (!this.current) return null;
     this.raycaster.setFromCamera(ndc, this.camera);
-    const hits = this.raycaster.intersectObjects(this.current.hotspots, true);
+    // Incluir burbujas UI en el raycast
+    const targets = [...this.current.hotspots];
+    if (this.uiBubbleGroup) targets.push(this.uiBubbleGroup);
+    const hits = this.raycaster.intersectObjects(targets, true);
     for (const hit of hits) {
       let obj: THREE.Object3D | null = hit.object;
       while (obj) {
-        if (obj.userData?.stallId) return obj;
+        if (obj.userData?.action || obj.userData?.stallId) return obj;
         obj = obj.parent;
       }
     }
@@ -159,7 +178,7 @@ export class ThreeWorldEngine {
   private spawnBubbleBurstAtNdc(ndc: THREE.Vector2): void {
     if (!this.current) return;
     this.raycaster.setFromCamera(ndc, this.camera);
-    const hits = this.raycaster.intersectObjects(this.scene.children, true);
+    const hits = this.raycaster.intersectObjects(this.current.group.children, true);
     if (hits.length > 0) {
       this.spawnBubbleBurst(hits[0].point);
     }
@@ -179,14 +198,14 @@ export class ThreeWorldEngine {
       const sprite = new THREE.Sprite(mat);
       const scale = 0.12 + Math.random() * 0.16;
       sprite.scale.set(scale, scale, 1);
-      
+
       sprite.position.copy(pos);
       sprite.position.x += (Math.random() - 0.5) * 0.4;
       sprite.position.y += Math.random() * 0.2;
       sprite.position.z += (Math.random() - 0.5) * 0.4;
-      
+
       this.scene.add(sprite);
-      
+
       this.dynamicBubbles.push({
         sprite,
         vx: (Math.random() - 0.5) * 0.8,
@@ -211,7 +230,7 @@ export class ThreeWorldEngine {
   }
 
   /** Rebote de cartón al tocar un puesto. */
-  private bounce(obj: THREE.Object3D): void {
+  bounce(obj: THREE.Object3D): void {
     if (this.reducedMotion) return;
     this.fxFor(obj).bounceStart = this.clock.elapsedTime;
   }
@@ -241,38 +260,37 @@ export class ThreeWorldEngine {
     host.appendChild(this.renderer.domElement);
 
     // Neblina Xochimilco pre-hispánica cristalina (linear Fog).
-    // Deja el primer plano totalmente claro y nítido (0% niebla), y desvanece suavemente el fondo.
     this.scene.fog = new THREE.Fog(0x35bdae, 35, 72);
 
-    // Gradiente de laguna de Xochimilco ancestral (aguas cristalinas y luminosas).
+    // Gradiente de laguna de Xochimilco ancestral.
     const bg = document.createElement("canvas");
     bg.width = 4;
     bg.height = 256;
     const bgCtx = bg.getContext("2d")!;
     const grad = bgCtx.createLinearGradient(0, 256, 0, 0);
-    grad.addColorStop(0, "#104c48");   // Profundidades esmeralda claras
-    grad.addColorStop(0.4, "#1d7c76"); // Turquesa medio luminoso
-    grad.addColorStop(0.8, "#4bd1c5"); // Turquesa brillante
-    grad.addColorStop(1, "#ffe2c4");    // Resplandor cálido durazno (invita a quedarse, combina con colinas)
+    grad.addColorStop(0, "#104c48");
+    grad.addColorStop(0.4, "#1d7c76");
+    grad.addColorStop(0.8, "#4bd1c5");
+    grad.addColorStop(1, "#ffe2c4");
     bgCtx.fillStyle = grad;
     bgCtx.fillRect(0, 0, 4, 256);
     const bgTex = new THREE.CanvasTexture(bg);
     bgTex.colorSpace = THREE.SRGBColorSpace;
     this.scene.background = bgTex;
 
-    // Luces con tonalidad cálida y clara (remueve el tinte verde pesado)
     this.ambientLight = new THREE.AmbientLight(0xe3f9f6, 1.25);
     this.scene.add(this.ambientLight);
 
-    this.sunLight = new THREE.DirectionalLight(0xfff5e0, 2.1); // Sol cálido brillante cruzando el agua
-    this.sunLight.position.set(4, 16, 9);
+    this.sunLight = new THREE.DirectionalLight(0xfff5e0, 2.1);
     this.sunLight.castShadow = this.quality !== "ligera";
     this.sunLight.shadow.mapSize.set(2048, 2048);
     Object.assign(this.sunLight.shadow.camera, { left: -13, right: 13, top: 14, bottom: -14, far: 60 });
     this.sunLight.shadow.bias = -0.0004;
     this.scene.add(this.sunLight);
+    // sunLight.target must be in the scene so lookAt works
+    this.scene.add(this.sunLight.target);
 
-    // Burbujas flotantes (Points) siempre habilitadas (variando conteo para optimizar).
+    // Burbujas flotantes (Points).
     const bubbleCount = this.quality === "alta" ? 80 : (this.quality === "media" ? 40 : 18);
     const geo = new THREE.BufferGeometry();
     const positions = new Float32Array(bubbleCount * 3);
@@ -281,14 +299,10 @@ export class ThreeWorldEngine {
       positions[i * 3] = (Math.random() - 0.5) * 16;
       positions[i * 3 + 1] = Math.random() * 8;
       positions[i * 3 + 2] = (Math.random() - 0.5) * 16 - 1;
-      this.bubbleData.push({
-        seed: Math.random() * 100,
-        speed: 0.35 + Math.random() * 0.4,
-      });
+      this.bubbleData.push({ seed: Math.random() * 100, speed: 0.35 + Math.random() * 0.4 });
     }
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
 
-    // Creación del canvas para la textura de burbuja transparente con borde y specular
     const bCanvas = document.createElement("canvas");
     bCanvas.width = 32;
     bCanvas.height = 32;
@@ -313,7 +327,7 @@ export class ThreeWorldEngine {
       opacity: 0.75,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-      fog: false, // Desactivar niebla para que resplandezcan siempre
+      fog: false,
     });
 
     this.bubbles = new THREE.Points(geo, mat);
@@ -340,6 +354,7 @@ export class ThreeWorldEngine {
 
   clearScene(): void {
     if (!this.current) return;
+    this.hideBubbles();
     this.fx.clear();
     this.hoverRoot = null;
     for (const b of this.dynamicBubbles) {
@@ -353,19 +368,142 @@ export class ThreeWorldEngine {
     this.current = null;
   }
 
+  // ── Cámara pública ────────────────────────────────────
+
+  /** Fija el punto de reposo de la cámara (home). resetFocus() vuelve aquí. */
+  setHome(x: number, z: number): void {
+    this.home.set(x, HOME_Y, z);
+  }
+
+  /** Navega a un stallFocus registrado (clave de escena o "area:*"). */
   focusStall(stallId: string): void {
     const focus = this.current?.stallFocus[stallId];
     if (!focus) return;
-    this.camTargetGoal.set(focus.x, BASE_TARGET.y, focus.z);
-    this.zoomGoal = focus.zoom;
+    this.focusPoint(focus.x, focus.z, focus.zoom);
+  }
+
+  /** Mueve la cámara a las coordenadas (x, z) con el zoom dado. */
+  focusPoint(x: number, z: number, zoom: number): void {
+    this.camTargetGoal.set(x, HOME_Y, z);
+    this.zoomGoal = zoom;
     if (this.reducedMotion) this.snapCamera();
   }
 
+  /** Mueve la cámara para encuadrar un Object3D con el zoom dado. */
+  focusObject(obj: THREE.Object3D, zoom: number): void {
+    const wp = new THREE.Vector3();
+    obj.getWorldPosition(wp);
+    this.focusPoint(wp.x, wp.z, zoom);
+  }
+
   resetFocus(immediate = false): void {
-    this.camTargetGoal.copy(BASE_TARGET);
+    this.camTargetGoal.copy(this.home);
     this.zoomGoal = 1;
     if (immediate || this.reducedMotion) this.snapCamera();
   }
+
+  /**
+   * Bloquea/desbloquea parallax y wobble subacuático.
+   * Útil durante cut-scenes o transiciones animadas.
+   */
+  lockCamera(locked: boolean): void {
+    this.cameraLocked = locked;
+  }
+
+  /** Unidades de mundo por pixel CSS (útil para calcular radios mínimos en UI 3D). */
+  worldUnitsPerPx(): number {
+    const h = Math.max(1, this.host.clientHeight);
+    return this.viewH() / h;
+  }
+
+  // ── Burbujas UI (menú radial in-world) ───────────────
+
+  showBubbles(
+    anchor: THREE.Object3D,
+    items: { icon: string; label: string; action: HotspotAction; disabled?: boolean }[],
+    opts?: { yOffset?: number; ttlMs?: number },
+  ): void {
+    this.hideBubbles();
+
+    const { yOffset = 0.85, ttlMs = 6000 } = opts ?? {};
+    const wp = new THREE.Vector3();
+    anchor.getWorldPosition(wp);
+
+    const group = new THREE.Group();
+    group.position.set(wp.x, wp.y + yOffset, wp.z);
+    // Orientar al eje de cámara (yaw = az)
+    group.rotation.y = this.az;
+
+    const n = Math.min(items.length, 4);
+    const radius = Math.max(0.45, this.worldUnitsPerPx() * 24);
+
+    for (let i = 0; i < n; i++) {
+      const item = items[i];
+      const angle = (Math.PI / (n + 1)) * (i + 1); // semicírculo
+      const x = Math.cos(Math.PI - angle) * radius;
+      const y = Math.sin(angle) * radius * 0.5;
+
+      const bubble = new THREE.Group();
+      bubble.position.set(x, y, 0);
+      bubble.userData.action = item.action;
+
+      const diskR = Math.max(0.14, this.worldUnitsPerPx() * 24);
+      const disk = new THREE.Mesh(
+        new THREE.CircleGeometry(diskR, 16),
+        new THREE.MeshBasicMaterial({
+          color: item.disabled ? 0xaaaaaa : 0xfff7ec,
+          side: THREE.DoubleSide,
+        }),
+      );
+      bubble.add(disk);
+
+      // textPlane importado dinámicamente para evitar dependencia circular
+      // Usamos un Sprite con CanvasTexture en su lugar (sin import de paperPrimitives aquí)
+      const labelCanvas = document.createElement("canvas");
+      labelCanvas.width = 64;
+      labelCanvas.height = 64;
+      const lCtx = labelCanvas.getContext("2d")!;
+      lCtx.font = "bold 36px sans-serif";
+      lCtx.textAlign = "center";
+      lCtx.textBaseline = "middle";
+      lCtx.fillText(item.icon, 32, 32);
+      const labelTex = new THREE.CanvasTexture(labelCanvas);
+      const labelSprite = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthWrite: false }),
+      );
+      const s = diskR * 1.1;
+      labelSprite.scale.set(s, s, 1);
+      labelSprite.userData.action = item.action;
+      bubble.add(labelSprite);
+
+      group.add(bubble);
+    }
+
+    this.scene.add(group);
+    this.uiBubbleGroup = group;
+
+    if (this.uiBubbleTtlTimer) clearTimeout(this.uiBubbleTtlTimer);
+    this.uiBubbleTtlTimer = setTimeout(() => this.hideBubbles(), ttlMs);
+  }
+
+  hideBubbles(): void {
+    if (this.uiBubbleTtlTimer) {
+      clearTimeout(this.uiBubbleTtlTimer);
+      this.uiBubbleTtlTimer = null;
+    }
+    if (this.uiBubbleGroup) {
+      this.scene.remove(this.uiBubbleGroup);
+      this.uiBubbleGroup.traverse((obj) => {
+        const m = obj as THREE.Mesh;
+        if (m.geometry) m.geometry.dispose();
+        const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+        for (const mat of mats) (mat as THREE.Material).dispose();
+      });
+      this.uiBubbleGroup = null;
+    }
+  }
+
+  // ── Misc ─────────────────────────────────────────────
 
   setUiPaused(paused: boolean): void {
     this.pausedByUi = paused;
@@ -381,6 +519,7 @@ export class ThreeWorldEngine {
     this.renderer.domElement.removeEventListener("pointerup", this.onPointerUp);
     this.resizeObserver?.disconnect();
     this.resizeObserver = null;
+    this.hideBubbles();
     this.clearScene();
     if (this.bubbles) {
       this.scene.remove(this.bubbles);
@@ -403,9 +542,6 @@ export class ThreeWorldEngine {
     const h = Math.max(1, this.host.clientHeight);
     const a = w / h;
     const baseH = a < 0.9 ? 12.8 : 11.2;
-    // Si la pantalla es muy estrecha (retrato móvil extremo), aumentamos vh
-    // para que el ancho de la cámara (vh * a) sea al menos 6.0 unidades lógicas,
-    // garantizando que todos los puestos queden visibles horizontalmente sin alejar demasiado la cámara.
     const minW = 6.0;
     if (a < 0.9 && baseH * a < minW) {
       return (minW / a) * this.zoom;
@@ -441,7 +577,7 @@ export class ThreeWorldEngine {
   private start(): void {
     if (this.running) return;
     this.running = true;
-    this.clock.getDelta(); // descarta el dt acumulado en pausa
+    this.clock.getDelta();
     const loop = (now: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
@@ -466,7 +602,7 @@ export class ThreeWorldEngine {
       for (const anim of this.current.animations) anim(t, dt);
     }
 
-    // Update dynamic bubbles
+    // Dynamic bubbles
     if (this.dynamicBubbles.length > 0) {
       for (let i = this.dynamicBubbles.length - 1; i >= 0; i--) {
         const b = this.dynamicBubbles[i];
@@ -490,8 +626,9 @@ export class ThreeWorldEngine {
       }
     }
 
-    // Actualización de burbujas flotantes (efecto bajo el agua)
+    // Burbujas flotantes siguen el camTarget (efecto subacuático continuo)
     if (this.bubbles && this.bubbleData.length > 0 && !this.reducedMotion) {
+      this.bubbles.position.copy(this.camTarget);
       const posAttr = this.bubbles.geometry.getAttribute("position") as THREE.BufferAttribute;
       const array = posAttr.array as Float32Array;
       for (let i = 0; i < this.bubbleData.length; i++) {
@@ -515,33 +652,40 @@ export class ThreeWorldEngine {
       posAttr.needsUpdate = true;
     }
 
-    // Refracción de luz (efecto bajo el agua en calidad media/alta)
+    // Luz solar sigue al camTarget
     if (this.quality !== "ligera" && this.ambientLight) {
       this.ambientLight.intensity = 1.2 + Math.sin(t * 1.3) * 0.08;
-      if (this.sunLight) {
-        this.sunLight.position.x = 4 + Math.sin(t * 0.8) * 0.3;
-        this.sunLight.position.z = 9 + Math.cos(t * 0.8) * 0.3;
-      }
     }
+    // sunLight siempre sigue camTarget
+    this.sunLight.position.set(
+      this.camTarget.x + 4 + (this.quality !== "ligera" ? Math.sin(t * 0.8) * 0.3 : 0),
+      16,
+      this.camTarget.z + 9 + (this.quality !== "ligera" ? Math.cos(t * 0.8) * 0.3 : 0),
+    );
+    this.sunLight.target.position.copy(this.camTarget);
+    this.sunLight.target.updateMatrixWorld();
 
-    // Billboards siempre de cara a la cámara (yaw plano, cámara ortográfica).
+    // Billboards siempre de cara a la cámara (yaw plano).
     if (this.current?.billboards) {
       for (const b of this.current.billboards) b.rotation.y = this.az;
     }
+    // Burbujas UI: mantener yaw de cámara
+    if (this.uiBubbleGroup) {
+      this.uiBubbleGroup.rotation.y = this.az;
+    }
 
-    // Hover (desktop): raycast cada 3 frames; resalta el puesto bajo el cursor.
+    // Hover (desktop): raycast cada 3 frames.
     if (this.hoverFine && this.hoverNdc && this.frame % 3 === 0) {
       const root = this.stallRootAt(this.hoverNdc);
       if (root !== this.hoverRoot) {
-        if (this.hoverRoot) this.fxFor(this.hoverRoot); // asegura el lerp de salida
+        if (this.hoverRoot) this.fxFor(this.hoverRoot);
         this.hoverRoot = root;
         if (root) this.fxFor(root);
         this.renderer.domElement.style.cursor = root ? "pointer" : "";
       }
     }
 
-    // Efectos de escala (hover + rebote) — después de las animaciones de la
-    // escena para ganar a cualquier reset de escala propio (p.ej. el melt).
+    // Efectos de escala (hover + rebote).
     for (const [obj, st] of this.fx) {
       const targetK = obj === this.hoverRoot ? 1.05 : 1;
       st.k = this.reducedMotion ? targetK : st.k + (targetK - st.k) * 0.16;
@@ -559,7 +703,8 @@ export class ThreeWorldEngine {
     }
 
     // Parallax sutil + lerp de enfoque.
-    const parallax = this.reducedMotion ? 0 : 1;
+    const noParallax = this.reducedMotion || this.cameraLocked;
+    const parallax = noParallax ? 0 : 1;
     const targetAz = this.azBase + this.pointer.x * 0.09 * parallax;
     const targetEl = this.elBase - this.pointer.y * 0.05 * parallax;
     this.az += (targetAz - this.az) * 0.06;
@@ -570,8 +715,8 @@ export class ThreeWorldEngine {
     if (Math.abs(this.zoom - prevZoom) > 1e-4) this.resize();
     this.placeCamera();
 
-    // Ondulación de la cámara como bajo el agua (modulando las fronteras de proyección)
-    if (!this.reducedMotion) {
+    // Wobble subacuático (desactivado con cameraLocked).
+    if (!this.reducedMotion && !this.cameraLocked) {
       const wobbleSpeed = 1.4;
       const wobbleAmp = 0.025;
       const offsetX = Math.sin(t * wobbleSpeed) * wobbleAmp + Math.cos(t * wobbleSpeed * 0.6) * (wobbleAmp * 0.4);
@@ -586,18 +731,15 @@ export class ThreeWorldEngine {
       this.camera.right = (vh * a) / 2 + offsetX;
       this.camera.top = vh / 2 + 0.8 + offsetY;
       this.camera.bottom = -vh / 2 + 0.8 + offsetY;
-      
-      this.camera.up.set(
-        Math.sin(t * 0.8) * 0.005,
-        1.0,
-        0.0
-      ).normalize();
-      
+
+      this.camera.up.set(Math.sin(t * 0.8) * 0.005, 1.0, 0.0).normalize();
       this.camera.updateProjectionMatrix();
     } else {
       this.camera.up.set(0, 1, 0);
     }
 
     this.renderer.render(this.scene, this.camera);
+
+    for (const fn of this.onAfterRender) fn();
   }
 }

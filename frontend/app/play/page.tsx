@@ -26,7 +26,7 @@ import WorldOrbs from "@/components/play/WorldOrbs";
 import Dock from "@/components/play/Dock";
 import HudTop, { type Floater } from "@/components/play/HudTop";
 import SheetHost from "@/components/play/SheetHost";
-import { routeStall } from "@/components/play/hotspotRouter";
+import { routeHotspot } from "@/components/play/hotspotRouter";
 import * as storeService from "@/services/storeService";
 import { fetchAxolotitos, fetchIncubaciones, fetchCaveStatus } from "@/services/santuarioService";
 import {
@@ -234,15 +234,15 @@ function PlayShell() {
   const focusArea = state.focus.area;
   useEffect(() => {
     if (!canvasReady) return;
-    gameCanvasRef.current?.navigateToZone(focusArea);
+    gameCanvasRef.current?.focus("area:" + focusArea);
   }, [focusArea, canvasReady]);
   useEffect(() => {
     if (!canvasReady) return;
-    if (state.focus.kind === "spot") gameCanvasRef.current?.focusStall?.(state.focus.id);
+    if (state.focus.kind === "spot") gameCanvasRef.current?.focus(state.focus.id);
   }, [state.focus, canvasReady]);
   useEffect(() => {
     if (!canvasReady || sheetOpen) return;
-    gameCanvasRef.current?.resetFocus?.();
+    gameCanvasRef.current?.resetFocus();
     gameCanvasRef.current?.setShopActive?.("booster", false);
     gameCanvasRef.current?.setShopActive?.("adopcion", false);
   }, [sheetOpen, canvasReady]);
@@ -714,8 +714,8 @@ function PlayShell() {
             <GameCanvas
               ref={gameCanvasRef}
               onReady={() => setCanvasReady(true)}
-              onStallClick={(stallType) =>
-                routeStall(stallType, {
+              onHotspot={(action) =>
+                routeHotspot(action, {
                   state,
                   dispatch,
                   toast,
@@ -726,7 +726,6 @@ function PlayShell() {
                   shopEnabled: fixedItemShopEnabled && randomRewardsEnabled,
                 })
               }
-              initialZone={state.focus.area}
             />
           )}
 

@@ -3,7 +3,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import { API_BASE } from "@/lib/api";
 import { useToast } from "@/context/ToastContext";
-import type { DecoracionesData } from "@/components/world/zones/santuario/santuarioTypes";
+import type { DecoracionesData } from "@/types/santuario";
 import { useProductPolicy } from "@/hooks/useProductPolicy";
 
 /**

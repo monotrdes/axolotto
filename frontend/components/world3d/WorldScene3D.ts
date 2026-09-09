@@ -1,0 +1,224 @@
+import * as THREE from "three";
+import type { World3DScene, SceneAnimation, StallFocus } from "./ThreeWorldEngine";
+import type { AxolotitoData } from "@/types/axolotito";
+import type { AmigoData } from "@/services/mapBackendAxolotito";
+import type { CaveStatusData, DecoracionesData } from "@/types/santuario";
+import { mark } from "./hotspots";
+import type { AreaId } from "@/state/worldState";
+
+/** Offset X de cada área en el diorama continuo. */
+const AREA_OFFSET: Record<AreaId, number> = {
+  santuario: -22,
+  piramide: 0,
+  tianguis: 22,
+};
+
+/** Focus de reposo de cada área (cámara centrada, sin zoom). */
+const AREA_HOME_Z = -0.4;
+const AREA_ZOOM = 1;
+
+export interface WorldSceneDeps {
+  axolotitos?: AxolotitoData[];
+  amigos?: AmigoData[];
+  caveStatus?: CaveStatusData | null;
+  decoraciones?: DecoracionesData | null;
+  podio?: AxolotitoData[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  storeItems?: any[];
+  qualityTier?: string;
+}
+
+export interface WorldScene3DHandle extends World3DScene {
+  setAxolotitos(data: AxolotitoData[]): void;
+  setPodio(data: AxolotitoData[]): void;
+  setAmigos(amigos: AmigoData[]): void;
+  setCaveStatus(status: CaveStatusData): void;
+  setDecoraciones(data: DecoracionesData): void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setStoreItems(items: any[]): void;
+  setShopActive(stallId: string, active: boolean): void;
+  setAreaVisible(area: AreaId, visible: boolean): void;
+  toggleActionBubbles?(friendId: string): void;
+}
+
+/**
+ * Construye el diorama continuo: las 3 escenas 3D en un solo grupo,
+ * posicionadas en x = -22 / 0 / +22.
+ *
+ * stallFocus incluye "area:santuario" | "area:piramide" | "area:tianguis"
+ * para que la cámara navegue sin cortina.
+ */
+export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<WorldScene3DHandle> {
+  const { configurePaperStyle } = await import("./paperPrimitives");
+  const isLigera = deps.qualityTier === "ligera";
+  configurePaperStyle({ grain: !isLigera });
+
+  // Construir Pirámide primero (más rápido, en el área inicial).
+  const { buildPiramideScene3D } = await import("./PiramideScene3D");
+  const piramide = buildPiramideScene3D();
+  piramide.group.position.x = AREA_OFFSET.piramide;
+  if (deps.podio?.length) piramide.setPodio(deps.podio);
+  if (deps.axolotitos?.length) piramide.setAxolotitos(deps.axolotitos);
+  markAreaHotspots(piramide, "piramide");
+
+  // Raíz
+  const rootGroup = new THREE.Group();
+  rootGroup.add(piramide.group);
+
+  const hotspots: THREE.Object3D[] = [...piramide.hotspots];
+  const billboards: THREE.Object3D[] = [...(piramide.billboards ?? [])];
+  const animations: SceneAnimation[] = [];
+  // Animaciones de Pirámide
+  animations.push(...piramide.animations);
+
+  const stallFocus: Record<string, StallFocus> = buildAreaFoci();
+  // Copiar stallFocus de la Pirámide con offset
+  copyFoci(piramide.stallFocus, AREA_OFFSET.piramide, stallFocus);
+
+  let santuario: (World3DScene & {
+    setAxolotitos(d: AxolotitoData[]): void;
+    setAmigos(d: AmigoData[]): void;
+    setCaveStatus(d: CaveStatusData): void;
+    setDecoraciones(d: DecoracionesData): void;
+    toggleActionBubbles?(id: string): void;
+  }) | null = null;
+
+  let tianguis: (World3DScene & {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setStoreItems(items: any[]): void;
+    setShopActive(stallId: string, active: boolean): void;
+  }) | null = null;
+
+  // Carga diferida de Santuario y Tianguis
+  const loadRest = async () => {
+    // Santuario
+    const { buildSantuarioScene3D } = await import("./SantuarioScene3D");
+    santuario = buildSantuarioScene3D() as typeof santuario;
+    santuario!.group.position.x = AREA_OFFSET.santuario;
+    if (deps.caveStatus) santuario!.setCaveStatus(deps.caveStatus);
+    if (deps.decoraciones) santuario!.setDecoraciones(deps.decoraciones);
+    santuario!.setAxolotitos(deps.axolotitos ?? []);
+    santuario!.setAmigos(deps.amigos ?? []);
+    markAreaHotspots(santuario!, "santuario");
+    santuario!.group.visible = areaVisible.santuario;
+    rootGroup.add(santuario!.group);
+    for (const h of santuario!.hotspots) hotspots.push(h);
+    for (const b of santuario!.billboards ?? []) billboards.push(b);
+    copyFoci(santuario!.stallFocus, AREA_OFFSET.santuario, stallFocus);
+    animations.push(...santuario!.animations);
+
+    // Tianguis
+    const { buildTianguisScene3D } = await import("./TianguisScene3D");
+    const visitantes = (deps.axolotitos ?? [])
+      .filter((a) => !a.isEgg)
+      .slice(0, 4)
+      .map((a) => ({
+        skinColor: a.skinColor,
+        seed: [...a.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7),
+      }));
+    tianguis = buildTianguisScene3D({ visitantes }) as typeof tianguis;
+    tianguis!.group.position.x = AREA_OFFSET.tianguis;
+    if (deps.storeItems?.length) tianguis!.setStoreItems(deps.storeItems);
+    markAreaHotspots(tianguis!, "tianguis");
+    tianguis!.group.visible = areaVisible.tianguis;
+    rootGroup.add(tianguis!.group);
+    for (const h of tianguis!.hotspots) hotspots.push(h);
+    for (const b of tianguis!.billboards ?? []) billboards.push(b);
+    copyFoci(tianguis!.stallFocus, AREA_OFFSET.tianguis, stallFocus);
+    animations.push(...tianguis!.animations);
+  };
+
+  if (typeof requestIdleCallback !== "undefined") {
+    requestIdleCallback(() => { void loadRest(); });
+  } else {
+    setTimeout(() => { void loadRest(); }, 0);
+  }
+
+  // En tier ligera: visibilidad adaptativa por área (santuario/tianguis se aplica en loadRest)
+  const areaVisible: Record<AreaId, boolean> = {
+    santuario: !isLigera,
+    piramide: true,
+    tianguis: !isLigera,
+  };
+
+  function setAreaVisible(area: AreaId, visible: boolean) {
+    areaVisible[area] = visible;
+    if (area === "piramide") piramide.group.visible = visible;
+    if (area === "santuario" && santuario) santuario.group.visible = visible;
+    if (area === "tianguis" && tianguis) tianguis.group.visible = visible;
+  }
+
+  const handle: WorldScene3DHandle = {
+    group: rootGroup,
+    get hotspots() { return hotspots; },
+    get billboards() { return billboards; },
+    get animations() { return animations; },
+    stallFocus,
+
+    setAreaVisible,
+
+    setAxolotitos(data) {
+      piramide.setAxolotitos(data);
+      santuario?.setAxolotitos(data);
+    },
+    setPodio(data) { piramide.setPodio(data); },
+    setAmigos(amigos) { santuario?.setAmigos(amigos); },
+    setCaveStatus(status) { santuario?.setCaveStatus(status); },
+    setDecoraciones(data) { santuario?.setDecoraciones(data); },
+    setStoreItems(items) {
+      if (tianguis) tianguis.setStoreItems(items);
+    },
+    setShopActive(stallId, active) {
+      if (tianguis) tianguis.setShopActive(stallId, active);
+    },
+    toggleActionBubbles(friendId) {
+      santuario?.toggleActionBubbles?.(friendId);
+    },
+    dispose() {
+      piramide.dispose();
+      santuario?.dispose();
+      tianguis?.dispose();
+    },
+  };
+
+  return handle;
+}
+
+/** Construye los stallFocus de las 3 áreas (clave "area:X"). */
+function buildAreaFoci(): Record<string, StallFocus> {
+  const foci: Record<string, StallFocus> = {};
+  for (const [area, offsetX] of Object.entries(AREA_OFFSET) as [AreaId, number][]) {
+    foci[`area:${area}`] = { x: offsetX, z: AREA_HOME_Z, zoom: AREA_ZOOM };
+  }
+  return foci;
+}
+
+/**
+ * Copia los stallFocus de una sub-escena al mapa global,
+ * desplazando x por el offset de la escena.
+ */
+function copyFoci(
+  src: Record<string, StallFocus>,
+  offsetX: number,
+  dst: Record<string, StallFocus>,
+): void {
+  for (const [key, f] of Object.entries(src)) {
+    dst[key] = { x: f.x + offsetX, z: f.z, zoom: f.zoom };
+  }
+}
+
+/**
+ * Marca los objetos de una sub-escena que solo tienen userData.stallId
+ * con un userData.action = { kind:"area", area } para que el motor
+ * pueda resolver la acción aun si legacyParse falla.
+ * Los objetos con stallId propio se dejan intactos (legacyParse los resuelve).
+ */
+function markAreaHotspots(
+  scene: World3DScene,
+  _area: AreaId,
+
+): void {
+  // Marcar el grupo raíz de la escena para que un tap en espacio vacío
+  // de esa área devuelva al home del área.
+  mark(scene.group, { kind: "area", area: _area as AreaId });
+}

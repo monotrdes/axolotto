@@ -4,6 +4,7 @@ import { API_BASE } from "@/lib/api";
 import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 import type { AmigoData } from "@/services/mapBackendAxolotito";
 import type { LegacyPayload, LegacyTab, WorldAction, WorldState } from "@/state/worldState";
+import type { HotspotAction } from "@/components/world3d/hotspots";
 
 export interface RouterCtx {
   state: WorldState;
@@ -13,16 +14,14 @@ export interface RouterCtx {
   token: string;
   amigos: AmigoData[];
   abrirHosting: (inviteNickname: string | null) => void;
-  /** commerce.fixed_item_shop && commerce.purchased_random_rewards */
   shopEnabled: boolean;
 }
 
 /**
- * Único punto donde un hotspot del diorama se convierte en estado/API.
- * ponytail: F0 sigue recibiendo el stallId string de las escenas; en F1 pasa
- * a HotspotAction tipado y este switch se reescribe sobre `action.kind`.
+ * Único punto donde un HotspotAction del diorama se convierte en estado/API.
+ * Switch exhaustivo por action.kind.
  */
-export function routeStall(stallType: string, ctx: RouterCtx): void {
+export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
   const { state, dispatch, toast, canvas } = ctx;
   const legacy = (tab: LegacyTab, payload?: LegacyPayload) =>
     dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab, payload } });
@@ -32,78 +31,125 @@ export function routeStall(stallType: string, ctx: RouterCtx): void {
     return;
   }
 
-  if (stallType.startsWith("decor:")) {
-    dispatch({ type: "OPEN_SHEET", sheet: { kind: "decor", slotId: stallType.slice("decor:".length) } });
-    return;
-  }
+  switch (action.kind) {
+    case "empty":
+      return;
 
-  if (stallType.startsWith("nido-")) {
-    const [kind, id] = stallType.split(":");
-    if (kind === "nido-bloqueado") {
-      toast.info("Tienes un webito esperando nido — expande tu cenote ⛏️");
-      legacy("santuario");
+    case "area":
+      canvas?.focus("area:" + action.area);
+      return;
+
+    case "spot":
+      canvas?.focus(action.id);
+      return;
+
+    case "stall": {
+      if (action.id !== "booster") canvas?.setShopActive?.("booster", false);
+      if (action.id !== "adopcion") canvas?.setShopActive?.("adopcion", false);
+
+      switch (action.id) {
+        case "fountain":
+          canvas?.focus("fountain");
+          dispatch({ type: "OPEN_SHEET", sheet: { kind: "mp-checkout" } });
+          return;
+        case "booster":
+          if (!ctx.shopEnabled) { toast.info("Las recompensas aleatorias compradas están deshabilitadas."); return; }
+          canvas?.focus("booster");
+          canvas?.setShopActive?.("booster", true);
+          return;
+        case "adopcion":
+          if (!ctx.shopEnabled) { toast.info("La tienda de artículos de precio fijo está deshabilitada."); return; }
+          canvas?.focus("adopcion");
+          canvas?.setShopActive?.("adopcion", true);
+          return;
+        case "forja":
+        case "reciclon":
+          canvas?.focus("forja");
+          legacy("tienda", { storeSection: "reciclon" });
+          return;
+        case "p2p":
+          canvas?.focus("p2p");
+          legacy("tienda", { storeSection: "market" });
+          return;
+        default: {
+          // exhaustive check: all stall ids handled above
+          return;
+        }
+      }
+    }
+
+    case "buy-booster":
+      legacy("tienda", { storeSection: "official", storeDrawer: "sobres" });
+      return;
+
+    case "buy-egg":
+      legacy("tienda", { storeSection: "official", storeDrawer: "webitos" });
+      return;
+
+    case "nest": {
+      if (action.state === "locked") {
+        toast.info("Tienes un webito esperando nido — expande tu cenote ⛏️");
+        legacy("santuario");
+        return;
+      }
+      const slot: LegacyPayload["slot"] =
+        action.state === "empty" ? { type: "empty" }
+        : action.state === "egg" && action.id != null ? { type: "egg", id: action.id }
+        : action.state === "axo" && action.id != null ? { type: "axo", id: action.id }
+        : null;
+      legacy("santuario", { slot });
       return;
     }
-    const slot: LegacyPayload["slot"] =
-      kind === "nido-vacio" ? { type: "empty" }
-      : kind === "nido-huevo" && id ? { type: "egg", id: Number(id) }
-      : kind === "nido-axo" && id ? { type: "axo", id: Number(id) }
-      : null;
-    legacy("santuario", { slot });
-    return;
-  }
 
-  // Cerrar la tienda 3D activa salvo que el tap sea dentro de ella.
-  if (stallType !== "booster" && !stallType.startsWith("buy-booster:")) canvas?.setShopActive?.("booster", false);
-  if (stallType !== "adopcion" && !stallType.startsWith("buy-egg:")) canvas?.setShopActive?.("adopcion", false);
+    case "decor":
+      dispatch({ type: "OPEN_SHEET", sheet: { kind: "decor", slotId: action.slotId } });
+      return;
 
-  if (stallType === "mesa-amigos") { ctx.abrirHosting(null); return; }
+    case "mesa":
+      ctx.abrirHosting(null);
+      return;
 
-  if (stallType.startsWith("amigo-")) {
-    const [accion, amigoId] = stallType.split(":");
-    if (!amigoId) return;
-    if (accion === "amigo-like") {
-      axios
-        .post(`${API_BASE}/social/like/${amigoId}`, null, { headers: { Authorization: `Bearer ${ctx.token}` } })
-        .then((res) => toast.ok(res.data?.message || "❤️ Like enviado"))
-        .catch((e) => toast.error(e.response?.data?.detail || "Error al dar like"));
+    case "friend": {
+      const { friendId, op } = action;
+      if (!friendId) return;
+      if (op === "like") {
+        axios
+          .post(`${API_BASE}/social/like/${friendId}`, null, { headers: { Authorization: `Bearer ${ctx.token}` } })
+          .then((res) => toast.ok((res.data as { message?: string })?.message || "Like enviado"))
+          .catch((e: { response?: { data?: { detail?: string } } }) =>
+            toast.error(e.response?.data?.detail || "Error al dar like"));
+        return;
+      }
+      if (op === "visit") { legacy("amigos", { visitFriendId: friendId }); return; }
+      const amigo = ctx.amigos.find((a) => a.id === friendId);
+      ctx.abrirHosting(amigo?.nickname ?? null);
       return;
     }
-    if (accion === "amigo-visita") { legacy("amigos", { visitFriendId: amigoId }); return; }
-    const amigo = ctx.amigos.find((a) => a.id === amigoId);
-    ctx.abrirHosting(amigo?.nickname ?? null);
-    return;
+
+    case "basket":
+      legacy("amigos");
+      return;
+
+    case "podium":
+      legacy("rankings");
+      return;
+
+    case "gashapon":
+      legacy("gashapon");
+      return;
+
+    case "salas":
+      legacy("jugar");
+      return;
+
+    case "bubble-close":
+      return;
+
+    default: {
+      const _exhaustive: never = action;
+      void _exhaustive;
+    }
   }
-
-  switch (stallType) {
-    case "canasta-amigos": legacy("amigos"); return;
-    case "podio": legacy("rankings"); return;
-    case "gashapon": legacy("gashapon"); return;
-    case "salas": legacy("jugar"); return;
-    case "fountain":
-      canvas?.focusStall?.("fountain");
-      dispatch({ type: "OPEN_SHEET", sheet: { kind: "mp-checkout" } });
-      return;
-    case "booster":
-      if (!ctx.shopEnabled) { toast.info("Las recompensas aleatorias compradas están deshabilitadas."); return; }
-      canvas?.focusStall?.("booster");
-      canvas?.setShopActive?.("booster", true);
-      return;
-    case "adopcion":
-      if (!ctx.shopEnabled) { toast.info("La tienda de artículos de precio fijo está deshabilitada."); return; }
-      canvas?.focusStall?.("adopcion");
-      canvas?.setShopActive?.("adopcion", true);
-      return;
-    case "reset-focus":
-      return;
-  }
-
-  // Sobres y huevos del diorama abren el drawer con odds + hold (nunca compra directa).
-  if (stallType.startsWith("buy-booster:")) { legacy("tienda", { storeSection: "official", storeDrawer: "sobres" }); return; }
-  if (stallType.startsWith("buy-egg:")) { legacy("tienda", { storeSection: "official", storeDrawer: "webitos" }); return; }
-
-  canvas?.focusStall?.(stallType);
-  legacy("tienda", { storeSection: stallType === "forja" ? "reciclon" : stallType === "p2p" ? "market" : "official" });
 }
 
 /** Navegación legacy que emiten los paneles viejos vía cambiarTab(tab: string). */
@@ -117,7 +163,7 @@ export function routeLegacyTab(tab: string, dispatch: Dispatch<WorldAction>): vo
     case "criadero": case "axolotitos": case "santuario": open("santuario"); return;
     case "banco": dispatch({ type: "OPEN_SHEET", sheet: { kind: "mp-checkout" } }); return;
     case "tienda": case "jugar": case "rankings": case "amigos": case "gashapon": case "gana":
-      open(tab); return;
+      open(tab as LegacyTab); return;
     default:
       console.warn("routeLegacyTab: destino desconocido", tab);
   }

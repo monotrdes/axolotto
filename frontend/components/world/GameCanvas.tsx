@@ -2,130 +2,100 @@
 import React, { forwardRef, useImperativeHandle, useRef, useEffect } from "react";
 import type { AxolotitoData } from "@/types/axolotito";
 import type { AmigoData } from "@/services/mapBackendAxolotito";
-import type { CaveStatusData, DecoracionesData } from "./zones/santuario/santuarioTypes";
-import PaperCurtain, { type PaperCurtainHandle } from "@/components/play/PaperCurtain";
-import type { ThreeWorldEngine, World3DScene } from "@/components/world3d/ThreeWorldEngine";
+import type { CaveStatusData, DecoracionesData } from "@/types/santuario";
+import type { ThreeWorldEngine } from "@/components/world3d/ThreeWorldEngine";
+import type { WorldScene3DHandle } from "@/components/world3d/WorldScene3D";
+import type { HotspotAction } from "@/components/world3d/hotspots";
+import type * as THREE from "three";
 
 /**
- * Mundo-diorama 3D de papel (three.js). Reemplaza por completo al motor Pixi
- * legacy. Cada macrozona (santuario, tianguis, piramide) es una escena 3D
- * construida bajo demanda con cortina de papel entre transiciones.
+ * Mundo-diorama 3D continuo (F1). Las 3 macrozonas conviven en un solo
+ * diorama; la cámara se desplaza entre ellas vía focus("area:*").
+ * Sin cortina de papel ni clearScene entre zonas.
  */
 
 export interface GameCanvasHandle {
   setAxolotitos(data: AxolotitoData[]): void;
-  navigateToZone(zoneId: string): void;
-  focusStall(stallId: string): void;
-  resetFocus(): void;
   setPodio?(data: AxolotitoData[]): void;
   setAmigos?(amigos: AmigoData[]): void;
   setCaveStatus?(status: CaveStatusData): void;
   setDecoraciones?(data: DecoracionesData): void;
   setLunarPhase?(phase: number): void;
-  playMeltAnimation?(): void;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setStoreItems?(items: any[]): void;
   setShopActive?(stallId: string, active: boolean): void;
+  /** Navega a un stallFocus ("area:santuario" | "area:piramide" | "area:tianguis" | stallId). */
+  focus(key: string): void;
+  focusObject?(obj: THREE.Object3D, zoom: number): void;
+  resetFocus(): void;
+  engine(): ThreeWorldEngine | null;
 }
 
 interface GameCanvasProps {
   onReady?: (app: null, scene: null) => void;
-  onStallClick?: (stallType: string) => void;
-  initialZone?: string;
-}
-
-/** Mapea un id de zona legacy a su macrozona 3D. */
-function zoneToMacro(zoneId: string): string {
-  switch (zoneId) {
-    case "nido": case "santuario": case "criadero": case "axolotitos":
-      return "santuario";
-    case "tianguis": case "tienda":
-      return "tianguis";
-    case "piramide": case "rankings": case "capsulas": case "gashapon":
-    case "sala": case "salas": case "jugar":
-      return "piramide";
-    default:
-      return "tianguis";
-  }
+  onHotspot?: (action: HotspotAction) => void;
 }
 
 const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCanvas(
-  {
-    onReady,
-    onStallClick,
-    initialZone = "tianguis",
-  },
+  { onReady, onHotspot },
   ref,
 ) {
   const host3dRef = useRef<HTMLDivElement>(null);
-  const curtainRef = useRef<PaperCurtainHandle>(null);
   const engine3dRef = useRef<ThreeWorldEngine | null>(null);
-  const scene3dRef = useRef<World3DScene | null>(null);
+  const scene3dRef = useRef<WorldScene3DHandle | null>(null);
   const axolotitosRef = useRef<AxolotitoData[]>([]);
   const podioRef = useRef<AxolotitoData[]>([]);
   const amigosRef = useRef<AmigoData[]>([]);
   const caveStatusRef = useRef<CaveStatusData | null>(null);
   const decoracionesRef = useRef<DecoracionesData | null>(null);
-  const onStallClickRef = useRef(onStallClick);
-  onStallClickRef.current = onStallClick;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const storeItemsRef = useRef<any[]>([]);
+  const onHotspotRef = useRef(onHotspot);
+  onHotspotRef.current = onHotspot;
 
   useImperativeHandle(ref, () => ({
-    setAxolotitos(data: AxolotitoData[]) {
+    setAxolotitos(data) {
       axolotitosRef.current = data;
-      if (scene3dRef.current && "setAxolotitos" in scene3dRef.current) {
-        (scene3dRef.current as any).setAxolotitos(data);
-      }
+      scene3dRef.current?.setAxolotitos(data);
     },
-    setCaveStatus(status: CaveStatusData) {
+    setCaveStatus(status) {
       caveStatusRef.current = status;
-      if (scene3dRef.current && "setCaveStatus" in scene3dRef.current) {
-        (scene3dRef.current as any).setCaveStatus(status);
-      }
+      scene3dRef.current?.setCaveStatus?.(status);
     },
-    setDecoraciones(data: DecoracionesData) {
+    setDecoraciones(data) {
       decoracionesRef.current = data;
-      if (scene3dRef.current && "setDecoraciones" in scene3dRef.current) {
-        (scene3dRef.current as any).setDecoraciones(data);
-      }
+      scene3dRef.current?.setDecoraciones?.(data);
     },
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     setLunarPhase(_phase: number) {
-      // TODO: implementar tinte lunar en escenas 3D
+      // TODO: tinte lunar en escenas 3D
     },
-    navigateToZone(zoneId: string) {
-      const macro = zoneToMacro(zoneId);
-      void navigateToMacro(macro);
+    setPodio(data) {
+      podioRef.current = data;
+      scene3dRef.current?.setPodio?.(data);
     },
-    focusStall(stallId: string) {
-      engine3dRef.current?.focusStall(stallId);
+    setAmigos(amigos) {
+      amigosRef.current = amigos;
+      scene3dRef.current?.setAmigos?.(amigos);
+    },
+    setStoreItems(items) {
+      storeItemsRef.current = items;
+      scene3dRef.current?.setStoreItems?.(items);
+    },
+    setShopActive(stallId, active) {
+      scene3dRef.current?.setShopActive?.(stallId, active);
+    },
+    focus(key) {
+      engine3dRef.current?.focusStall(key);
+    },
+    focusObject(obj, zoom) {
+      engine3dRef.current?.focusObject(obj, zoom);
     },
     resetFocus() {
       engine3dRef.current?.resetFocus();
     },
-    setPodio(data: AxolotitoData[]) {
-      podioRef.current = data;
-      if (scene3dRef.current && "setPodio" in scene3dRef.current) {
-        (scene3dRef.current as any).setPodio(data);
-      }
-    },
-    setAmigos(amigos: AmigoData[]) {
-      amigosRef.current = amigos;
-      if (scene3dRef.current && "setAmigos" in scene3dRef.current) {
-        (scene3dRef.current as any).setAmigos(amigos);
-      }
-    },
-    playMeltAnimation() {
-      scene3dRef.current?.playMelt?.();
-    },
-    setStoreItems(items: any[]) {
-      storeItemsRef.current = items;
-      if (scene3dRef.current && "setStoreItems" in scene3dRef.current) {
-        (scene3dRef.current as any).setStoreItems(items);
-      }
-    },
-    setShopActive(stallId: string, active: boolean) {
-      if (scene3dRef.current && scene3dRef.current.setShopActive) {
-        scene3dRef.current.setShopActive(stallId, active);
-      }
+    engine() {
+      return engine3dRef.current;
     },
   }));
 
@@ -133,73 +103,6 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
   useEffect(() => {
     onReady?.(null, null);
   }, [onReady]);
-
-  /** Construye una escena 3D para la macrozona dada y la monta en el motor. */
-  const buildSceneForMacro = async (macro: string): Promise<World3DScene> => {
-    const { configurePaperStyle } = await import("@/components/world3d/paperPrimitives");
-    configurePaperStyle({ grain: engine3dRef.current!.quality !== "ligera" });
-
-    if (macro === "tianguis") {
-      const { buildTianguisScene3D } = await import("@/components/world3d/TianguisScene3D");
-      const visitantes = axolotitosRef.current
-        .filter((a) => !a.isEgg)
-        .slice(0, 4)
-        .map((a) => ({
-          skinColor: a.skinColor,
-          seed: [...a.id].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 9973, 7),
-        }));
-      const scene3d = buildTianguisScene3D({ visitantes });
-      scene3d.group.userData = { macro: "tianguis" };
-      if (storeItemsRef.current.length > 0 && scene3d.setStoreItems) {
-        scene3d.setStoreItems(storeItemsRef.current);
-      }
-      return scene3d;
-    }
-
-    if (macro === "santuario") {
-      const { buildSantuarioScene3D } = await import("@/components/world3d/SantuarioScene3D");
-      const scene3d = buildSantuarioScene3D();
-      scene3d.group.userData = { macro: "santuario" };
-
-      if (caveStatusRef.current) scene3d.setCaveStatus(caveStatusRef.current);
-      if (decoracionesRef.current) scene3d.setDecoraciones(decoracionesRef.current);
-      scene3d.setAxolotitos(axolotitosRef.current);
-      scene3d.setAmigos(amigosRef.current);
-
-      return scene3d;
-    }
-
-    // piramide (y fallback)
-    const { buildPiramideScene3D } = await import("@/components/world3d/PiramideScene3D");
-    const scene3d = buildPiramideScene3D();
-    scene3d.group.userData = { macro: "piramide" };
-
-    scene3d.setPodio(podioRef.current);
-    scene3d.setAxolotitos(axolotitosRef.current);
-
-    return scene3d;
-  };
-
-  /** Navega a una macrozona con cortina de papel. */
-  const navigateToMacro = async (macro: string) => {
-    const current = scene3dRef.current?.group.userData?.macro as string | undefined;
-    if (current === macro) return;
-
-    const curtain = curtainRef.current;
-    if (!curtain) {
-      // Sin cortina (primera carga): construir y montar directo.
-      const scene3d = await buildSceneForMacro(macro);
-      scene3dRef.current = scene3d;
-      engine3dRef.current?.setScene(scene3d);
-      return;
-    }
-
-    await curtain.cover();
-    const scene3d = await buildSceneForMacro(macro);
-    scene3dRef.current = scene3d;
-    engine3dRef.current?.setScene(scene3d);
-    await curtain.reveal();
-  };
 
   // Montaje del motor 3D (única vez).
   useEffect(() => {
@@ -211,24 +114,34 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
       if (cancelled || !host3dRef.current) return;
 
       const engine = ThreeWorldEngine.create(host3dRef.current);
-      engine.onHotspot = (stallId) => {
-        if (stallId.startsWith("trajinera:")) {
-          const friendId = stallId.slice("trajinera:".length);
-          if (scene3dRef.current && "toggleActionBubbles" in scene3dRef.current) {
-            (scene3dRef.current as any).toggleActionBubbles(friendId);
-          }
-          return;
-        }
-        onStallClickRef.current?.(stallId);
-      };
-
       engine3dRef.current = engine;
 
-      // Construir escena inicial.
-      const initialMacro = zoneToMacro(initialZone);
-      const scene3d = await buildSceneForMacro(initialMacro);
-      scene3dRef.current = scene3d;
-      engine.setScene(scene3d);
+      engine.onHotspot = (action) => {
+        // Trajinera (amigo sin op) → menú radial in-world en Santuario
+        if (action.kind === "friend" && !action.op) {
+          scene3dRef.current?.toggleActionBubbles?.(action.friendId);
+          return;
+        }
+        onHotspotRef.current?.(action);
+      };
+
+      const { buildWorldScene3D } = await import("@/components/world3d/WorldScene3D");
+      if (cancelled) return;
+
+      const scene = await buildWorldScene3D({
+        axolotitos: axolotitosRef.current,
+        amigos: amigosRef.current,
+        caveStatus: caveStatusRef.current,
+        decoraciones: decoracionesRef.current,
+        podio: podioRef.current,
+        storeItems: storeItemsRef.current,
+        qualityTier: engine.quality,
+      });
+
+      if (cancelled) { scene.dispose(); return; }
+
+      scene3dRef.current = scene;
+      engine.setScene(scene);
     })().catch((err) => {
       console.error("GameCanvas: error inicializando el motor 3D", err);
     });
@@ -239,60 +152,55 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
       engine3dRef.current?.destroy();
       engine3dRef.current = null;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <>
-      <div ref={host3dRef} className="fixed inset-0 z-0" aria-hidden>
-        {/* Viñeta del diorama */}
-        <div
-          className="pointer-events-none absolute inset-0 z-10"
-          style={{
-            background:
-              "radial-gradient(ellipse 105% 88% at 50% 42%, transparent 58%, rgba(16, 8, 36, 0.55) 100%)",
-          }}
-        />
+    <div ref={host3dRef} className="fixed inset-0 z-0" aria-hidden>
+      {/* Viñeta del diorama */}
+      <div
+        className="pointer-events-none absolute inset-0 z-10"
+        style={{
+          background:
+            "radial-gradient(ellipse 105% 88% at 50% 42%, transparent 58%, rgba(16, 8, 36, 0.55) 100%)",
+        }}
+      />
 
-        {/* CSS animations */}
-        <style>{`
-          @keyframes sway {
-            0% { transform: rotate(-3deg); }
-            100% { transform: rotate(3deg); }
-          }
-        `}</style>
+      <style>{`
+        @keyframes sway {
+          0% { transform: rotate(-3deg); }
+          100% { transform: rotate(3deg); }
+        }
+      `}</style>
 
-        {/* Guirnalda de Papel Picado (Top Border) */}
-        <div className="absolute top-0 left-0 right-0 z-20 pointer-events-none flex justify-center gap-0.5 overflow-hidden h-20 px-2 select-none">
-          {Array.from({ length: 24 }).map((_, i) => {
-            const colors = ["#e04a7a", "#2fb8b0", "#e8893a", "#f2c23e", "#f08aac", "#6cc06a"];
-            const color = colors[i % colors.length];
-            const delay = (i * 0.12).toFixed(2);
-            return (
-              <svg
-                key={i}
-                width="54"
-                height="68"
-                viewBox="0 0 60 76"
-                className="flex-shrink-0 drop-shadow-sm"
-                style={{
-                  fill: color,
-                  transformOrigin: "top center",
-                  animation: "sway 2.5s ease-in-out infinite alternate",
-                  animationDelay: `${delay}s`,
-                }}
-              >
-                <path
-                  d="M 0 8 H 60 V 68 L 50 58 L 40 68 L 30 58 L 20 68 L 10 58 L 0 68 Z M 30 20 L 42 32 L 30 44 L 18 32 Z M 15 16 L 19 20 L 15 24 L 11 20 Z M 45 16 L 49 20 L 45 24 L 41 20 Z M 15 42 L 19 46 L 15 50 L 11 46 Z M 45 42 L 49 46 L 45 50 L 41 46 Z"
-                  fillRule="evenodd"
-                />
-              </svg>
-            );
-          })}
-        </div>
+      {/* Guirnalda de Papel Picado */}
+      <div className="absolute top-0 left-0 right-0 z-20 pointer-events-none flex justify-center gap-0.5 overflow-hidden h-20 px-2 select-none">
+        {Array.from({ length: 24 }).map((_, i) => {
+          const colors = ["#e04a7a", "#2fb8b0", "#e8893a", "#f2c23e", "#f08aac", "#6cc06a"];
+          const color = colors[i % colors.length];
+          const delay = (i * 0.12).toFixed(2);
+          return (
+            <svg
+              key={i}
+              width="54"
+              height="68"
+              viewBox="0 0 60 76"
+              className="flex-shrink-0 drop-shadow-sm"
+              style={{
+                fill: color,
+                transformOrigin: "top center",
+                animation: "sway 2.5s ease-in-out infinite alternate",
+                animationDelay: `${delay}s`,
+              }}
+            >
+              <path
+                d="M 0 8 H 60 V 68 L 50 58 L 40 68 L 30 58 L 20 68 L 10 58 L 0 68 Z M 30 20 L 42 32 L 30 44 L 18 32 Z M 15 16 L 19 20 L 15 24 L 11 20 Z M 45 16 L 49 20 L 45 24 L 41 20 Z M 15 42 L 19 46 L 15 50 L 11 46 Z M 45 42 L 49 46 L 45 50 L 41 46 Z"
+                fillRule="evenodd"
+              />
+            </svg>
+          );
+        })}
       </div>
-      <PaperCurtain ref={curtainRef} />
-    </>
+    </div>
   );
 });
 

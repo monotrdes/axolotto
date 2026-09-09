@@ -58,40 +58,7 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-/* ========== PAPER CURTAIN (transición entre macrozonas, plan task-84 §3.2) ========== */
-
-.paper-curtain {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  pointer-events: none;
-}
-
-.paper-curtain-strip {
-  flex: 1;
-  transform: translateY(-103%);
-  transition: transform 0.3s cubic-bezier(0.4, 0, 0.6, 1);
-  /* borde inferior de papel picado (zigzag) */
-  clip-path: polygon(
-    0 0, 100% 0, 100% 96%,
-    87% 100%, 75% 96%, 62% 100%, 50% 96%, 37% 100%, 25% 96%, 12% 100%, 0 96%
-  );
-}
-
-.paper-curtain.covered .paper-curtain-strip {
-  transform: translateY(0);
-}
-
-.paper-curtain-strip:nth-child(5n + 1) { background: var(--papel-bugambilia); }
-.paper-curtain-strip:nth-child(5n + 2) { background: var(--papel-cempasuchil); }
-.paper-curtain-strip:nth-child(5n + 3) { background: var(--papel-turquesa); }
-.paper-curtain-strip:nth-child(5n + 4) { background: var(--papel-terracota); }
-.paper-curtain-strip:nth-child(5n + 5) { background: var(--papel-hoja); }
-
-@media (prefers-reduced-motion: reduce) {
-  .paper-curtain-strip { transition-duration: 0.01s; transition-delay: 0s !important; }
-}
+/* PAPER CURTAIN eliminada en F1 — diorama continuo sin cortina */
 
 /* ========== WORLD BACKGROUND ========== */
 
