@@ -1,5 +1,6 @@
 import { API_BASE } from "@/lib/api";
 import { useState, useEffect, useMemo } from 'react';
+import { useSession } from '@/context/SessionContext';
 import { X, Shuffle, Sparkles, Save, Undo2, Plus, Trash2, ShoppingCart } from 'lucide-react';
 import axios from 'axios';
 import LoteriaCard from '@/components/ui/LoteriaCard';
@@ -75,6 +76,7 @@ function BoardGrid({ grid, pickedCard, pickedFromGridIdx, onTap, slotSize, gap =
 
 /* ─── Componente principal ───────────────────────────────────── */
 export default function BoardEditor({ userId, token, boardToEdit = null, onClose, onSaved, cambiarTab }: BoardEditorProps) {
+  const session = useSession();
   const [boardName, setBoardName] = useState(boardToEdit ? boardToEdit.name : 'Mi Tabla Lotería');
   const [grid, setGrid] = useState<(any|null)[]>(Array(16).fill(null));
   const [history, setHistory] = useState<(any|null)[][]>([]);
@@ -507,7 +509,7 @@ export default function BoardEditor({ userId, token, boardToEdit = null, onClose
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/[0.08]" style={{ background:'rgba(255,255,255,0.04)' }}>
           <span className="text-[10px] font-black text-slate-500 tracking-widest uppercase">Saldo</span>
-          <span className="text-[13px] font-black italic text-amber-500">— FRJ</span>
+          <span className="text-[13px] font-black italic text-amber-500">{Math.floor(Number(session.balances?.frijolitos ?? 0))} FRJ</span>
         </div>
         {!canCompleteBoard ? (
           <button onClick={() => { onClose(); cambiarTab('tienda'); }}

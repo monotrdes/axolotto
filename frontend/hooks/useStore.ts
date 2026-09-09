@@ -266,49 +266,20 @@ export function useStore({ userId, token, recargarSaldos, cambiarTab }: UseStore
       try {
         const res = await storeService.buyItem(userId, itemId, moneda, token);
 
-        const { mensaje, tx_blockchain, tipo } = res;
+        const { mensaje, tx_blockchain } = res;
         const comprado =
           items.find((i: any) => i.id === res.item_id) ||
           items.find((i: any) => i.id === itemId);
         setItemComprado(comprado);
 
-        if (tipo === 'instant_open') {
-          let matched: any[] = [];
-          const nombresCartas = mensaje
-            .replace('¡Sobre abierto! Conseguiste: ', '')
-            .split(', ');
-          if (res.cards) {
-            matched = res.cards;
-          } else {
-            matched = nombresCartas.map((nombre: string) => {
-              const found = allCards.find(
-                (c) => c.name.toLowerCase().trim() === nombre.toLowerCase().trim(),
-              );
-              return (
-                found || {
-                  name: nombre.trim(),
-                  dynamic_rarity: 'Común',
-                  item_metadata: { numero_loteria: '?' },
-                }
-              );
-            });
-          }
-
-          unboxing.startUnboxing(matched, comprado, tx_blockchain || '');
-          recargarSaldos();
-          fetchItems();
-          fetchInventory();
-          fetchCaveNidos();
-        } else {
-          setMensajeAdopcion(mensaje);
-          unboxing.setTxHash(tx_blockchain || '');
-          setItemCompradoInventoryId(res.inventory_item_id || null);
-          setModalAdopcionAbierto(true);
-          recargarSaldos();
-          fetchItems();
-          fetchInventory();
-          fetchCaveNidos();
-        }
+        setMensajeAdopcion(mensaje);
+        unboxing.setTxHash(tx_blockchain || '');
+        setItemCompradoInventoryId(res.inventory_item_id || null);
+        setModalAdopcionAbierto(true);
+        recargarSaldos();
+        fetchItems();
+        fetchInventory();
+        fetchCaveNidos();
       } catch (error: any) {
         console.error('Error completo:', error);
         const detail = error.response?.data?.detail;
@@ -332,7 +303,7 @@ export function useStore({ userId, token, recargarSaldos, cambiarTab }: UseStore
         toast.error(`❌ ${errorMsg}`);
       }
     },
-    [userId, token, recargarSaldos, items, allCards, fetchItems, fetchInventory, fetchCaveNidos, unboxing, toast, totalEggsInInventory, totalAxolotitosHatched, maxNidos],
+    [userId, token, recargarSaldos, items, fetchItems, fetchInventory, fetchCaveNidos, unboxing, toast, totalEggsInInventory, totalAxolotitosHatched, maxNidos],
   );
 
   const expandCaveNido = useCallback(async () => {

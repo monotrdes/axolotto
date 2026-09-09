@@ -15,7 +15,7 @@ export default function BottomSheet({ open, onClose, children, title, accent }: 
   if (!open) return null;
 
   const content = (
-    <div className="fixed inset-0 z-50">
+    <div className="fixed inset-0 z-[var(--z-sheet)]">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/40 backdrop-blur-sm pointer-events-auto"

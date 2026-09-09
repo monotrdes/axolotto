@@ -171,7 +171,7 @@ export default function AxolottoStore({
         onCerrar={() => store.setModalAdopcionAbierto(false)}
         onIrAlInventario={() => {
           store.setModalAdopcionAbierto(false);
-          cambiarTab('inventario');
+          cambiarTab('mochila');
         }}
         onIrAlCriadero={() => {
           store.setModalAdopcionAbierto(false);

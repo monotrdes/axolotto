@@ -1,15 +1,4 @@
 // Types for play page
-export type TabId = 'tienda' | 'jugar' | 'mochila' | 'cartas' | 'tablas' | 'santuario' | 'criadero' | 'axolotitos' | 'rankings' | 'gashapon' | 'amigos' | 'gana';
-
-export interface ZoneTab {
-  id: TabId;
-  label: string;
-  emoji: string;
-  color: string;
-  glow: string;
-  zone: string;
-}
-
 export type OnboardingPhase =
   | "loading"
   | "intro"

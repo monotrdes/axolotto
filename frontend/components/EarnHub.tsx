@@ -2,14 +2,13 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { API_BASE } from "@/lib/api";
-import type { TabId } from "@/types/play";
 
 // ── Props ───────────────────────────────────────────────────────────────────
 interface EarnHubProps {
   token: string | null;
   userId: string;
   /** Switch the active panel tab and ensure the panel is visible */
-  onNavigate: (tab: TabId) => void;
+  onNavigate: (tab: string) => void;
 }
 
 // ── API shapes (loose — defensive access only) ──────────────────────────────

@@ -42,6 +42,10 @@
 }
 
 @theme inline {
+  --z-canvas: 0;
+  --z-hud: 10;
+  --z-sheet: 20;
+  --z-toast: 30;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);

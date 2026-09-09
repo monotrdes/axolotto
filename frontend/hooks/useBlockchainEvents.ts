@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
 import { formatUnits } from 'viem';
 import { publicClient, CONTRACT_ADDRESSES } from '@/lib/blockchain';
 import { FRIJOLITO_EVENTS, GAME_CONTROLLER_EVENTS, WEBITOS_EVENTS } from '@/lib/abis';
-import { useRealtime } from '@/context/RealtimeContext';
+import { useTabVisibility } from '@/hooks/useTabVisibility';
 
 type Callbacks = {
   onBalanceChange: (diffGal: number) => void;
@@ -20,7 +20,7 @@ export function useBlockchainEvents(
   const cbRef = useRef(callbacks);
   cbRef.current = callbacks;
 
-  const { enablePolling } = useRealtime();
+  const enablePolling = useTabVisibility();
 
   useEffect(() => {
     // Chain event watchers are off by default — only enabled when
