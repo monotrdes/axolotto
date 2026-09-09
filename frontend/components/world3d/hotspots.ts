@@ -39,11 +39,32 @@ export type HotspotAction =
   | { kind: "album" }
   | { kind: "album-page"; page: number }
   | { kind: "card"; cardId: number; inventoryId?: number }
-  | { kind: "board"; boardId: number }
+  | { kind: "board"; boardId: number; op?: "pick" | "unpick" | "noop" }
   | { kind: "board-new" }
   | { kind: "slot-unlock" }
   | { kind: "pack"; itemId: number }
-  | { kind: "staking" };
+  | { kind: "staking" }
+  // F4: Cenote de salas
+  | { kind: "axo"; axoId: string | number; op: "pick" }
+  | { kind: "axo-unavailable"; axoId: string | number; axoState: string }
+  | { kind: "mode-menu" }
+  | { kind: "room"; room: "rookie" | "champion" }
+  | { kind: "multiplier"; value: number }
+  | { kind: "hosted-room"; roomId: number; op: "join" }
+  | { kind: "lobby-self"; ready: boolean; roomId: number }
+  | { kind: "lobby-kick"; axolotitoId: number; roomId: number }
+  | { kind: "lobby-start"; roomId: number }
+  | { kind: "focus-mochila" }
+  | { kind: "play" }
+  // F4: acciones de burbujas internas del cenote
+  | { kind: "set-mode"; mode: "cpu" | "solo" | "multi-auto" | "multi-manual" | "hosted-host" }
+  | { kind: "lobby-toggle-ready"; ready: boolean; roomId: number }
+  | { kind: "lobby-leave"; roomId: number }
+  | { kind: "axo-feed"; axoId: string | number; food: "pellet" | "shrimp" }
+  | { kind: "axo-sleep"; axoId: string | number }
+  | { kind: "axo-wake"; axoId: string | number }
+  | { kind: "axo-settle"; axoId: string | number }
+  | { kind: "axo-recall"; axoId: string | number };
 
 /** Asigna la acción tipada al userData del objeto 3D. */
 export function mark(obj: THREE.Object3D, action: HotspotAction): void {

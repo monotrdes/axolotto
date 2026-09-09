@@ -36,6 +36,13 @@ export interface GameCanvasHandle {
   openAlbum?(page?: number): void;
   closeAlbum?(): void;
   setAlbumPage?(page: number): void;
+  /** F4: Cenote de salas */
+  setDraftMode?(on: boolean): void;
+  setDraft?(draft: import("@/state/worldState").PlayDraft): void;
+  setCenoteAxolotitos?(axos: import("@/types/axolotito").AxolotitoData[]): void;
+  setCenoteBoards?(boards: { id: number; name: string; card_ids: number[] }[]): void;
+  setCenoteRooms?(lobby: import("@/components/world3d/CenoteScene3D").LobbyRoom[], playerRooms: import("@/components/world3d/CenoteScene3D").LobbyRoom[]): void;
+  setLobbyState?(s: import("@/components/world3d/CenoteScene3D").LobbyState | null): void;
 }
 
 interface GameCanvasProps {
@@ -145,6 +152,12 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
     setAlbumPage(page) {
       scene3dRef.current?.setAlbumPage?.(page);
     },
+    setDraftMode(on) { scene3dRef.current?.setDraftMode?.(on); },
+    setDraft(draft) { scene3dRef.current?.setDraft?.(draft); },
+    setCenoteAxolotitos(axos) { scene3dRef.current?.setCenoteAxolotitos?.(axos); },
+    setCenoteBoards(boards) { scene3dRef.current?.setCenoteBoards?.(boards); },
+    setCenoteRooms(lobby, playerRooms) { scene3dRef.current?.setCenoteRooms?.(lobby, playerRooms); },
+    setLobbyState(s) { scene3dRef.current?.setLobbyState?.(s); },
   }));
 
   // Legacy contract — page.tsx espera onReady para setCanvasReady(true).

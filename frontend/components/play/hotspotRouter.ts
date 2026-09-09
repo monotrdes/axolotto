@@ -7,6 +7,8 @@ import type { LegacyPayload, LegacyTab, WorldAction, WorldState } from "@/state/
 import type { HotspotAction } from "@/components/world3d/hotspots";
 import * as storeService from "@/services/storeService";
 import type { WorldCardsCtx } from "./hotspotRouterTypes";
+import { draftReady, maxBoards } from "@/lib/playRules";
+import * as multiplayerService from "@/services/multiplayerService";
 
 export type { WorldCardsCtx };
 
@@ -25,9 +27,11 @@ export interface RouterCtx {
   storeItems: any[];
   refreshBalances: () => Promise<void>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  startUnboxing: (cards: any[], pack: any, tx: string) => void;
+  startUnboxing?: (cards: any[], pack: any, tx: string) => void;
   /** F3: refetch del inventario del petate y push al motor. */
   refreshInventory?: () => Promise<void>;
+  /** F4: capabilities.gameplay.paid_entries para deshabilitar modos de pago */
+  paidEntriesEnabled?: boolean;
 }
 
 /**
@@ -151,7 +155,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
                     worldCards.close();
                     try {
                       const opened = await storeService.openBooster(action.itemId, ctx.token);
-                      ctx.startUnboxing(opened?.cards ?? [], item, opened?.tx_blockchain ?? "");
+                      ctx.startUnboxing?.(opened?.cards ?? [], item, opened?.tx_blockchain ?? "");
                     } catch {
                       toast.error("Error al abrir el sobre");
                     }
@@ -374,7 +378,9 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
       return;
 
     case "salas":
-      legacy("jugar");
+      // F4: redirige al cenote diegético
+      dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "cenote" } });
+      canvas?.setDraftMode?.(true);
       return;
 
     case "bubble-close":
@@ -449,6 +455,23 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
 
     case "board": {
       const { boardId } = action;
+
+      // F4: draft mode pick/unpick
+      if (action.op === "pick" || action.op === "unpick") {
+        const cur = state.draft.boardIds;
+        const limit = maxBoards(state.draft.mode);
+        if (action.op === "pick") {
+          if (!cur.includes(boardId) && cur.length < limit) {
+            dispatch({ type: "DRAFT_SET", patch: { boardIds: [...cur, boardId] } });
+          } else if (!cur.includes(boardId)) {
+            toast.info(`Máximo ${limit} tablita(s) para este modo`);
+          }
+        } else {
+          dispatch({ type: "DRAFT_SET", patch: { boardIds: cur.filter((id) => id !== boardId) } });
+        }
+        return;
+      }
+
       const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
       if (!anchor) return;
 
@@ -659,7 +682,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
           try {
             const opened = await storeService.openBooster(itemId, ctx.token);
             await ctx.refreshInventory?.();
-            ctx.startUnboxing(opened?.cards ?? [], opened?.pack ?? {}, opened?.tx_blockchain ?? "");
+            ctx.startUnboxing?.(opened?.cards ?? [], opened?.pack ?? {}, opened?.tx_blockchain ?? "");
             worldCards.close();
           } catch {
             toast.error("Error al abrir el sobre");
@@ -699,10 +722,368 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
       return;
     }
 
+    // ── F4: Cenote de salas ────────────────────────────────────────────────────
+
+    case "play": {
+      const { state: s, dispatch: d } = ctx;
+      if (s.game) {
+        d({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "mesa-partida" } });
+        return;
+      }
+      const isCenote = s.focus.kind === "spot" && s.focus.id === "cenote";
+      if (!isCenote) {
+        d({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "cenote" } });
+        canvas?.setDraftMode?.(true);
+        return;
+      }
+      const msg = draftReady(s.draft);
+      if (msg) {
+        toast.info(msg);
+        return;
+      }
+      // Draft completo → confirmar y entrar
+      void _enterGame(ctx);
+      return;
+    }
+
+    case "axo": {
+      ctx.dispatch({ type: "DRAFT_SET", patch: { axoId: Number(action.axoId) } });
+      return;
+    }
+
+    case "axo-unavailable": {
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      const { axoId, axoState } = action;
+      const items: { icon: string; label: string; action: HotspotAction }[] = [
+        { icon: "🍖", label: "Alimentar", action: { kind: "axo-feed", axoId, food: "pellet" } as unknown as HotspotAction },
+      ];
+      if (axoState === "sleeping") {
+        items.push({ icon: "☀️", label: "Despertar", action: { kind: "axo-wake", axoId } as unknown as HotspotAction });
+      } else {
+        items.push({ icon: "💤", label: "Dormir", action: { kind: "axo-sleep", axoId } as unknown as HotspotAction });
+      }
+      if (axoState === "waiting_settlement") {
+        items.push({ icon: "⏳", label: "Liquidar", action: { kind: "axo-settle", axoId } as unknown as HotspotAction });
+      }
+      if (axoState === "playing") {
+        items.push({ icon: "↩", label: "Recuperar", action: { kind: "axo-recall", axoId } as unknown as HotspotAction });
+      }
+      eng.showBubbles(anchor, items, { yOffset: 0.8 });
+      return;
+    }
+
+    case "mode-menu": {
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      const paidOk = ctx.paidEntriesEnabled !== false;
+      eng.showBubbles(anchor, [
+        { icon: "🤖", label: "Contra CPU", action: { kind: "set-mode", mode: "cpu" } as unknown as HotspotAction },
+        { icon: "🎤", label: "En vivo", action: { kind: "set-mode", mode: "solo" } as unknown as HotspotAction, disabled: !paidOk },
+        { icon: "🎲", label: "Multi auto", action: { kind: "set-mode", mode: "multi-auto" } as unknown as HotspotAction, disabled: !paidOk },
+        { icon: "🕹️", label: "Multi manual", action: { kind: "set-mode", mode: "multi-manual" } as unknown as HotspotAction, disabled: !paidOk },
+        { icon: "🏠", label: "Hostear", action: { kind: "set-mode", mode: "hosted-host" } as unknown as HotspotAction, disabled: !paidOk },
+      ], { yOffset: 0.9 });
+      return;
+    }
+
+    case "room": {
+      ctx.dispatch({ type: "DRAFT_SET", patch: { room: action.room } });
+      return;
+    }
+
+    case "multiplier": {
+      ctx.dispatch({ type: "DRAFT_SET", patch: { multiplier: action.value } as Partial<import("@/state/worldState").PlayDraft> });
+      return;
+    }
+
+    case "hosted-room": {
+      const { roomId } = action;
+      const d = ctx.state.draft;
+      if (!d.axoId || d.boardIds.length === 0) {
+        toast.info("Elige tu Axolotito y tablita antes de unirte");
+        return;
+      }
+      if (!d.budget) {
+        ctx.dispatch({
+          type: "OPEN_SHEET",
+          sheet: {
+            kind: "budget",
+            onSubmit: (budget) => {
+              ctx.dispatch({ type: "DRAFT_SET", patch: { budget, hostedRoomId: roomId, mode: "hosted" } });
+              void _joinHostedRoom(ctx, roomId, budget);
+            },
+          },
+        });
+        return;
+      }
+      void _joinHostedRoom(ctx, roomId, d.budget);
+      return;
+    }
+
+    case "lobby-self": {
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      const { ready, roomId } = action;
+      eng.showBubbles(anchor, [
+        {
+          icon: ready ? "↩" : "✅",
+          label: ready ? "No listo" : "Listo",
+          action: { kind: "lobby-toggle-ready", ready, roomId } as unknown as HotspotAction,
+        },
+        { icon: "🚪", label: "Salir", action: { kind: "lobby-leave", roomId } as unknown as HotspotAction },
+      ]);
+      return;
+    }
+
+    case "lobby-kick": {
+      void (async () => {
+        try {
+          await multiplayerService.kick(ctx.token, action.roomId, action.axolotitoId);
+          toast.ok("Jugador expulsado");
+        } catch { toast.error("Error al expulsar"); }
+      })();
+      return;
+    }
+
+    case "lobby-start": {
+      void (async () => {
+        try {
+          await multiplayerService.startCountdown(ctx.token, action.roomId);
+          toast.ok("¡Cuenta regresiva iniciada!");
+        } catch { toast.error("Error al iniciar cuenta"); }
+      })();
+      return;
+    }
+
+    case "focus-mochila": {
+      ctx.dispatch({ type: "FOCUS", focus: { kind: "spot", area: "santuario", id: "mochila" } });
+      return;
+    }
+
+    case "set-mode": {
+      const modeMap: Record<string, import("@/state/worldState").PlayDraft["mode"]> = {
+        cpu: "cpu",
+        solo: "solo",
+        "multi-auto": "multi",
+        "multi-manual": "multi",
+        "hosted-host": "hosted",
+      };
+      const playModeMap: Record<string, import("@/state/worldState").PlayDraft["playMode"]> = {
+        "multi-auto": "auto",
+        "multi-manual": "manual",
+      };
+      if (action.mode === "hosted-host") {
+        ctx.abrirHosting(null);
+        return;
+      }
+      ctx.dispatch({
+        type: "DRAFT_SET",
+        patch: {
+          mode: modeMap[action.mode],
+          playMode: playModeMap[action.mode],
+          boardIds: [],
+          room: undefined,
+        },
+      });
+      return;
+    }
+
+    case "lobby-toggle-ready": {
+      const fn = action.ready ? multiplayerService.unready : multiplayerService.ready;
+      void (async () => {
+        try {
+          await fn(ctx.token, action.roomId);
+        } catch { toast.error("Error al actualizar estado"); }
+      })();
+      return;
+    }
+
+    case "lobby-leave": {
+      ctx.dispatch({ type: "SET_GAME", game: null });
+      return;
+    }
+
+    case "axo-feed": {
+      void (async () => {
+        try {
+          await multiplayerService.feed(ctx.token, Number(action.axoId), action.food);
+          toast.ok("Axolotito alimentado");
+          await ctx.refreshBalances();
+        } catch { toast.error("Error al alimentar"); }
+      })();
+      return;
+    }
+
+    case "axo-sleep": {
+      void (async () => {
+        try {
+          await multiplayerService.sleep(ctx.token, Number(action.axoId));
+          toast.ok("Axolotito durmiendo");
+        } catch { toast.error("Error al dormir"); }
+      })();
+      return;
+    }
+
+    case "axo-wake": {
+      void (async () => {
+        try {
+          await multiplayerService.wake(ctx.token, Number(action.axoId));
+          toast.ok("Axolotito despertado");
+        } catch { toast.error("Error al despertar"); }
+      })();
+      return;
+    }
+
+    case "axo-settle": {
+      void (async () => {
+        try {
+          await multiplayerService.settle(ctx.token, Number(action.axoId));
+          toast.ok("Sesión liquidada");
+          await ctx.refreshBalances();
+        } catch { toast.error("Error al liquidar"); }
+      })();
+      return;
+    }
+
+    case "axo-recall": {
+      void (async () => {
+        try {
+          await multiplayerService.recall(ctx.token, Number(action.axoId));
+          toast.ok("Recuperación solicitada");
+        } catch { toast.error("Error al recuperar"); }
+      })();
+      return;
+    }
+
     default: {
       const _exhaustive: never = action;
       void _exhaustive;
     }
+  }
+}
+
+// ── F4: helpers de flujo de partida ───────────────────────────────────────────
+
+async function _enterGame(ctx: RouterCtx): Promise<void> {
+  const { state, dispatch, toast } = ctx;
+  const { draft } = state;
+  if (!draft.axoId || !draft.room) return;
+  const boardId = draft.boardIds[0];
+
+  if (draft.mode === "cpu") {
+    dispatch({
+      type: "SET_GAME",
+      game: { kind: "cpu", axoId: draft.axoId, boardId, room: draft.room, replay: 0 },
+    });
+    dispatch({ type: "DRAFT_RESET" });
+    return;
+  }
+
+  if (draft.mode === "solo") {
+    try {
+      const res = await multiplayerService.solo(ctx.token, draft.axoId, boardId, draft.room);
+      dispatch({ type: "SET_GAME", game: { kind: "solo", axoId: draft.axoId, roomId: res.room_id } });
+      dispatch({ type: "DRAFT_RESET" });
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { detail?: string } } };
+      toast.error(err.response?.data?.detail ?? "Error al iniciar partida solo");
+    }
+    return;
+  }
+
+  if (draft.mode === "multi") {
+    if (!draft.budget) {
+      dispatch({
+        type: "OPEN_SHEET",
+        sheet: {
+          kind: "budget",
+          onSubmit: (budget) => {
+            dispatch({ type: "DRAFT_SET", patch: { budget } });
+            void _enterGame({ ...ctx, state: { ...ctx.state, draft: { ...ctx.state.draft, budget } } });
+          },
+        },
+      });
+      return;
+    }
+    try {
+      const res = await multiplayerService.register(
+        ctx.token,
+        draft.axoId,
+        draft.room,
+        draft.boardIds,
+        draft.budget,
+        draft.playMode ?? "auto",
+      );
+      dispatch({
+        type: "SET_GAME",
+        game: { kind: "multi", axoId: draft.axoId, roomId: res.room_id, playMode: draft.playMode ?? "auto" },
+      });
+      dispatch({ type: "DRAFT_RESET" });
+    } catch (e: unknown) {
+      const err = e as { response?: { data?: { detail?: string } } };
+      toast.error(err.response?.data?.detail ?? "Error al registrarse");
+    }
+    return;
+  }
+}
+
+async function _joinHostedRoom(ctx: RouterCtx, roomId: number, budget: import("@/state/worldState").Budget): Promise<void> {
+  const { state, dispatch, toast } = ctx;
+  const { draft } = state;
+  if (!draft.axoId) return;
+  try {
+    await multiplayerService.joinRoom(
+      ctx.token,
+      roomId,
+      draft.axoId,
+      draft.boardIds,
+      budget,
+      draft.playMode ?? "auto",
+    );
+    dispatch({
+      type: "SET_GAME",
+      game: { kind: "lobby", axoId: draft.axoId, roomId, isHost: false },
+    });
+    dispatch({ type: "DRAFT_RESET" });
+    dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "mesa-partida" } });
+  } catch (e: unknown) {
+    const err = e as { response?: { status?: number; data?: { detail?: string } } };
+    if (err.response?.status === 403) {
+      // Sala con contraseña
+      dispatch({
+        type: "OPEN_SHEET",
+        sheet: {
+          kind: "text",
+          title: "Contraseña de la sala",
+          placeholder: "Contraseña",
+          inputMode: "text",
+          onSubmit: async (password: string) => {
+            try {
+              await multiplayerService.joinRoom(
+                ctx.token,
+                roomId,
+                draft.axoId!,
+                draft.boardIds,
+                budget,
+                draft.playMode ?? "auto",
+                password,
+              );
+              dispatch({ type: "SET_GAME", game: { kind: "lobby", axoId: draft.axoId!, roomId, isHost: false } });
+              dispatch({ type: "DRAFT_RESET" });
+              dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "mesa-partida" } });
+            } catch {
+              toast.error("Contraseña incorrecta");
+            }
+          },
+        },
+      });
+      return;
+    }
+    toast.error(err.response?.data?.detail ?? "Error al unirse a la sala");
   }
 }
 
@@ -721,7 +1102,11 @@ export function routeLegacyTab(tab: string, dispatch: Dispatch<WorldAction>): vo
     case "tienda":
       dispatch({ type: "FOCUS", focus: { kind: "area", area: "tianguis" } });
       return;
-    case "jugar": case "rankings": case "amigos": case "gashapon": case "gana":
+    // jugar → flujo diegético del Cenote
+    case "jugar":
+      dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "cenote" } });
+      return;
+    case "rankings": case "amigos": case "gashapon": case "gana":
       open(tab as LegacyTab); return;
     default:
       console.warn("routeLegacyTab: destino desconocido", tab);

@@ -15,7 +15,7 @@ export type Focus =
 /** F0–F5: paneles HTML viejos que aún viven dentro de un sheet. Se borran fase a fase.
  * F2: "tienda" eliminado — la tienda es diegética en el Tianguis 3D. */
 export type LegacyTab =
-  | "jugar" | "santuario" | "rankings" | "amigos" | "gashapon" | "gana";
+  | "santuario" | "rankings" | "amigos" | "gashapon" | "gana";
 
 export interface LegacyPayload {
   storeSection?: "official" | "reciclon" | "market";
@@ -47,9 +47,7 @@ export type GameLock =
   | { kind: "solo"; axoId: number; roomId: number }
   | { kind: "multi"; axoId: number; roomId: number; playMode: "auto" | "manual" }
   | { kind: "lobby"; axoId: number; roomId: number; isHost: boolean }
-  | { kind: "settling"; axoId: number }
-  // ponytail: F0–F4, lock que emite PlayMode.onGameSessionChange (CPU/animación)
-  | { kind: "session" };
+  | { kind: "settling"; axoId: number };
 
 export interface PlayDraft {
   axoId?: number;
@@ -59,6 +57,7 @@ export interface PlayDraft {
   room?: "rookie" | "champion";
   hostedRoomId?: number;
   budget?: Budget;
+  multiplier?: number;
 }
 
 export interface WorldState {
@@ -91,30 +90,40 @@ export const initialWorldState: WorldState = {
   highlightPlay: false,
 };
 
-const isGameSheet = (s: Sheet) => s?.kind === "legacy" && s.tab === "jugar";
-
 export function worldReducer(s: WorldState, a: WorldAction): WorldState {
   switch (a.type) {
     case "FOCUS":
-      if (s.game && !(a.focus.kind === "spot" && a.focus.id === "mesa-partida")) {
+      if (s.game && !(a.focus.kind === "spot" && (a.focus.id === "mesa-partida" || a.focus.id === "cenote"))) {
         return { ...s, blocked: true };
       }
-      // Enfocar cierra cualquier sheet (salvo la partida legacy en curso).
-      return { ...s, focus: a.focus, sheet: s.game && isGameSheet(s.sheet) ? s.sheet : null };
+      return { ...s, focus: a.focus, sheet: null };
     case "OPEN_SHEET":
-      if (s.game && !isGameSheet(a.sheet) && a.sheet.kind !== "settings") {
+      if (s.game && a.sheet.kind !== "settings") {
         return { ...s, blocked: true };
       }
       return { ...s, sheet: a.sheet }; // reemplaza al abierto: máx. 1
     case "CLOSE_SHEET":
-      if (s.game && isGameSheet(s.sheet)) return s;
       return { ...s, sheet: null };
     case "SET_GAME": {
       if (JSON.stringify(a.game) === JSON.stringify(s.game)) return s;
-      if (a.game === null) return { ...s, game: null, draft: { boardIds: [] } };
-      // ponytail: F0–F4 la partida vive en el panel legacy "jugar"; en F5 será la mesa 3D.
-      const sheet: Sheet = isGameSheet(s.sheet) ? s.sheet : { kind: "legacy", tab: "jugar" };
-      return { ...s, game: a.game, sheet, highlightPlay: false };
+      if (a.game === null) {
+        // Fin de partida → volver al cenote con draft limpio
+        return {
+          ...s,
+          game: null,
+          draft: { boardIds: [] },
+          focus: { kind: "spot", area: "piramide", id: "cenote" },
+          sheet: null,
+        };
+      }
+      // cpu / solo / multi / lobby → cámara a la mesa, sin sheet legacy
+      return {
+        ...s,
+        game: a.game,
+        sheet: null,
+        highlightPlay: false,
+        focus: { kind: "spot", area: "piramide", id: "mesa-partida" },
+      };
     }
     case "DRAFT_SET":
       return { ...s, draft: { ...s.draft, ...a.patch } };

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { SceneAnimation, World3DScene, StallFocus } from "./ThreeWorldEngine";
+import type { SceneAnimation, World3DScene, StallFocus, ThreeWorldEngine } from "./ThreeWorldEngine";
 import { AxolotitoBillboard } from "./AxolotitoBillboard";
 import {
   PAL,
@@ -17,12 +17,21 @@ import {
 import { skinToTint } from "./skinColors";
 import type { AxolotitoData } from "@/types/axolotito";
 import { mark } from "./hotspots";
+import type { CenoteScene3D, LobbyRoom, LobbyState } from "./CenoteScene3D";
 
 export function buildPiramideScene3D(
   opts: {} = {}
 ): World3DScene & {
   setPodio(data: AxolotitoData[]): void;
   setAxolotitos(data: AxolotitoData[]): void;
+  // F4: Cenote API
+  attachEngineToCenote(engine: ThreeWorldEngine): void;
+  setDraftMode(on: boolean): void;
+  setDraft(draft: import("@/state/worldState").PlayDraft): void;
+  setCenoteAxolotitos(axos: AxolotitoData[]): void;
+  setCenoteBoards(boards: { id: number; name: string; card_ids: number[] }[]): void;
+  setCenoteRooms(lobby: LobbyRoom[], playerRooms: LobbyRoom[]): void;
+  setLobbyState(s: LobbyState | null): void;
 } {
   const world = new THREE.Group();
   const animations: SceneAnimation[] = [];
@@ -276,8 +285,11 @@ export function buildPiramideScene3D(
     hotspots.push(mesh);
   };
 
-  // ── 5. Salas (Portal de Entrada de la Pirámide) ──
-  const buildSalas3D = () => {
+  // ── 5. Cenote de Salas (F4 — reemplaza buildSalas3D) ──
+  // Portal de entrada conservado + CenoteScene3D al sur
+  let cenote: CenoteScene3D | null = null;
+
+  const buildPortal = () => {
     clearGroup(salaGroup);
 
     // Columnas de piedra
@@ -291,19 +303,17 @@ export function buildPiramideScene3D(
     salaHotspot(colRight);
     salaGroup.add(colRight);
 
-    // Dintel del portal
     const lintel = box(1.7, 0.2, 0.32, 0x6b7080);
     lintel.position.set(0, TOP + 0.95, 0.8);
     salaHotspot(lintel);
     salaGroup.add(lintel);
 
-    // Letrero del Cenote de Salas
-    const title = textPlane("🚪 ENTRADA SALAS", 0.16, "#fff7ec");
+    const title = textPlane("🚪 CENOTE DE SALAS", 0.16, "#fff7ec");
     title.position.set(0, TOP + 1.15, 0.82);
     salaHotspot(title);
     salaGroup.add(title);
 
-    // Pozas de agua / Portal
+    // Poza de entrada (hotspot "salas" para enfocar el cenote)
     const poolShape = ellipseShape(0.8, 0.4);
     const pool = new THREE.Mesh(
       new THREE.ShapeGeometry(poolShape),
@@ -313,8 +323,31 @@ export function buildPiramideScene3D(
     pool.position.set(0, TOP + 0.012, 1.25);
     salaHotspot(pool);
     salaGroup.add(pool);
+
+    // Montar CenoteScene3D de forma lazy (import dinámico para no bloquear la escena inicial)
+    import("./CenoteScene3D").then(({ CenoteScene3D: CenoteClass }) => {
+      if (cenote) {
+        cenote.dispose();
+        salaGroup.remove(cenote.group);
+        // Quitar hotspots del cenote previo
+      }
+      cenote = new CenoteClass();
+      // El cenote se posiciona en el espacio local de la Pirámide
+      // (z positivo = sur del portal, que queda en z≈1.25)
+      cenote.group.position.set(0, 0, 0);
+      salaGroup.add(cenote.group);
+
+      // Registrar hotspots y animación
+      for (const h of cenote.hotspots) hotspots.push(h);
+      animations.push(cenote.animate);
+
+      // Copiar stallFocus del cenote
+      for (const [k, v] of Object.entries(cenote.stallFocus)) {
+        stallFocus[k] = v;
+      }
+    }).catch((e) => console.error("CenoteScene3D load error", e));
   };
-  buildSalas3D();
+  buildPortal();
 
   // ── 6. Sincronización y deambular de Axolotitos ──
   const syncAxolotitos = () => {
@@ -431,6 +464,13 @@ export function buildPiramideScene3D(
   const scene3D: World3DScene & {
     setPodio(data: AxolotitoData[]): void;
     setAxolotitos(data: AxolotitoData[]): void;
+    attachEngineToCenote(engine: import("./ThreeWorldEngine").ThreeWorldEngine): void;
+    setDraftMode(on: boolean): void;
+    setDraft(draft: import("@/state/worldState").PlayDraft): void;
+    setCenoteAxolotitos(axos: AxolotitoData[]): void;
+    setCenoteBoards(boards: { id: number; name: string; card_ids: number[] }[]): void;
+    setCenoteRooms(lobby: LobbyRoom[], playerRooms: LobbyRoom[]): void;
+    setLobbyState(s: LobbyState | null): void;
   } = {
     group: world,
     hotspots,
@@ -447,6 +487,14 @@ export function buildPiramideScene3D(
       lastAxolotitosData = data;
       syncAxolotitos();
     },
+
+    attachEngineToCenote(engine) { cenote?.attachEngine(engine); },
+    setDraftMode(on) { cenote?.setDraftMode(on); },
+    setDraft(draft) { cenote?.setDraft(draft); },
+    setCenoteAxolotitos(axos) { cenote?.setAxolotitos(axos); },
+    setCenoteBoards(boards) { cenote?.setBoards(boards); },
+    setCenoteRooms(lobby, playerRooms) { cenote?.setRooms(lobby, playerRooms); },
+    setLobbyState(s) { cenote?.setLobbyState(s); },
 
     dispose() {
       world.traverse((obj) => {

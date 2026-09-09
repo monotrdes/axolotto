@@ -17,6 +17,7 @@ import { GameCanvas } from "@/components/world/GameCanvas";
 import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 import type { AxolotitoData } from "@/types/axolotito";
 import { useMochila } from "@/hooks/useMochila";
+import { useLobby } from "@/hooks/useLobby";
 import LunarFloating from "@/components/world/hud/LunarFloating";
 import WebitoIntroAnimation from "@/components/onboarding/WebitoIntroAnimation";
 import PostTutorialBranch from "@/components/onboarding/PostTutorialBranch";
@@ -26,6 +27,7 @@ import WorldOrbs from "@/components/play/WorldOrbs";
 import Dock from "@/components/play/Dock";
 import HudTop, { type Floater } from "@/components/play/HudTop";
 import SheetHost from "@/components/play/SheetHost";
+import GameTable from "@/components/play/GameTable";
 import { routeHotspot } from "@/components/play/hotspotRouter";
 import { WorldCardsProvider, useWorldCards } from "@/components/world/WorldCards";
 import { useUnboxing } from "@/hooks/useUnboxing";
@@ -98,9 +100,8 @@ function PlayShell() {
   const [amigosData, setAmigosData] = useState<AmigoData[]>([]);
   const caveSeatsRef = useRef<number | null>(null); // cache: asientos de la mesa de la cueva
 
-  // ── Lock de partida: poll único de active-check + sesión CPU de PlayMode ──
+  // ── Lock de partida: poll único de active-check ──
   const activeGame = useActiveGame(accessToken, authenticated && paidEntriesEnabled);
-  const [gameSessionActive, setGameSessionActive] = useState(false);
   useEffect(() => {
     const game: GameLock = activeGame?.active
       ? {
@@ -109,11 +110,9 @@ function PlayShell() {
           roomId: activeGame.room_id ?? 0,
           playMode: activeGame.play_mode ?? "auto",
         }
-      : gameSessionActive
-        ? { kind: "session" }
-        : null;
+      : null;
     dispatch({ type: "SET_GAME", game });
-  }, [activeGame?.active, activeGame?.axolotito_id, activeGame?.room_id, activeGame?.play_mode, gameSessionActive, dispatch]);
+  }, [activeGame?.active, activeGame?.axolotito_id, activeGame?.room_id, activeGame?.play_mode, dispatch]);
   const isGameLocked = state.game !== null;
 
   useEffect(() => {
@@ -155,13 +154,30 @@ function PlayShell() {
   }, [shouldHideCanvas]);
 
   const [decorNonce, setDecorNonce] = useState(0);
-  const [, setAxolotitosData] = useState<AxolotitoData[]>([]);
+  const [axolotitosData, setAxolotitosData] = useState<AxolotitoData[]>([]);
 
   // F3: Mochila diegética — datos del petate
+  // F4: también alimenta playerBoards/allCards para GameTable (useState → re-render al cargar)
+  const [mochilaData, setMochilaData] = useState<{ boards: unknown[]; allCards: unknown[] }>({ boards: [], allCards: [] });
   const { refetch: refetchMochila } = useMochila(user?.id ?? "", accessToken);
   const refreshInventory = useCallback(async () => {
     const inv = await refetchMochila();
-    if (inv) gameCanvasRef.current?.setInventory?.(inv);
+    if (inv) {
+      gameCanvasRef.current?.setInventory?.(inv);
+      // Empuja tablas al cenote
+      gameCanvasRef.current?.setCenoteBoards?.(
+        inv.boards.map((b) => ({ id: b.id, name: b.name, card_ids: b.card_ids }))
+      );
+      setMochilaData({
+        boards: inv.boards,
+        // allCards con la forma que consume useCpuGame: { id, name, item_metadata: { numero_loteria } }
+        allCards: inv.cards.map((c) => ({
+          id: c.num,
+          name: String(c.num),
+          item_metadata: { numero_loteria: c.num },
+        })),
+      });
+    }
   }, [refetchMochila]);
 
   // Cargar inventario al enfocar el Santuario
@@ -171,6 +187,28 @@ function PlayShell() {
     void refreshInventory();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [canvasReady, state.focus.area, accessToken, user?.id]);
+
+  // F4: Cargar inventario (boards) al enfocar el Cenote
+  useEffect(() => {
+    if (!canvasReady || !accessToken || !user?.id) return;
+    if (state.focus.kind !== "spot" || state.focus.id !== "cenote") return;
+    void refreshInventory();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvasReady, state.focus.kind, (state.focus as { id?: string }).id, accessToken, user?.id]);
+
+  // F4: Push draft → canvas cuando cambia
+  useEffect(() => {
+    if (!canvasReady) return;
+    gameCanvasRef.current?.setDraft?.(state.draft);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvasReady, state.draft]);
+
+  // F4: Push axolotitosData al cenote cuando entra en draft mode
+  useEffect(() => {
+    if (!canvasReady) return;
+    gameCanvasRef.current?.setCenoteAxolotitos?.(axolotitosData.filter((a) => !a.isEgg));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvasReady, axolotitosData]);
 
   // Punto rojo del dock + fase lunar del cielo. Se refresca al cerrar un sheet
   // (cubre reclamar dentro del Gashapon → salir).
@@ -748,6 +786,9 @@ function PlayShell() {
               storeItemsRef={storeItemsRef}
               refreshBalances={session.refreshBalances}
               refreshInventory={refreshInventory}
+              paidEntriesEnabled={paidEntriesEnabled}
+              isGameLocked={isGameLocked}
+              dailyClaimAvailable={dailyClaimAvailable}
             />
           )}
 
@@ -774,7 +815,6 @@ function PlayShell() {
 
           <SheetHost
             extras={{
-              onGameSessionChange: setGameSessionActive,
               earningsQueue,
               onEarningsSeen: () => setEarningsQueue([]),
               logout,
@@ -787,24 +827,20 @@ function PlayShell() {
             }}
           />
 
+          {/* F4: Partida activa — contenedor fijo de la sesión */}
+          <GameTable
+            allCards={mochilaData.allCards}
+            playerBoards={mochilaData.boards}
+            axolotitos={axolotitosData}
+            refreshBalances={session.refreshBalances}
+          />
+
           {/* F3: FAB de mochila reemplazado por petate diegético en el Santuario */}
 
           {/* ponytail: FAB lunar hasta F6 (la Luna del cielo) */}
           {passiveRewardsEnabled && !isGameLocked && (
             <LunarFloating token={accessToken} onSuccess={actualizarSaldosSilencioso} />
           )}
-
-          <Dock
-            area={state.focus.area}
-            inGame={isGameLocked}
-            highlightPlay={state.highlightPlay}
-            dailyClaimAvailable={dailyClaimAvailable}
-            onArea={(area) => dispatch({ type: "FOCUS", focus: { kind: "area", area } })}
-            onPlay={() => {
-              dispatch({ type: "HIGHLIGHT_PLAY", value: false });
-              dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab: "jugar" } });
-            }}
-          />
           </WorldCardsProvider>
         </SessionProvider>
       ) : authenticated ? (
@@ -853,12 +889,17 @@ interface GameCanvasWithCardsProps {
   storeItemsRef: MutableRefObject<any[]>;
   refreshBalances: () => Promise<void>;
   refreshInventory?: () => Promise<void>;
+  paidEntriesEnabled?: boolean;
+  // F4 fix: Dock necesita worldCards real → se renderiza aquí dentro del WorldCardsProvider
+  isGameLocked: boolean;
+  dailyClaimAvailable: boolean;
 }
 
 function GameCanvasWithCards({
   gameCanvasRef, onCanvasReady, state, dispatch, toast,
   token, userId, amigosData, abrirHostingMundo,
-  shopEnabled, storeItemsRef, refreshBalances, refreshInventory,
+  shopEnabled, storeItemsRef, refreshBalances, refreshInventory, paidEntriesEnabled,
+  isGameLocked, dailyClaimAvailable,
 }: GameCanvasWithCardsProps) {
   const worldCards = useWorldCards();
   const {
@@ -870,29 +911,31 @@ function GameCanvasWithCards({
     cerrarModalUnboxing,
   } = useUnboxing();
 
+  /** Construye RouterCtx leyendo refs solo en el momento del evento */
+  const buildCtx = (): Parameters<typeof routeHotspot>[1] => ({
+    state,
+    dispatch,
+    toast,
+    canvas: gameCanvasRef.current,
+    token,
+    userId,
+    amigos: amigosData,
+    abrirHosting: (n) => void abrirHostingMundo(n),
+    shopEnabled,
+    worldCards,
+    storeItems: storeItemsRef.current,
+    refreshBalances,
+    refreshInventory,
+    startUnboxing,
+    paidEntriesEnabled,
+  });
+
   return (
     <>
       <GameCanvas
         ref={gameCanvasRef}
         onReady={onCanvasReady}
-        onHotspot={(action) =>
-          routeHotspot(action, {
-            state,
-            dispatch,
-            toast,
-            canvas: gameCanvasRef.current,
-            token,
-            userId,
-            amigos: amigosData,
-            abrirHosting: (n) => void abrirHostingMundo(n),
-            shopEnabled,
-            worldCards,
-            storeItems: storeItemsRef.current,
-            refreshBalances,
-            refreshInventory,
-            startUnboxing,
-          })
-        }
+        onHotspot={(action) => routeHotspot(action, buildCtx())}
       />
       <UnboxingModal
         open={unboxOpen}
@@ -901,6 +944,18 @@ function GameCanvasWithCards({
         cards={cartasObtenidasObjects}
         txHash={txHash}
         ownedCardIds={new Set<number>()}
+      />
+      {/* F4 fix: Dock aqui dentro del WorldCardsProvider → worldCards real */}
+      <Dock
+        area={state.focus.area}
+        inGame={isGameLocked}
+        highlightPlay={state.highlightPlay}
+        dailyClaimAvailable={dailyClaimAvailable}
+        onArea={(area) => dispatch({ type: "FOCUS", focus: { kind: "area", area } })}
+        onPlay={() => {
+          dispatch({ type: "HIGHLIGHT_PLAY", value: false });
+          routeHotspot({ kind: "play" }, buildCtx());
+        }}
       />
     </>
   );

@@ -48,6 +48,13 @@ export interface WorldScene3DHandle extends World3DScene {
   openAlbum?(page?: number): void;
   closeAlbum?(): void;
   setAlbumPage?(page: number): void;
+  // F4: Cenote de salas
+  setDraftMode?(on: boolean): void;
+  setDraft?(draft: import("@/state/worldState").PlayDraft): void;
+  setCenoteAxolotitos?(axos: AxolotitoData[]): void;
+  setCenoteBoards?(boards: { id: number; name: string; card_ids: number[] }[]): void;
+  setCenoteRooms?(lobby: import("./CenoteScene3D").LobbyRoom[], playerRooms: import("./CenoteScene3D").LobbyRoom[]): void;
+  setLobbyState?(s: import("./CenoteScene3D").LobbyState | null): void;
 }
 
 /**
@@ -211,6 +218,8 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
       // Retroalimentar el motor a MochilaScene3D si ya fue creada
       if (mochilaScene) (mochilaScene as unknown as { engine: typeof engine }).engine = engine;
       santuario?.attachEngine?.(engine);
+      // F4: también pasa el motor al Cenote para showBubbles
+      piramide.attachEngineToCenote(engine);
     },
     setInventory(inv) {
       mochilaScene?.setInventory(inv);
@@ -224,6 +233,13 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
     setAlbumPage(page) {
       mochilaScene?.setAlbumPage(page);
     },
+    // F4: Cenote API — delegated to piramide
+    setDraftMode(on) { piramide.setDraftMode(on); },
+    setDraft(draft) { piramide.setDraft(draft); },
+    setCenoteAxolotitos(axos) { piramide.setCenoteAxolotitos(axos); },
+    setCenoteBoards(boards) { piramide.setCenoteBoards(boards); },
+    setCenoteRooms(lobby, playerRooms) { piramide.setCenoteRooms(lobby, playerRooms); },
+    setLobbyState(s) { piramide.setLobbyState(s); },
     dispose() {
       mochilaScene?.dispose();
       piramide.dispose();

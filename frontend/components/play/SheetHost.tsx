@@ -9,7 +9,6 @@ import MpCheckoutSheet from "@/components/play/MpCheckoutSheet";
 // Store.tsx eliminado en F2 — la tienda es ahora diegética en el Tianguis 3D
 import EarnHub from "@/components/EarnHub";
 import Santuario from "@/components/Santuario";
-import PlayMode from "@/components/PlayMode";
 import Rankings from "@/components/Rankings";
 import Gashapon from "@/components/Gashapon";
 import AmigosPage from "@/components/social/AmigosPage";
@@ -18,13 +17,13 @@ import SettingsModal from "@/components/SettingsModal";
 import HostingSetupModal from "@/components/HostingSetupModal";
 import { DecorSlotPanel } from "@/components/world/hud/DecorSlotPanel";
 import dynamic from "next/dynamic";
+import BudgetSheet from "@/components/play/BudgetSheet";
 
 const BoardEditor = dynamic(() => import("@/components/BoardEditor"), { ssr: false });
 const ShippingForm = dynamic(() => import("@/components/collection/ShippingForm"), { ssr: false });
 const TextSheet = dynamic(() => import("@/components/play/TextSheet"), { ssr: false });
 
 export interface SheetHostExtras {
-  onGameSessionChange: (active: boolean) => void;
   earningsQueue: number[];
   onEarningsSeen: () => void;
   logout: () => void;
@@ -89,17 +88,10 @@ export default function SheetHost({ extras }: { extras: SheetHostExtras }) {
       ) : null;
     case "legacy": {
       const p = sheet.payload ?? {};
-      const closable = !(sheet.tab === "jugar" && state.game !== null);
       const key = `${sheet.tab}:${JSON.stringify(p)}`;
       return (
-        <LegacyPanel onClose={close} closable={closable}>
+        <LegacyPanel onClose={close} closable>
           <div key={key}>
-            {/* tienda: F2 — redirige al Tianguis 3D; nunca debería llegar aquí */}
-            {sheet.tab === "jugar" && (
-              <PlayMode userId={userId} token={token} balances={balances} recargarSaldos={refreshBalances}
-                earningsQueue={extras.earningsQueue} onEarningsSeen={extras.onEarningsSeen}
-                onGameSessionChange={extras.onGameSessionChange} />
-            )}
             {sheet.tab === "santuario" && (
               <Santuario userId={userId} token={token} cambiarTab={navigate} vipTier={balances?.vip_tier}
                 initialSelectedSlotId={p.slot ?? null} onClearSelectedSlot={() => {}} />
@@ -174,6 +166,6 @@ export default function SheetHost({ extras }: { extras: SheetHostExtras }) {
       );
 
     case "budget":
-      return null;
+      return <BudgetSheet />;
   }
 }
