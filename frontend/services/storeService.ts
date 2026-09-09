@@ -105,3 +105,96 @@ export async function expandCave(token: string | null) {
   );
   return res.data;
 }
+
+// ── Reciclón ──
+
+export interface RecycleItem { card_id: number; quantity: number; is_first_edition?: boolean }
+
+export async function recycleCards(
+  items: RecycleItem[],
+  token: string | null,
+) {
+  const res = await axios.post(
+    `${API}/shop/reciclon/recycle`,
+    { items },
+    { headers: { ...authHeaders(token), 'Content-Type': 'application/json' } },
+  );
+  return res.data;
+}
+
+export async function redeemTickets(
+  targetCardId: number,
+  token: string | null,
+) {
+  const res = await axios.post(
+    `${API}/shop/reciclon/redeem`,
+    { target_card_id: targetCardId },
+    { headers: { ...authHeaders(token), 'Content-Type': 'application/json' } },
+  );
+  return res.data;
+}
+
+// ── Forja / Melter ──
+
+export async function meltCard(
+  cardId: number,
+  isFirstEdition: boolean,
+  token: string | null,
+) {
+  const res = await axios.post(
+    `${API}/shop/melter/melt`,
+    { card_id: cardId, is_first_edition: isFirstEdition },
+    { headers: { ...authHeaders(token), 'Content-Type': 'application/json' } },
+  );
+  return res.data;
+}
+
+export async function forgeCard(
+  targetCardId: number,
+  token: string | null,
+) {
+  const res = await axios.post(
+    `${API}/shop/melter/forge`,
+    { target_card_id: targetCardId },
+    { headers: { ...authHeaders(token), 'Content-Type': 'application/json' } },
+  );
+  return res.data;
+}
+
+// ── Market P2P ──
+
+export async function fetchInventoryListings(token: string | null) {
+  const res = await axios.get(`${API}/market/inventory/listings`, {
+    headers: authHeaders(token),
+  });
+  return res.data;
+}
+
+export async function fetchBoardSaleListings() {
+  const res = await axios.get(`${API}/board/sale/market`);
+  return res.data;
+}
+
+export async function buyMarketListing(
+  listingId: number,
+  kind: 'inventory' | 'board',
+  token: string | null,
+) {
+  const endpoint = kind === 'board'
+    ? `${API}/board/${listingId}/buy`
+    : `${API}/market/inventory/${listingId}/buy`;
+  const res = await axios.post(endpoint, {}, { headers: authHeaders(token) });
+  return res.data;
+}
+
+export async function cancelMarketListing(
+  listingId: number,
+  kind: 'inventory' | 'board',
+  token: string | null,
+) {
+  const endpoint = kind === 'board'
+    ? `${API}/board/${listingId}/cancel-sale`
+    : `${API}/market/inventory/${listingId}/cancel`;
+  const res = await axios.post(endpoint, {}, { headers: authHeaders(token) });
+  return res.data;
+}

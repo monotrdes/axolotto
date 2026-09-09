@@ -29,6 +29,8 @@ export interface GameCanvasHandle {
   focusObject?(obj: THREE.Object3D, zoom: number): void;
   resetFocus(): void;
   engine(): ThreeWorldEngine | null;
+  /** Último objeto 3D tocado — para anclar WorldCards al objeto real. */
+  lastHit(): THREE.Object3D | null;
 }
 
 interface GameCanvasProps {
@@ -87,6 +89,32 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
     },
     focus(key) {
       engine3dRef.current?.focusStall(key);
+      // A2: culling por área — en tier ligera solo mostrar la enfocada y su contigua
+      const scene = scene3dRef.current;
+      const engine = engine3dRef.current;
+      if (!scene || !engine) return;
+      const adjacency: Record<string, string[]> = {
+        santuario: ["piramide"],
+        piramide:  ["santuario", "tianguis"],
+        tianguis:  ["piramide"],
+      };
+      const areaFromKey = (k: string): string | null => {
+        if (k.startsWith("area:")) return k.slice(5);
+        // Spot → inferir del prefijo o usar null (muestra todas)
+        return null;
+      };
+      const focused = areaFromKey(key);
+      if (focused && engine.quality === "ligera") {
+        const neighbors = adjacency[focused] ?? [];
+        const all = ["santuario", "piramide", "tianguis"] as const;
+        for (const a of all) {
+          scene.setAreaVisible(a, a === focused || neighbors.includes(a));
+        }
+      } else {
+        // media/alta: mostrar todo
+        const all = ["santuario", "piramide", "tianguis"] as const;
+        for (const a of all) scene.setAreaVisible(a, true);
+      }
     },
     focusObject(obj, zoom) {
       engine3dRef.current?.focusObject(obj, zoom);
@@ -96,6 +124,9 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
     },
     engine() {
       return engine3dRef.current;
+    },
+    lastHit() {
+      return engine3dRef.current?.lastHit ?? null;
     },
   }));
 
@@ -141,6 +172,8 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
       if (cancelled) { scene.dispose(); return; }
 
       scene3dRef.current = scene;
+      // F2: pasar el motor al Santuario para burbujas nativas
+      scene.attachEngine?.(engine);
       engine.setScene(scene);
     })().catch((err) => {
       console.error("GameCanvas: error inicializando el motor 3D", err);

@@ -39,6 +39,8 @@ export interface WorldScene3DHandle extends World3DScene {
   setShopActive(stallId: string, active: boolean): void;
   setAreaVisible(area: AreaId, visible: boolean): void;
   toggleActionBubbles?(friendId: string): void;
+  /** F2: pasa el motor al Santuario para que use engine.showBubbles en vez de geometría propia. */
+  attachEngine?(engine: import("./ThreeWorldEngine").ThreeWorldEngine): void;
 }
 
 /**
@@ -81,6 +83,7 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
     setCaveStatus(d: CaveStatusData): void;
     setDecoraciones(d: DecoracionesData): void;
     toggleActionBubbles?(id: string): void;
+    attachEngine?(engine: import("./ThreeWorldEngine").ThreeWorldEngine): void;
   }) | null = null;
 
   let tianguis: (World3DScene & {
@@ -174,6 +177,9 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
     toggleActionBubbles(friendId) {
       santuario?.toggleActionBubbles?.(friendId);
     },
+    attachEngine(engine) {
+      santuario?.attachEngine?.(engine);
+    },
     dispose() {
       piramide.dispose();
       santuario?.dispose();
@@ -208,10 +214,8 @@ function copyFoci(
 }
 
 /**
- * Marca los objetos de una sub-escena que solo tienen userData.stallId
- * con un userData.action = { kind:"area", area } para que el motor
- * pueda resolver la acción aun si legacyParse falla.
- * Los objetos con stallId propio se dejan intactos (legacyParse los resuelve).
+ * Marca el grupo raíz de una sub-escena con userData.action = { kind:"area", area }
+ * para que el motor resuelva el área al tocar espacio vacío.
  */
 function markAreaHotspots(
   scene: World3DScene,

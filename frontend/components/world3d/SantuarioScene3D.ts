@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import type { SceneAnimation, World3DScene, StallFocus } from "./ThreeWorldEngine";
+import type { SceneAnimation, World3DScene, StallFocus, ThreeWorldEngine } from "./ThreeWorldEngine";
 import { AxolotitoBillboard } from "./AxolotitoBillboard";
 import {
   PAL,
@@ -18,6 +18,22 @@ import { skinToTint } from "./skinColors";
 import type { AxolotitoData } from "@/types/axolotito";
 import type { AmigoData } from "@/services/mapBackendAxolotito";
 import type { CaveStatusData, DecoracionesData, DecorItemDetail } from "@/types/santuario";
+import { mark, type HotspotAction } from "./hotspots";
+
+/** Convierte el slotId de nido a HotspotAction. */
+function nestAction(slotId: string): HotspotAction {
+  if (slotId === "nido-bloqueado") return { kind: "nest", state: "locked" };
+  if (slotId === "nido-vacio") return { kind: "nest", state: "empty" };
+  if (slotId.startsWith("nido-huevo:")) {
+    const id = Number(slotId.slice("nido-huevo:".length));
+    return { kind: "nest", state: "egg", id: Number.isNaN(id) ? undefined : id };
+  }
+  if (slotId.startsWith("nido-axo:")) {
+    const id = Number(slotId.slice("nido-axo:".length));
+    return { kind: "nest", state: "axo", id: Number.isNaN(id) ? undefined : id };
+  }
+  return { kind: "nest", state: "empty" };
+}
 
 // Posicionamiento de slots de nidos en 3D (4 en fila trasera, 4 en fila delantera)
 const NEST_SLOTS_X = [-2.5, -0.8, 0.8, 2.5];
@@ -126,6 +142,7 @@ export function buildSantuarioScene3D(
   let activeFriendId: string | null = null;
   let actionBubbleGroup: THREE.Group | null = null;
   let actionBubblesTimer: NodeJS.Timeout | null = null;
+  let engineRef: ThreeWorldEngine | null = null;
 
   const clearGroup = (group: THREE.Group) => {
     const hSet = new Set(hotspots);
@@ -248,7 +265,7 @@ export function buildSantuarioScene3D(
     const boardShape = ellipseShape(1.2, 0.7);
     const tableBoard = paper(boardShape, 0.12, mesaColor, 0.02);
     tableBoard.position.set(0, TOP + 1.22 + 0.15, -0.6);
-    tableBoard.userData.stallId = "mesa-amigos";
+    mark(tableBoard, { kind: "mesa", op: "host" });
     hotspots.push(tableBoard);
     salaGroup.add(tableBoard);
 
@@ -262,7 +279,7 @@ export function buildSantuarioScene3D(
       const mantelShape = ellipseShape(0.9, 0.5);
       const mantel = paper(mantelShape, 0.03, mantelColor, 0.015);
       mantel.position.set(0, TOP + 1.22 + 0.21, -0.6);
-      mantel.userData.stallId = "mesa-amigos";
+      mark(mantel, { kind: "mesa", op: "host" });
       hotspots.push(mantel);
       salaGroup.add(mantel);
     }
@@ -276,7 +293,7 @@ export function buildSantuarioScene3D(
         silla.position.set(Math.cos(ang) * 1.5, TOP + 1.22 + 0.16, -0.6 + Math.sin(ang) * 0.95);
         silla.castShadow = true;
         silla.receiveShadow = true;
-        silla.userData.stallId = "mesa-amigos";
+        mark(silla, { kind: "mesa", op: "host" });
         hotspots.push(silla);
         salaGroup.add(silla);
       }
@@ -324,8 +341,8 @@ export function buildSantuarioScene3D(
       }
 
       chipGroup.traverse((child) => {
-        child.userData.stallId = "decor:" + slot.slot_id;
-        if (child.userData.stallId) hotspots.push(child);
+        mark(child, { kind: "decor", slotId: slot.slot_id });
+        hotspots.push(child);
       });
 
       salaGroup.add(chipGroup);
@@ -351,13 +368,13 @@ export function buildSantuarioScene3D(
         rock.position.set(pos.x, slotY + 0.175, pos.z);
         rock.castShadow = true;
         rock.receiveShadow = true;
-        rock.userData.stallId = "nido-bloqueado";
+        mark(rock, { kind: "nest", state: "locked" });
         hotspots.push(rock);
         nestGroup.add(rock);
 
         const lock = textPlane("🔒", 0.3, "#fff");
         lock.position.set(pos.x, slotY + 0.42, pos.z + 0.08);
-        lock.userData.stallId = "nido-bloqueado";
+        mark(lock, { kind: "nest", state: "locked" });
         hotspots.push(lock);
         nestGroup.add(lock);
       } else {
@@ -377,7 +394,7 @@ export function buildSantuarioScene3D(
         if (egg) slotId = "nido-huevo:" + egg.id;
         else if (owner) slotId = "nido-axo:" + owner.id;
 
-        nestBase.userData.stallId = slotId;
+        mark(nestBase, nestAction(slotId));
         hotspots.push(nestBase);
         nestGroup.add(nestBase);
 
@@ -392,7 +409,7 @@ export function buildSantuarioScene3D(
           eggMesh.scale.y = 1.35;
           eggMesh.position.set(pos.x, slotY + 0.18, pos.z);
           eggMesh.castShadow = true;
-          eggMesh.userData.stallId = slotId;
+          mark(eggMesh, nestAction(slotId));
           hotspots.push(eggMesh);
           nestGroup.add(eggMesh);
 
@@ -407,19 +424,19 @@ export function buildSantuarioScene3D(
           const mattress = box(0.65, 0.12, 0.55, 0xfff7ec);
           mattress.position.set(pos.x, slotY + 0.06, pos.z);
           mattress.castShadow = true;
-          mattress.userData.stallId = slotId;
+          mark(mattress, nestAction(slotId));
           hotspots.push(mattress);
           nestGroup.add(mattress);
 
           const pillow = box(0.16, 0.07, 0.44, 0xffcccc);
           pillow.position.set(pos.x - 0.22, slotY + 0.14, pos.z);
-          pillow.userData.stallId = slotId;
+          mark(pillow, nestAction(slotId));
           hotspots.push(pillow);
           nestGroup.add(pillow);
 
           const blanket = box(0.42, 0.04, 0.51, 0x99ccff);
           blanket.position.set(pos.x + 0.1, slotY + 0.1, pos.z);
-          blanket.userData.stallId = slotId;
+          mark(blanket, nestAction(slotId));
           hotspots.push(blanket);
           nestGroup.add(blanket);
 
@@ -469,7 +486,7 @@ export function buildSantuarioScene3D(
 
     const basketTag = textPlane("🧺 Amigos", 0.2, "#fff7ec");
     basketTag.position.set(0.9, TOP + 0.54, 3.2);
-    basketTag.userData.stallId = "canasta-amigos";
+    mark(basketTag, { kind: "basket" });
     hotspots.push(basketTag);
     amigosGroup.add(basketTag);
 
@@ -517,8 +534,8 @@ export function buildSantuarioScene3D(
 
       // Registrar hotspot local de trajinera
       boat.traverse((child) => {
-        child.userData.stallId = "trajinera:" + amigo.id;
-        if (child.userData.stallId) hotspots.push(child);
+        mark(child, { kind: "friend", friendId: amigo.id });
+        hotspots.push(child);
       });
 
       amigosGroup.add(boat);
@@ -535,7 +552,7 @@ export function buildSantuarioScene3D(
   };
 
   const dockHotspot = (mesh: THREE.Object3D) => {
-    mesh.userData.stallId = "canasta-amigos";
+    mark(mesh, { kind: "basket" });
     hotspots.push(mesh);
   };
 
@@ -602,8 +619,7 @@ export function buildSantuarioScene3D(
           b.position.copy(salaTarget);
         }
 
-        // Task 5a — make walking billboard clickable → opens AxoSheet via stallId
-        b.userData.stallId = "nido-axo:" + axo.id;
+        mark(b, { kind: "nest", state: "axo", id: Number(axo.id) });
         hotspots.push(b);
 
         puppetsGroup.add(b);
@@ -751,6 +767,7 @@ export function buildSantuarioScene3D(
     setDecoraciones(data: DecoracionesData): void;
     setAmigos(amigos: AmigoData[]): void;
     toggleActionBubbles(amigoId: string): void;
+    attachEngine(engine: ThreeWorldEngine): void;
   } = {
     group: world,
     hotspots,
@@ -781,6 +798,7 @@ export function buildSantuarioScene3D(
     },
 
     toggleActionBubbles(amigoId: string) {
+      // Limpiar burbujas antiguas (3D geometry, por si no hay engineRef)
       if (actionBubbleGroup) {
         world.remove(actionBubbleGroup);
         actionBubbleGroup.traverse((child) => {
@@ -795,6 +813,7 @@ export function buildSantuarioScene3D(
 
       if (activeFriendId === amigoId) {
         activeFriendId = null;
+        if (engineRef) engineRef.hideBubbles();
         return;
       }
 
@@ -802,6 +821,25 @@ export function buildSantuarioScene3D(
       const traj = activeTrajineras.find((t) => t.amigoId === amigoId);
       if (!traj) return;
 
+      // Si hay motor, usar showBubbles tipado (F2)
+      if (engineRef) {
+        if (actionBubblesTimer) clearTimeout(actionBubblesTimer);
+        engineRef.showBubbles(
+          traj.group,
+          [
+            { icon: "❤️", label: "Like",    action: { kind: "friend", friendId: amigoId, op: "like" } },
+            { icon: "👁",  label: "Visitar", action: { kind: "friend", friendId: amigoId, op: "visit" } },
+            { icon: "🎲", label: "Invitar", action: { kind: "friend", friendId: amigoId, op: "invite" } },
+          ],
+          { yOffset: 0.85, ttlMs: 5000 },
+        );
+        actionBubblesTimer = setTimeout(() => {
+          activeFriendId = null;
+        }, 5000);
+        return;
+      }
+
+      // Fallback: construir burbujas geométricas propias (sin motor)
       const group = new THREE.Group();
       group.position.copy(traj.group.position);
       group.position.y += 0.85;
@@ -816,26 +854,26 @@ export function buildSantuarioScene3D(
         const bubble = new THREE.Group();
         bubble.position.set(act.x, act.y, 0.02);
 
-        // Disco de fondo
         const disk = new THREE.Mesh(
           new THREE.CircleGeometry(0.14, 16),
           new THREE.MeshBasicMaterial({ color: 0xfff7ec, side: THREE.DoubleSide })
         );
         bubble.add(disk);
 
-        // Emoji
         const txt = textPlane(act.emoji, 0.18, "#e04a7a");
         txt.position.z = 0.01;
         bubble.add(txt);
 
-        // Task 5d — mini-label under each action bubble
         const miniLabel = textPlane(act.label, 0.10, "#fff7ec");
         miniLabel.position.set(0, -0.2, 0.01);
         bubble.add(miniLabel);
 
+        const friendOp = act.kind === "amigo-like" ? "like" as const
+          : act.kind === "amigo-visita" ? "visit" as const
+          : "invite" as const;
         bubble.traverse((child) => {
-          child.userData.stallId = act.kind + ":" + amigoId;
-          if (child.userData.stallId) hotspots.push(child);
+          mark(child, { kind: "friend", friendId: amigoId, op: friendOp });
+          hotspots.push(child);
         });
 
         group.add(bubble);
@@ -850,6 +888,10 @@ export function buildSantuarioScene3D(
           this.toggleActionBubbles(amigoId);
         }
       }, 5000);
+    },
+
+    attachEngine(engine: ThreeWorldEngine) {
+      engineRef = engine;
     },
 
     dispose() {

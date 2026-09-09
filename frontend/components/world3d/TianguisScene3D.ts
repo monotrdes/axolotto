@@ -18,6 +18,7 @@ import {
   textPlane,
 } from "./paperPrimitives";
 import { detectQualityTier } from "./qualityTier";
+import { mark, type HotspotAction } from "./hotspots";
 
 function createSunRayTexture(): THREE.CanvasTexture {
   const canvas = document.createElement("canvas");
@@ -223,13 +224,15 @@ export function buildTianguisScene3D(
   let dynamicPacksRef: THREE.Group | null = null;
   let staticEggsRef: THREE.Group | null = null;
   let dynamicEggsRef: THREE.Group | null = null;
+  let marketSignsGroup: THREE.Group | null = null;
+  let marketSignHotspots: THREE.Object3D[] = [];
   let boosterAttendantPos: THREE.Vector3 | null = null;
   let adopcionAttendantPos: THREE.Vector3 | null = null;
   let speechBubbleMesh: THREE.Group | null = null;
   let adopcionSpeechBubbleMesh: THREE.Group | null = null;
 
-  const markStall = (g: THREE.Object3D, stallId: string) => {
-    g.userData.stallId = stallId;
+  const markStall = (g: THREE.Object3D, action: HotspotAction) => {
+    mark(g, action);
     hotspots.push(g);
   };
   const attendantAnchor = (parent: THREE.Object3D, id: string, x: number, y: number, z: number) => {
@@ -415,7 +418,7 @@ export function buildTianguisScene3D(
     banco.scale.setScalar(0.92);
     banco.position.set(0.0, TOP + 0.3, -4.6);
     banco.rotation.y = 0.0;
-    markStall(banco, "fountain");
+    markStall(banco, { kind: "stall", id: "fountain" });
     world.add(banco);
   }
 
@@ -483,8 +486,34 @@ export function buildTianguisScene3D(
     reciclon.scale.setScalar(0.82);
     reciclon.position.set(2.3, TOP + 0.05, -2.9);
     reciclon.rotation.y = -0.35;
-    markStall(reciclon, "forja");
+    markStall(reciclon, { kind: "stall", id: "reciclon" });
     world.add(reciclon);
+
+    // ── FORJA YUNQUE (junto al Reciclón) ─────────────────────────────────
+    {
+      const yunque = new THREE.Group();
+      // base de piedra
+      const base = box(0.55, 0.22, 0.40, 0x888888);
+      base.position.y = 0.11;
+      yunque.add(base);
+      // cuello
+      const neck = box(0.28, 0.18, 0.24, 0x777788);
+      neck.position.set(0, 0.31, 0);
+      yunque.add(neck);
+      // cabeza del yunque
+      const head = box(0.60, 0.14, 0.28, 0x555566);
+      head.position.set(0, 0.44, 0);
+      yunque.add(head);
+      // letrero
+      const sYunque = sign("⚒ FORJA", 0.38, PAL.crema ?? 0xfff7ec, "#4a2e12");
+      sYunque.position.set(0, 0.82, 0.18);
+      yunque.add(sYunque);
+
+      yunque.position.set(3.5, TOP + 0.05, -2.3);
+      yunque.rotation.y = -0.5;
+      markStall(yunque, { kind: "stall", id: "forja-yunque" });
+      world.add(yunque);
+    }
 
     // pulso del Reciclón al fundir (playMeltAnimation)
     let meltUntil = 0;
@@ -572,7 +601,7 @@ export function buildTianguisScene3D(
     sobrecitos.scale.setScalar(0.85);
     sobrecitos.position.set(-1.7, TOP + 0.05, -1.5);
     sobrecitos.rotation.y = 0.32; // Ajustado levemente para ver la linterna
-    markStall(sobrecitos, "booster");
+    markStall(sobrecitos, { kind: "stall", id: "booster" });
     world.add(sobrecitos);
   }
 
@@ -644,7 +673,7 @@ export function buildTianguisScene3D(
     webitos.scale.setScalar(0.9);
     webitos.position.set(-1.9, TOP + 0.05, 2.4);
     webitos.rotation.y = 0.32;
-    markStall(webitos, "adopcion");
+    markStall(webitos, { kind: "stall", id: "adopcion" });
     world.add(webitos);
   }
 
@@ -686,7 +715,7 @@ export function buildTianguisScene3D(
     dock.scale.setScalar(0.9);
     dock.position.set(1.1, TOP, 4.4);
     dock.rotation.y = -0.15;
-    markStall(dock, "p2p");
+    markStall(dock, { kind: "stall", id: "p2p" });
     world.add(dock);
   }
   function trajinera(hullC: number, roofC: number, x: number, z: number, ry: number): void {
@@ -751,7 +780,7 @@ export function buildTianguisScene3D(
     g.position.set(x, TOP, z);
     g.rotation.y = ry;
     g.userData.phase = rand(0, 6);
-    g.userData.stallId = "p2p";
+    mark(g, { kind: "stall", id: "p2p" });
     hotspots.push(g);
     boats.push(g);
     world.add(g);
@@ -859,7 +888,10 @@ export function buildTianguisScene3D(
       adopcionAttendantPos = anchorPos.clone();
     }
     // el tendero hereda el hotspot de su puesto (tocarlo = tocar el puesto)
-    b.userData.stallId = id;
+    const tenderoAction = (id as string) in tenderoSkins
+      ? { kind: "stall" as const, id: id as "fountain" | "reciclon" | "booster" | "adopcion" | "p2p" | "forja" | "forja-yunque" }
+      : null;
+    if (tenderoAction) mark(b, tenderoAction);
     hotspots.push(b);
     billboards.push(b);
   });
@@ -1059,11 +1091,12 @@ export function buildTianguisScene3D(
       const hasFrj = booster.price_gal != null && booster.price_gal > 0;
       const preferredCurrency = hasAxf ? "axoficha" : "frijolito";
 
-      // Main envelope box
+      // Main envelope box — F2: tap abre menú de burbujas (pack-menu), sin badges de precio
       const packMesh = box(0.26, 0.36, 0.05, colors.mainColor, 0.15);
       packMesh.position.set(x, 1.05, 0.46);
       packMesh.rotation.x = -0.18;
-      packMesh.userData.stallId = `buy-booster:${booster.id}:${preferredCurrency}`;
+      // F2: usar pack-menu para mostrar burbujas de compra al tocar
+      mark(packMesh, { kind: "buy-booster", itemId: booster.id, currency: preferredCurrency });
 
       hotspots.push(packMesh);
       dynamicHotspots.push(packMesh);
@@ -1073,41 +1106,20 @@ export function buildTianguisScene3D(
       stripe.position.set(0, 0, 0.026);
       packMesh.add(stripe);
 
-      // Name label
+      // Name label only (sin badges de precio — F2)
       const nameTag = textPlane(booster.name.toUpperCase(), 0.05, "#ffffff");
       nameTag.position.set(0, 0.1, 0.028);
       packMesh.add(nameTag);
 
-      // Price Badges
-      if (hasAxf && hasFrj) {
-        // Render two price badges (AXF left, FRJ right)
-        const axfBadge = sign(`💎 ${booster.price_axg}`, 0.10, 0x1c1c35, "#e4007c");
-        axfBadge.position.set(-0.16, -0.22, 0.04);
-        axfBadge.userData.stallId = `buy-booster:${booster.id}:axoficha`;
-        packMesh.add(axfBadge);
-        hotspots.push(axfBadge);
-        dynamicHotspots.push(axfBadge);
-
-        const frjBadge = sign(`🪙 ${booster.price_gal}`, 0.10, 0x1c1910, "#d97706");
-        frjBadge.position.set(0.16, -0.22, 0.04);
-        frjBadge.userData.stallId = `buy-booster:${booster.id}:frijolito`;
-        packMesh.add(frjBadge);
-        hotspots.push(frjBadge);
-        dynamicHotspots.push(frjBadge);
-      } else if (hasAxf) {
-        const axfBadge = sign(`💎 ${booster.price_axg}`, 0.10, 0x1c1c35, "#e4007c");
-        axfBadge.position.set(0, -0.22, 0.04);
-        axfBadge.userData.stallId = `buy-booster:${booster.id}:axoficha`;
-        packMesh.add(axfBadge);
-        hotspots.push(axfBadge);
-        dynamicHotspots.push(axfBadge);
-      } else if (hasFrj) {
-        const frjBadge = sign(`🪙 ${booster.price_gal}`, 0.10, 0x1c1910, "#d97706");
-        frjBadge.position.set(0, -0.22, 0.04);
-        frjBadge.userData.stallId = `buy-booster:${booster.id}:frijolito`;
-        packMesh.add(frjBadge);
-        hotspots.push(frjBadge);
-        dynamicHotspots.push(frjBadge);
+      // Precio pequeño debajo del nombre (solo texto, sin hotspot clicable)
+      const priceLabel = hasAxf
+        ? textPlane(`💎${booster.price_axg}`, 0.045, "#e4007c")
+        : hasFrj
+        ? textPlane(`🪙${booster.price_gal}`, 0.045, "#d97706")
+        : null;
+      if (priceLabel) {
+        priceLabel.position.set(0, -0.1, 0.028);
+        packMesh.add(priceLabel);
       }
 
       dynamicPacksRef!.add(packMesh);
@@ -1125,10 +1137,9 @@ export function buildTianguisScene3D(
     clearGroup(dynamicEggsRef);
     
     // Clean dynamic egg hotspots from hotspots array
-    const eggHotspotsPrefix = "buy-egg:";
     for (let i = hotspots.length - 1; i >= 0; i--) {
       const h = hotspots[i];
-      if (h.userData?.stallId?.startsWith(eggHotspotsPrefix)) {
+      if ((h.userData?.action as HotspotAction | undefined)?.kind === "buy-egg") {
         hotspots.splice(i, 1);
       }
     }
@@ -1159,41 +1170,25 @@ export function buildTianguisScene3D(
       eggMesh.scale.set(1.0, 1.35, 1.0);
       eggMesh.castShadow = true;
       eggMesh.position.set(x, 0.88, 0.35);
-      eggMesh.userData.stallId = `buy-egg:${egg.id}:${preferredCurrency}`;
+      mark(eggMesh, { kind: "buy-egg", itemId: egg.id, currency: preferredCurrency });
 
       hotspots.push(eggMesh);
 
-      // Name label
+      // Name label — F2: sin badges de precio clicables; tap en huevo abre ConfirmCard vía router
       const labelText = isAstral ? "ASTRAL" : "COMÚN";
       const nameTag = textPlane(labelText, 0.042, "#ffffff");
       nameTag.position.set(0, 0.18, 0.12);
       eggMesh.add(nameTag);
 
-      // Prices
-      if (hasAxf && hasFrj) {
-        const axfBadge = sign(`💎 ${egg.price_axg}`, 0.095, 0x1c1c35, "#e4007c");
-        axfBadge.position.set(-0.14, -0.20, 0.12);
-        axfBadge.userData.stallId = `buy-egg:${egg.id}:axoficha`;
-        eggMesh.add(axfBadge);
-        hotspots.push(axfBadge);
-
-        const frjBadge = sign(`🪙 ${egg.price_gal}`, 0.095, 0x1c1910, "#d97706");
-        frjBadge.position.set(0.16, -0.20, 0.12);
-        frjBadge.userData.stallId = `buy-egg:${egg.id}:frijolito`;
-        eggMesh.add(frjBadge);
-        hotspots.push(frjBadge);
-      } else if (hasAxf) {
-        const axfBadge = sign(`💎 ${egg.price_axg}`, 0.095, 0x1c1c35, "#e4007c");
-        axfBadge.position.set(0, -0.20, 0.12);
-        axfBadge.userData.stallId = `buy-egg:${egg.id}:axoficha`;
-        eggMesh.add(axfBadge);
-        hotspots.push(axfBadge);
-      } else if (hasFrj) {
-        const frjBadge = sign(`🪙 ${egg.price_gal}`, 0.095, 0x1c1910, "#d97706");
-        frjBadge.position.set(0, -0.20, 0.12);
-        frjBadge.userData.stallId = `buy-egg:${egg.id}:frijolito`;
-        eggMesh.add(frjBadge);
-        hotspots.push(frjBadge);
+      // Precio solo texto (sin hotspot)
+      const priceLabel = hasAxf
+        ? textPlane(`💎${egg.price_axg}`, 0.038, "#e4007c")
+        : hasFrj
+        ? textPlane(`🪙${egg.price_gal}`, 0.038, "#d97706")
+        : null;
+      if (priceLabel) {
+        priceLabel.position.set(0, -0.08, 0.12);
+        eggMesh.add(priceLabel);
       }
 
       dynamicEggsRef!.add(eggMesh);
@@ -1342,6 +1337,57 @@ export function buildTianguisScene3D(
       rebuildDynamicPacks();
       rebuildDynamicEggs();
     },
+    setMarketListings(listings: Array<{ id: number; kind: "inventory" | "board"; label: string; price: number; currency: string; isOwn: boolean }>): void {
+      // Limpiar letreros anteriores
+      if (marketSignsGroup) {
+        world.remove(marketSignsGroup);
+        for (const h of marketSignHotspots) {
+          const idx = hotspots.indexOf(h);
+          if (idx !== -1) hotspots.splice(idx, 1);
+        }
+        marketSignHotspots = [];
+        marketSignsGroup.traverse((obj) => {
+          const m = obj as THREE.Mesh;
+          if (m.geometry) m.geometry.dispose();
+          const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+          for (const mat of mats) (mat as THREE.Material).dispose();
+        });
+        marketSignsGroup = null;
+      }
+
+      const shown = listings.slice(0, 6);
+      if (shown.length === 0) return;
+
+      const signsGroup = new THREE.Group();
+      // Posicionar letreros colgando de la zona de trajineras (dock)
+      signsGroup.position.set(1.1, TOP + 1.8, 4.4);
+
+      shown.forEach((listing, i) => {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        const sx = (col - 1) * 1.0;
+        const sy = -row * 0.55;
+
+        const priceIcon = listing.currency === "axoficha" ? "💎" : "🪙";
+        const label = `🃏 ${listing.label.slice(0, 12)} · ${priceIcon}${listing.price}`;
+        const sn = sign(label, 0.22, 0xfff7ec, "#4a2e12");
+        sn.position.set(sx, sy, 0);
+        mark(sn, {
+          kind: "p2p",
+          op: listing.isOwn ? "cancel" : "buy",
+          listingId: listing.id,
+          listingKind: listing.kind,
+          label: listing.label,
+        });
+        signsGroup.add(sn);
+        hotspots.push(sn);
+        marketSignHotspots.push(sn);
+      });
+
+      world.add(signsGroup);
+      marketSignsGroup = signsGroup;
+    },
+
     setShopActive(stallId: string, active: boolean): void {
       if (stallId === "booster") {
         setBoosterShopActive(active);

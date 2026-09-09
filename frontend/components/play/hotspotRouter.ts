@@ -5,6 +5,10 @@ import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 import type { AmigoData } from "@/services/mapBackendAxolotito";
 import type { LegacyPayload, LegacyTab, WorldAction, WorldState } from "@/state/worldState";
 import type { HotspotAction } from "@/components/world3d/hotspots";
+import * as storeService from "@/services/storeService";
+import type { WorldCardsCtx } from "./hotspotRouterTypes";
+
+export type { WorldCardsCtx };
 
 export interface RouterCtx {
   state: WorldState;
@@ -12,9 +16,16 @@ export interface RouterCtx {
   toast: { ok: (m: string) => void; error: (m: string) => void; info: (m: string) => void };
   canvas: GameCanvasHandle | null;
   token: string;
+  userId: string;
   amigos: AmigoData[];
   abrirHosting: (inviteNickname: string | null) => void;
   shopEnabled: boolean;
+  worldCards: WorldCardsCtx;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  storeItems: any[];
+  refreshBalances: () => Promise<void>;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  startUnboxing: (cards: any[], pack: any, tx: string) => void;
 }
 
 /**
@@ -22,7 +33,7 @@ export interface RouterCtx {
  * Switch exhaustivo por action.kind.
  */
 export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
-  const { state, dispatch, toast, canvas } = ctx;
+  const { state, dispatch, toast, canvas, worldCards } = ctx;
   const legacy = (tab: LegacyTab, payload?: LegacyPayload) =>
     dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab, payload } });
 
@@ -37,6 +48,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
 
     case "area":
       canvas?.focus("area:" + action.area);
+      worldCards.close();
       return;
 
     case "spot":
@@ -46,6 +58,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
     case "stall": {
       if (action.id !== "booster") canvas?.setShopActive?.("booster", false);
       if (action.id !== "adopcion") canvas?.setShopActive?.("adopcion", false);
+      worldCards.close();
 
       switch (action.id) {
         case "fountain":
@@ -64,27 +77,246 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
           return;
         case "forja":
         case "reciclon":
+          // F2: reciclón diegético — burbujas por rareza (lanzado desde la escena vía onHotspot)
+          // Si llega el stall directamente (sin datos de inventario), redirige al panel legacy como fallback
           canvas?.focus("forja");
-          legacy("tienda", { storeSection: "reciclon" });
+          legacy("mochila", { mochilaTab: "cartas" });
+          return;
+        case "forja-yunque":
+          // F2: forja yunque — abrir panel legacy de cartas como fallback
+          canvas?.focus("forja");
+          legacy("mochila", { mochilaTab: "cartas" });
           return;
         case "p2p":
           canvas?.focus("p2p");
-          legacy("tienda", { storeSection: "market" });
+          // F2: P2P diegético gestionado por pack-menu/p2p actions; fallback legacy quitado
           return;
-        default: {
-          // exhaustive check: all stall ids handled above
+        default:
           return;
-        }
       }
     }
 
-    case "buy-booster":
-      legacy("tienda", { storeSection: "official", storeDrawer: "sobres" });
+    // F2: menú de sobre → mostrar burbujas de compra en la escena
+    case "pack-menu": {
+      const item = ctx.storeItems.find((i) => i.id === action.itemId);
+      if (!item) return;
+      const engine = canvas?.engine?.();
+      if (!engine) return;
+      // Usar el motor para mostrar burbujas sobre el objeto que generó la acción
+      // (el objeto está en engine.lastHotspotObject — no expuesto, usamos worldCards como alternativa)
+      // La escena ya maneja esto internamente; el router solo abre la ConfirmCard
       return;
+    }
 
-    case "buy-egg":
-      legacy("tienda", { storeSection: "official", storeDrawer: "webitos" });
+    case "buy-booster": {
+      const item = ctx.storeItems.find((i) => i.id === action.itemId);
+      if (!item) return;
+      if (!ctx.shopEnabled) { toast.info("Recompensas aleatorias deshabilitadas."); return; }
+
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) { legacy("mochila"); return; }
+
+      worldCards.openConfirm(anchor, {
+        title: item.name ?? "Sobre",
+        lines: [
+          item.guarantee_es ? `Garantía: ${item.guarantee_es}` : null,
+          item.total_sold != null && item.max_supply != null
+            ? `${item.max_supply - item.total_sold} disponibles`
+            : null,
+        ].filter(Boolean) as string[],
+        price: {
+          amount: action.currency === "frijolito" ? (item.price_gal ?? 0) : (item.price_axg ?? 0),
+          currency: action.currency,
+        },
+        odds: item.drop_odds ?? [],
+        onConfirm: async () => {
+          const result = await storeService.buyItem(ctx.userId, action.itemId, action.currency, ctx.token);
+          await ctx.refreshBalances();
+          const newItems = await storeService.fetchShopItems(ctx.userId);
+          canvas?.setStoreItems?.(newItems);
+          const inventoryItemId: number | undefined = result?.inventory_item_id;
+          if (inventoryItemId) {
+            // Mostrar tarjeta de decisión antes de abrir
+            const hitAnchor = canvas?.lastHit?.() ?? anchor;
+            worldCards.openInfo(hitAnchor, {
+              title: "¡Sobre comprado!",
+              lines: [`${item.name ?? "Sobre"} en tu mochila`],
+              actions: [
+                {
+                  label: "Abrir ahora",
+                  onClick: async () => {
+                    worldCards.close();
+                    try {
+                      const opened = await storeService.openBooster(inventoryItemId, ctx.token);
+                      ctx.startUnboxing(opened?.cards ?? [], item, opened?.tx_blockchain ?? "");
+                    } catch {
+                      toast.error("Error al abrir el sobre");
+                    }
+                  },
+                },
+                {
+                  label: "Guardar en la mochila",
+                  variant: "secondary" as const,
+                  onClick: () => { worldCards.close(); },
+                },
+              ],
+            });
+          } else {
+            toast.ok("Sobre comprado");
+            worldCards.close();
+          }
+        },
+      });
       return;
+    }
+
+    case "buy-egg": {
+      const item = ctx.storeItems.find((i) => i.id === action.itemId);
+      if (!item) return;
+      if (!ctx.shopEnabled) { toast.info("Tienda de artículos de precio fijo deshabilitada."); return; }
+
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) { legacy("mochila"); return; }
+      const nidoFull = item.nido_status === "lleno";
+
+      worldCards.openConfirm(anchor, {
+        title: item.name ?? "Webito",
+        lines: [
+          nidoFull ? "Cenote lleno — expande tu cenote para adoptar" : null,
+          item.nido_status ? `Nido: ${item.nido_status}` : null,
+        ].filter(Boolean) as string[],
+        price: {
+          amount: action.currency === "frijolito" ? (item.price_gal ?? 0) : (item.price_axg ?? 0),
+          currency: action.currency,
+        },
+        holdMs: nidoFull ? 0 : 1000,
+        onConfirm: async () => {
+          if (nidoFull) {
+            toast.info("Expande tu cenote primero ⛏️");
+            return;
+          }
+          await storeService.buyItem(ctx.userId, action.itemId, action.currency, ctx.token);
+          await ctx.refreshBalances();
+          const newItems = await storeService.fetchShopItems(ctx.userId);
+          canvas?.setStoreItems?.(newItems);
+          toast.ok("Webito adoptado");
+          worldCards.close();
+        },
+      });
+      return;
+    }
+
+    case "odds": {
+      const item = ctx.storeItems.find((i) => i.id === action.itemId);
+      if (!item) return;
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone() ?? null;
+      if (!anchor) return;
+
+      worldCards.openInfo(anchor, {
+        title: `Odds: ${item.name ?? "Sobre"}`,
+        children: item.drop_odds?.length
+          ? undefined
+          : undefined,
+        lines: (item.drop_odds ?? []).map(
+          (r: { label: string; pct: number }) => `${r.label}: ${r.pct.toFixed(1)}%`
+        ),
+      });
+      return;
+    }
+
+    case "reciclon": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+
+      if (action.op === "recycle") {
+        worldCards.openConfirm(anchor, {
+          title: `Reciclar: ${action.label}`,
+          lines: [`${action.quantity} carta(s) → tickets de reciclón`],
+          price: { amount: 0, currency: "frijolito" },
+          holdMs: 800,
+          onConfirm: async () => {
+            await storeService.recycleCards(
+              [{ card_id: action.cardId, quantity: action.quantity }],
+              ctx.token,
+            );
+            await ctx.refreshBalances();
+            toast.ok("Cartas recicladas");
+            worldCards.close();
+          },
+        });
+      } else {
+        worldCards.openConfirm(anchor, {
+          title: `Canjear tickets → ${action.label}`,
+          lines: ["Costo: tus tickets de reciclón"],
+          price: { amount: 0, currency: "frijolito" },
+          holdMs: 800,
+          onConfirm: async () => {
+            await storeService.redeemTickets(action.targetCardId, ctx.token);
+            await ctx.refreshBalances();
+            toast.ok("Tickets canjeados");
+            worldCards.close();
+          },
+        });
+      }
+      return;
+    }
+
+    case "forge": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+
+      if (action.op === "melt") {
+        worldCards.openConfirm(anchor, {
+          title: `Fundir: ${action.label}`,
+          lines: ["Requiere 5 copias de la carta"],
+          price: { amount: 0, currency: "frijolito" },
+          holdMs: 800,
+          onConfirm: async () => {
+            await storeService.meltCard(action.cardId, action.isFirstEdition, ctx.token);
+            await ctx.refreshBalances();
+            toast.ok("Carta fundida");
+            worldCards.close();
+          },
+        });
+      } else {
+        worldCards.openConfirm(anchor, {
+          title: `Forjar: ${action.label}`,
+          lines: ["Costo: fragmentos + FRJ"],
+          price: { amount: 0, currency: "frijolito" },
+          holdMs: 800,
+          onConfirm: async () => {
+            await storeService.forgeCard(action.targetCardId, ctx.token);
+            await ctx.refreshBalances();
+            toast.ok("Carta forjada");
+            worldCards.close();
+          },
+        });
+      }
+      return;
+    }
+
+    case "p2p": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+
+      worldCards.openConfirm(anchor, {
+        title: action.op === "buy" ? `Comprar: ${action.label}` : `Cancelar: ${action.label}`,
+        lines: [action.op === "buy" ? "Confirma la compra" : "Cancelar este listado"],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 800,
+        onConfirm: async () => {
+          if (action.op === "buy") {
+            await storeService.buyMarketListing(action.listingId, action.listingKind, ctx.token);
+          } else {
+            await storeService.cancelMarketListing(action.listingId, action.listingKind, ctx.token);
+          }
+          await ctx.refreshBalances();
+          toast.ok(action.op === "buy" ? "Compra exitosa" : "Listado cancelado");
+          worldCards.close();
+        },
+      });
+      return;
+    }
 
     case "nest": {
       if (action.state === "locked") {
@@ -162,7 +394,11 @@ export function routeLegacyTab(tab: string, dispatch: Dispatch<WorldAction>): vo
     case "tablas": open("mochila", { mochilaTab: "tablas" }); return;
     case "criadero": case "axolotitos": case "santuario": open("santuario"); return;
     case "banco": dispatch({ type: "OPEN_SHEET", sheet: { kind: "mp-checkout" } }); return;
-    case "tienda": case "jugar": case "rankings": case "amigos": case "gashapon": case "gana":
+    // tienda redirige ahora al tianguis 3D
+    case "tienda":
+      dispatch({ type: "FOCUS", focus: { kind: "area", area: "tianguis" } });
+      return;
+    case "jugar": case "rankings": case "amigos": case "gashapon": case "gana":
       open(tab as LegacyTab); return;
     default:
       console.warn("routeLegacyTab: destino desconocido", tab);

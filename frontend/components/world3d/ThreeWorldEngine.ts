@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { detectQualityTier, TIER_PROFILE, type QualityTier } from "./qualityTier";
-import { type HotspotAction, legacyParse } from "./hotspots";
+import { type HotspotAction } from "./hotspots";
 
 /**
  * Motor three.js del mundo-diorama 3D de papel (decisión 2026-06-12).
@@ -21,7 +21,7 @@ export interface StallFocus {
 
 export interface World3DScene {
   group: THREE.Object3D;
-  /** Objetos tocables; el primer ancestro con userData.action o userData.stallId define el id. */
+  /** Objetos tocables; el primer ancestro con userData.action define la HotspotAction. */
   hotspots: THREE.Object3D[];
   animations: SceneAnimation[];
   /** Encuadres de enfoque por puesto (focusStall). */
@@ -36,6 +36,9 @@ export interface World3DScene {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setStoreItems?(items: any[]): void;
   setShopActive?(stallId: string, active: boolean): void;
+  // F2: listados P2P en el Tianguis
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setMarketListings?(listings: any[]): void;
   dispose(): void;
 }
 
@@ -49,6 +52,8 @@ export class ThreeWorldEngine {
   quality: QualityTier = "media";
   reducedMotion = false;
   onHotspot: ((action: HotspotAction) => void) | null = null;
+  /** Último objeto 3D raíz golpeado por un clic — usado por el router para anclar WorldCards. */
+  lastHit: THREE.Object3D | null = null;
 
   /** Invocados al final de cada tick (después de render). */
   onAfterRender: Set<() => void> = new Set();
@@ -139,6 +144,7 @@ export class ThreeWorldEngine {
     if (this.quality !== "ligera") this.spawnBubbleBurstAtNdc(ndc);
     const root = this.stallRootAt(ndc);
     if (root) {
+      this.lastHit = root;
       this.bounce(root);
       const action = this.resolveAction(root);
       if (action) this.onHotspot?.(action);
@@ -151,13 +157,13 @@ export class ThreeWorldEngine {
     }
   };
 
-  /** Resuelve la HotspotAction de un objeto: userData.action > legacyParse(stallId). */
+  /** Resuelve la HotspotAction de un objeto desde userData.action. */
   private resolveAction(obj: THREE.Object3D): HotspotAction | null {
     if (obj.userData.action) return obj.userData.action as HotspotAction;
-    return legacyParse(obj.userData.stallId as string | undefined);
+    return null;
   }
 
-  /** Primer ancestro con userData.action o userData.stallId bajo el puntero, o null. */
+  /** Primer ancestro con userData.action bajo el puntero, o null. */
   private stallRootAt(ndc: THREE.Vector2): THREE.Object3D | null {
     if (!this.current) return null;
     this.raycaster.setFromCamera(ndc, this.camera);
@@ -168,7 +174,7 @@ export class ThreeWorldEngine {
     for (const hit of hits) {
       let obj: THREE.Object3D | null = hit.object;
       while (obj) {
-        if (obj.userData?.action || obj.userData?.stallId) return obj;
+        if (obj.userData?.action) return obj;
         obj = obj.parent;
       }
     }

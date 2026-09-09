@@ -14,9 +14,10 @@ export type Focus =
   | { kind: "area"; area: AreaId }
   | { kind: "spot"; area: AreaId; id: string };
 
-/** F0–F5: paneles HTML viejos que aún viven dentro de un sheet. Se borran fase a fase. */
+/** F0–F5: paneles HTML viejos que aún viven dentro de un sheet. Se borran fase a fase.
+ * F2: "tienda" eliminado — la tienda es diegética en el Tianguis 3D. */
 export type LegacyTab =
-  | "tienda" | "jugar" | "mochila" | "santuario" | "rankings" | "amigos" | "gashapon" | "gana";
+  | "jugar" | "mochila" | "santuario" | "rankings" | "amigos" | "gashapon" | "gana";
 
 export interface LegacyPayload {
   storeSection?: "official" | "reciclon" | "market";

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ConfirmCard — Axolotto F2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0a0520;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 24px;
+    }
+
+    /* ──── ConfirmCard ──── */
+    .confirm-card {
+      background: rgba(26, 16, 47, 0.97);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 16px;
+      padding: 20px;
+      min-width: 240px;
+      max-width: 320px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .confirm-card .title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .confirm-card .line {
+      font-size: 12px;
+      color: rgba(255,255,255,0.65);
+      text-align: center;
+      line-height: 1.4;
+      margin-bottom: 2px;
+    }
+    .confirm-card .price-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .confirm-card .price-icon { font-size: 18px; }
+    .confirm-card .price-amount {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .confirm-card .price-cur {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+    }
+    .confirm-card .balance-note {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      text-align: center;
+      margin-top: 4px;
+      margin-bottom: 12px;
+    }
+
+    /* Odds table */
+    .odds-table {
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .odds-table .odds-head {
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+      padding: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .odds-table .odds-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 12px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.75);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .odds-table .odds-row:last-child { border-bottom: none; }
+    .odds-table .odds-pct { font-weight: 600; }
+
+    /* HoldButton */
+    .hold-btn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, #E4007C, #B30062);
+      position: relative;
+      overflow: hidden;
+      min-height: 48px;
+    }
+    .hold-btn.amber {
+      background: linear-gradient(135deg, #F59E0B, #D97706);
+      color: #000;
+    }
+    .hold-btn.disabled {
+      background: rgba(255,255,255,0.1);
+      color: rgba(255,255,255,0.35);
+      cursor: not-allowed;
+    }
+    /* Ring progress (visual only) */
+    .hold-btn::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      width: 60%;
+      background: rgba(255,255,255,0.5);
+      border-radius: 0 0 0 10px;
+    }
+
+    .cancel-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.4);
+      font-size: 12px;
+      padding: 12px;
+      cursor: pointer;
+      margin-top: 8px;
+      min-height: 44px;
+      border-radius: 8px;
+    }
+    .cancel-btn:hover { background: rgba(255,255,255,0.04); }
+
+    /* Label */
+    .card-label {
+      text-align: center;
+      font-size: 10px;
+      color: rgba(255,255,255,0.3);
+      margin-top: 12px;
+      letter-spacing: 0.05em;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ConfirmCard: Sobre con AXF + odds -->
+  <div>
+    <div class="confirm-card">
+      <div class="title">Sobre Fiesta</div>
+      <div class="line">Garantía: al menos 1 carta épica</div>
+      <div class="line">48 disponibles</div>
+      <div class="price-row">
+        <span class="price-icon">💎</span>
+        <span class="price-amount">60</span>
+        <span class="price-cur">AXF</span>
+      </div>
+      <div class="balance-note">Te quedan 240 AXF</div>
+      <div class="odds-table">
+        <div class="odds-head">Probabilidades</div>
+        <div class="odds-row"><span>Común</span><span class="odds-pct">55.0%</span></div>
+        <div class="odds-row"><span>Rara</span><span class="odds-pct">28.0%</span></div>
+        <div class="odds-row"><span>Épica</span><span class="odds-pct">14.0%</span></div>
+        <div class="odds-row"><span>Mítica</span><span class="odds-pct">3.0%</span></div>
+      </div>
+      <button class="hold-btn">Mantener para confirmar</button>
+      <button class="cancel-btn">Cancelar</button>
+    </div>
+    <div class="card-label">AXF · saldo suficiente</div>
+  </div>
+
+  <!-- ConfirmCard: Webito con FRJ + nido lleno -->
+  <div>
+    <div class="confirm-card">
+      <div class="title">Webito Astral</div>
+      <div class="line">Cenote lleno — expande tu cenote para adoptar</div>
+      <div class="price-row">
+        <span class="price-icon">🪙</span>
+        <span class="price-amount">800</span>
+        <span class="price-cur">FRJ</span>
+      </div>
+      <div class="balance-note">Saldo insuficiente</div>
+      <button class="hold-btn disabled" disabled>Saldo insuficiente</button>
+      <button class="cancel-btn">Cancelar</button>
+    </div>
+    <div class="card-label">FRJ · saldo insuficiente</div>
+  </div>
+
+  <!-- WorldCard: Info de odds simple -->
+  <div>
+    <div class="confirm-card">
+      <div class="title">Odds: Sobre Cosmos</div>
+      <div class="line">Común: 55.0%</div>
+      <div class="line">Rara: 28.0%</div>
+      <div class="line">Épica: 14.0%</div>
+      <div class="line">Mítica: 3.0%</div>
+      <button class="hold-btn" style="margin-top:16px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.8);">Cerrar</button>
+    </div>
+    <div class="card-label">WorldCard (info)</div>
+  </div>
+
+</body>
+</html>

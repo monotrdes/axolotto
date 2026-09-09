@@ -16,6 +16,7 @@ import {
 } from "./paperPrimitives";
 import { skinToTint } from "./skinColors";
 import type { AxolotitoData } from "@/types/axolotito";
+import { mark } from "./hotspots";
 
 export function buildPiramideScene3D(
   opts: {} = {}
@@ -126,7 +127,7 @@ export function buildPiramideScene3D(
     for (const step of steps) {
       const block = box(step.w, step.h, step.d, step.c);
       block.position.set(0, step.y, -1.6);
-      block.userData.stallId = "podio";
+      mark(block, { kind: "podium" });
       hotspots.push(block);
       pyramidGroup.add(block);
     }
@@ -134,13 +135,13 @@ export function buildPiramideScene3D(
     // Templo/Santuario en la cumbre
     const shrine = box(1.2, 0.55, 0.9, 0x999da8);
     shrine.position.set(0, TOP + 1.675, -1.6);
-    shrine.userData.stallId = "podio";
+    mark(shrine, { kind: "podium" });
     hotspots.push(shrine);
     pyramidGroup.add(shrine);
 
     const shrineRoof = box(1.4, 0.15, 1.1, 0xb8bdc8);
     shrineRoof.position.set(0, TOP + 2.025, -1.6);
-    shrineRoof.userData.stallId = "podio";
+    mark(shrineRoof, { kind: "podium" });
     hotspots.push(shrineRoof);
     pyramidGroup.add(shrineRoof);
 
@@ -148,7 +149,7 @@ export function buildPiramideScene3D(
     const stairs = box(0.95, 0.08, 2.7, 0x8b8f9c);
     stairs.position.set(0, TOP + 0.72, -0.1);
     stairs.rotation.x = -0.52; // inclinación de la escalera
-    stairs.userData.stallId = "podio";
+    mark(stairs, { kind: "podium" });
     hotspots.push(stairs);
     pyramidGroup.add(stairs);
   };
@@ -176,7 +177,7 @@ export function buildPiramideScene3D(
       ped.position.y += spot.pedH / 2;
       ped.castShadow = true;
       ped.receiveShadow = true;
-      ped.userData.stallId = "podio";
+      mark(ped, { kind: "podium" });
       hotspots.push(ped);
       podioGroup.add(ped);
 
@@ -184,7 +185,7 @@ export function buildPiramideScene3D(
       const startY = spot.pos.y + spot.pedH;
       const b = new AxolotitoBillboard(axo, 0.85);
       b.position.set(spot.pos.x, startY, spot.pos.z);
-      b.userData.stallId = "podio";
+      mark(b, { kind: "podium" });
       hotspots.push(b);
       billboards.push(b);
       podioGroup.add(b);
@@ -261,8 +262,8 @@ export function buildPiramideScene3D(
       g.add(label);
 
       g.traverse((child) => {
-        child.userData.stallId = "gashapon";
-        if (child.userData.stallId) hotspots.push(child);
+        mark(child, { kind: "gashapon" });
+        hotspots.push(child);
       });
 
       gashaponGroup.add(g);
@@ -271,7 +272,7 @@ export function buildPiramideScene3D(
   buildGashapons();
 
   const salaHotspot = (mesh: THREE.Object3D) => {
-    mesh.userData.stallId = "salas";
+    mark(mesh, { kind: "salas" });
     hotspots.push(mesh);
   };
 
@@ -339,7 +340,7 @@ export function buildPiramideScene3D(
     axos.forEach((axo, idx) => {
       const b = new AxolotitoBillboard(axo, 0.75);
       b.position.copy(wanderTarget());
-      b.userData.stallId = "podio"; // tocar un axolotl redirige a podium/glory
+      mark(b, { kind: "podium" }); // tocar un axolotl redirige a podium/glory
       hotspots.push(b);
       billboards.push(b);
       visitorsGroup.add(b);

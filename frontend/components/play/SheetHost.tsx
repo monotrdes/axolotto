@@ -6,7 +6,7 @@ import { useSession } from "@/context/SessionContext";
 import { useProductPolicy } from "@/hooks/useProductPolicy";
 import { routeLegacyTab } from "@/components/play/hotspotRouter";
 import MpCheckoutSheet from "@/components/play/MpCheckoutSheet";
-import AxolottoStore from "@/components/Store";
+// Store.tsx eliminado en F2 — la tienda es ahora diegética en el Tianguis 3D
 import EarnHub from "@/components/EarnHub";
 import Inventory from "@/components/Inventory";
 import Santuario from "@/components/Santuario";
@@ -90,11 +90,7 @@ export default function SheetHost({ extras }: { extras: SheetHostExtras }) {
       return (
         <LegacyPanel onClose={close} closable={closable}>
           <div key={key}>
-            {sheet.tab === "tienda" && (
-              <AxolottoStore userId={userId} balances={balances} token={token} cambiarTab={navigate}
-                recargarSaldos={refreshBalances} initialSection={p.storeSection} sectionNonce={1}
-                initialDrawer={p.storeDrawer} drawerNonce={1} />
-            )}
+            {/* tienda: F2 — redirige al Tianguis 3D; nunca debería llegar aquí */}
             {sheet.tab === "jugar" && (
               <PlayMode userId={userId} token={token} balances={balances} recargarSaldos={refreshBalances}
                 earningsQueue={extras.earningsQueue} onEarningsSeen={extras.onEarningsSeen}

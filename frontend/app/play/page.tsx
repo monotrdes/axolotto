@@ -3,7 +3,7 @@ import { API_BASE } from "@/lib/api";
 import axios from "axios";
 
 import { usePrivy } from "@privy-io/react-auth";
-import { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useRef, useMemo, type Dispatch, type MutableRefObject } from "react";
 import { useTabVisibility } from "@/hooks/useTabVisibility";
 import { isLiteTier } from "@/components/world3d/qualityTier";
 import { useBlockchainEvents } from "@/hooks/useBlockchainEvents";
@@ -11,7 +11,7 @@ import { useActiveGame } from "@/hooks/useActiveGame";
 import { useToast } from "@/context/ToastContext";
 import { SessionProvider } from "@/context/SessionContext";
 import { WorldStateProvider, useWorld } from "@/state/WorldStateContext";
-import type { AreaId, GameLock } from "@/state/worldState";
+import type { AreaId, GameLock, WorldAction, WorldState } from "@/state/worldState";
 
 import { GameCanvas } from "@/components/world/GameCanvas";
 import type { GameCanvasHandle } from "@/components/world/GameCanvas";
@@ -27,6 +27,9 @@ import Dock from "@/components/play/Dock";
 import HudTop, { type Floater } from "@/components/play/HudTop";
 import SheetHost from "@/components/play/SheetHost";
 import { routeHotspot } from "@/components/play/hotspotRouter";
+import { WorldCardsProvider, useWorldCards } from "@/components/world/WorldCards";
+import { useUnboxing } from "@/hooks/useUnboxing";
+import UnboxingModal from "@/components/ui/UnboxingModal";
 import * as storeService from "@/services/storeService";
 import { fetchAxolotitos, fetchIncubaciones, fetchCaveStatus } from "@/services/santuarioService";
 import {
@@ -134,6 +137,9 @@ function PlayShell() {
 
   const [earningsQueue, setEarningsQueue] = useState<number[]>([]);
   const gameCanvasRef = useRef<GameCanvasHandle | null>(null);
+  // F2: referencia de items de tienda para routeHotspot
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const storeItemsRef = useRef<any[]>([]);
   // GameCanvas solo se monta con datosBanco + onboarding terminado: los fetch
   // del mundo deben esperar a que exista o sus set* caen al vacío.
   const [canvasReady, setCanvasReady] = useState(false);
@@ -215,6 +221,7 @@ function PlayShell() {
   useEffect(() => {
     if (!canvasReady || !accessToken || !user?.id) return;
     if (!fixedItemShopEnabled || !randomRewardsEnabled) {
+      storeItemsRef.current = [];
       gameCanvasRef.current?.setStoreItems?.([]);
       return;
     }
@@ -222,9 +229,9 @@ function PlayShell() {
     storeService.fetchShopItems(user.id)
       .then((data: StoreItem[]) => {
         if (cancelled) return;
-        gameCanvasRef.current?.setStoreItems?.(
-          visible3dStoreItems(data, fixedItemShopEnabled, randomRewardsEnabled, accountCapabilities),
-        );
+        const visibleItems = visible3dStoreItems(data, fixedItemShopEnabled, randomRewardsEnabled, accountCapabilities);
+        storeItemsRef.current = visibleItems;
+        gameCanvasRef.current?.setStoreItems?.(visibleItems);
       })
       .catch((e) => console.error("PaperWorld: error cargando tienda 3D", e));
     return () => { cancelled = true; };
@@ -703,6 +710,7 @@ function PlayShell() {
 
       {authenticated && datosBanco && session ? (
         <SessionProvider value={session}>
+          <WorldCardsProvider>
           {/* ── Diorama 3D de fondo ─────────────────────────────────────── */}
           {shouldHideCanvas ? (
             <div
@@ -711,21 +719,19 @@ function PlayShell() {
               aria-hidden
             />
           ) : (
-            <GameCanvas
-              ref={gameCanvasRef}
-              onReady={() => setCanvasReady(true)}
-              onHotspot={(action) =>
-                routeHotspot(action, {
-                  state,
-                  dispatch,
-                  toast,
-                  canvas: gameCanvasRef.current,
-                  token: session.token,
-                  amigos: amigosData,
-                  abrirHosting: (n) => void abrirHostingMundo(n),
-                  shopEnabled: fixedItemShopEnabled && randomRewardsEnabled,
-                })
-              }
+            <GameCanvasWithCards
+              gameCanvasRef={gameCanvasRef}
+              onCanvasReady={() => setCanvasReady(true)}
+              state={state}
+              dispatch={dispatch}
+              toast={toast}
+              token={session.token}
+              userId={session.userId}
+              amigosData={amigosData}
+              abrirHostingMundo={abrirHostingMundo}
+              shopEnabled={fixedItemShopEnabled && randomRewardsEnabled}
+              storeItemsRef={storeItemsRef}
+              refreshBalances={session.refreshBalances}
             />
           )}
 
@@ -794,6 +800,7 @@ function PlayShell() {
               dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab: "jugar" } });
             }}
           />
+          </WorldCardsProvider>
         </SessionProvider>
       ) : authenticated ? (
         <div className="relative z-10 flex h-screen items-center justify-center">
@@ -821,5 +828,73 @@ function PlayShell() {
 
       <TutorialResetButton onReset={handleDevReset} inTutorial={isInTutorial} />
     </div>
+  );
+}
+
+// ── F2: GameCanvas con acceso a WorldCards (useWorldCards requiere WorldCardsProvider) ──
+
+interface GameCanvasWithCardsProps {
+  gameCanvasRef: React.RefObject<GameCanvasHandle | null>;
+  onCanvasReady: () => void;
+  state: WorldState;
+  dispatch: Dispatch<WorldAction>;
+  toast: { ok(m: string): void; error(m: string): void; info(m: string): void };
+  token: string;
+  userId: string;
+  amigosData: AmigoData[];
+  abrirHostingMundo: (n: string | null) => void;
+  shopEnabled: boolean;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  storeItemsRef: MutableRefObject<any[]>;
+  refreshBalances: () => Promise<void>;
+}
+
+function GameCanvasWithCards({
+  gameCanvasRef, onCanvasReady, state, dispatch, toast,
+  token, userId, amigosData, abrirHostingMundo,
+  shopEnabled, storeItemsRef, refreshBalances,
+}: GameCanvasWithCardsProps) {
+  const worldCards = useWorldCards();
+  const {
+    modalAbierto: unboxOpen,
+    cartasObtenidasObjects,
+    currentOpeningPack,
+    txHash,
+    startUnboxing,
+    cerrarModalUnboxing,
+  } = useUnboxing();
+
+  return (
+    <>
+      <GameCanvas
+        ref={gameCanvasRef}
+        onReady={onCanvasReady}
+        onHotspot={(action) =>
+          routeHotspot(action, {
+            state,
+            dispatch,
+            toast,
+            canvas: gameCanvasRef.current,
+            token,
+            userId,
+            amigos: amigosData,
+            abrirHosting: (n) => void abrirHostingMundo(n),
+            shopEnabled,
+            worldCards,
+            storeItems: storeItemsRef.current,
+            refreshBalances,
+            startUnboxing,
+          })
+        }
+      />
+      <UnboxingModal
+        open={unboxOpen}
+        onClose={cerrarModalUnboxing}
+        pack={currentOpeningPack}
+        cards={cartasObtenidasObjects}
+        txHash={txHash}
+        ownedCardIds={new Set<number>()}
+      />
+    </>
   );
 }
