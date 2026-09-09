@@ -32,7 +32,16 @@ export type HotspotAction =
   | { kind: "friend"; friendId: string; op?: "like" | "visit" | "invite" }
   | { kind: "basket" }
   | { kind: "podium" }
-  | { kind: "gashapon" }
+  | { kind: "podium-rank"; rankType: "level" | "wins" | "streak" }
+  | { kind: "gashapon"; tier: import("@/components/gashapon/tierConfig").Tier }
+  | { kind: "gashapon-roll"; tier: import("@/components/gashapon/tierConfig").Tier }
+  | { kind: "gashapon-triple"; tier: import("@/components/gashapon/tierConfig").Tier }
+  | { kind: "gashapon-odds"; tier: import("@/components/gashapon/tierConfig").Tier }
+  | { kind: "vip" }
+  | { kind: "vip-claim-daily" }
+  | { kind: "vip-upgrade"; tierId: string; tierName: string; priceAxf: number }
+  | { kind: "vip-auto-renew"; currentlyEnabled: boolean }
+  | { kind: "vip-status" }
   | { kind: "salas" }
   | { kind: "bubble-close" }
   // F3: Mochila diegética
@@ -64,7 +73,40 @@ export type HotspotAction =
   | { kind: "axo-sleep"; axoId: string | number }
   | { kind: "axo-wake"; axoId: string | number }
   | { kind: "axo-settle"; axoId: string | number }
-  | { kind: "axo-recall"; axoId: string | number };
+  | { kind: "axo-recall"; axoId: string | number }
+  // F6a: Santuario diegético — acciones de huevo
+  | { kind: "egg-hatch"; incId: number }
+  | { kind: "egg-padrino"; incId: number; padrinoAxoId: number; padrinoName: string }
+  | { kind: "egg-accelerate"; incId: number }
+  // F6a: Santuario diegético — acciones del Axolotito en sala
+  | { kind: "axo-study"; axoId: number }
+  | { kind: "axo-rest"; axoId: number }
+  | { kind: "axo-unstake"; axoId: number }
+  | { kind: "axo-claim"; axoId: number }
+  | { kind: "axo-set-main"; axoId: number }
+  | { kind: "axo-equip"; axoId: number; slot: "head" | "eyes" | "body"; itemId: number | null; label: string }
+  | { kind: "axo-cave"; axoId: number }
+  | { kind: "axo-stats"; axoId: number; name: string; level: number; energy: number }
+  // F6a: decoración diegética
+  | { kind: "decor-set"; slotId: string; itemId: number | null; label: string; currentDecor: Record<string, number | null> }
+  | { kind: "decor-buy"; slotId: string; itemId: number; label: string; priceGal: number; currentDecor: Record<string, number | null> }
+  // F6a: ajustes diegéticos
+  | { kind: "settings" }
+  | { kind: "settings-quality"; tier: "auto" | "alta" | "media" | "ligera" }
+  | { kind: "settings-sound" }
+  | { kind: "settings-tutorial" }
+  | { kind: "settings-logout" }
+  // F6a: luna
+  | { kind: "moon" }
+  // F6a: solicitudes de amistad
+  | { kind: "friend-request"; requestId: number; fromNick: string; op: "accept" | "reject" }
+  // F6a: canasta — búsqueda, solicitudes e invitación
+  | { kind: "basket-search" }
+  | { kind: "basket-invite" }
+  // F6a: banner fundador
+  | { kind: "legacy-claim" }
+  // F6a: earn diegético
+  | { kind: "earn"; op: "claim-all" | "referral-copy" };
 
 /** Asigna la acción tipada al userData del objeto 3D. */
 export function mark(obj: THREE.Object3D, action: HotspotAction): void {

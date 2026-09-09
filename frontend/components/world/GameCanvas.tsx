@@ -17,6 +17,8 @@ import type * as THREE from "three";
 export interface GameCanvasHandle {
   setAxolotitos(data: AxolotitoData[]): void;
   setPodio?(data: AxolotitoData[]): void;
+  /** F6b: cambia el brillo del Altar de Jade por tier VIP. */
+  setVipTier?(tier: string | null): void;
   setAmigos?(amigos: AmigoData[]): void;
   setCaveStatus?(status: CaveStatusData): void;
   setDecoraciones?(data: DecoracionesData): void;
@@ -95,6 +97,9 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
     setPodio(data) {
       podioRef.current = data;
       scene3dRef.current?.setPodio?.(data);
+    },
+    setVipTier(tier) {
+      scene3dRef.current?.setVipTier?.(tier);
     },
     setAmigos(amigos) {
       amigosRef.current = amigos;

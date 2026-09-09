@@ -12,18 +12,6 @@ export type Focus =
   | { kind: "area"; area: AreaId }
   | { kind: "spot"; area: AreaId; id: string };
 
-/** F0–F5: paneles HTML viejos que aún viven dentro de un sheet. Se borran fase a fase.
- * F2: "tienda" eliminado — la tienda es diegética en el Tianguis 3D. */
-export type LegacyTab =
-  | "santuario" | "rankings" | "amigos" | "gashapon" | "gana";
-
-export interface LegacyPayload {
-  storeSection?: "official" | "reciclon" | "market";
-  storeDrawer?: "sobres" | "webitos";
-  slot?: { type: "egg" | "axo" | "empty"; id?: number | string } | null;
-  visitFriendId?: string | null;
-}
-
 export interface Budget { budgetGal: number; lossLimitPct: number; profitLimitPct: number }
 
 export type Sheet =
@@ -34,12 +22,8 @@ export type Sheet =
   | { kind: "budget"; onSubmit: (b: Budget) => void }
   | { kind: "hosting"; seats: number; inviteNickname?: string | null }
   | { kind: "text"; title: string; placeholder?: string; initial?: string;
-      inputMode?: "text" | "numeric"; onSubmit: (value: string) => void }
-  // F0–F5: modales existentes, ahora excluyentes entre sí
-  | { kind: "vip" }
-  | { kind: "settings" }
-  | { kind: "decor"; slotId: string }
-  | { kind: "legacy"; tab: LegacyTab; payload?: LegacyPayload };
+      inputMode?: "text" | "numeric"; onSubmit: (value: string) => void };
+  // F6b: "vip" y "legacy" (rankings/gashapon) eliminados — diegéticos en la Pirámide 3D.
 
 export type GameLock =
   | null
@@ -98,7 +82,7 @@ export function worldReducer(s: WorldState, a: WorldAction): WorldState {
       }
       return { ...s, focus: a.focus, sheet: null };
     case "OPEN_SHEET":
-      if (s.game && a.sheet.kind !== "settings") {
+      if (s.game) {
         return { ...s, blocked: true };
       }
       return { ...s, sheet: a.sheet }; // reemplaza al abierto: máx. 1

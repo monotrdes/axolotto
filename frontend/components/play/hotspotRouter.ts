@@ -3,12 +3,21 @@ import type { Dispatch } from "react";
 import { API_BASE } from "@/lib/api";
 import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 import type { AmigoData } from "@/services/mapBackendAxolotito";
-import type { LegacyPayload, LegacyTab, WorldAction, WorldState } from "@/state/worldState";
+import type { WorldAction, WorldState } from "@/state/worldState";
 import type { HotspotAction } from "@/components/world3d/hotspots";
 import * as storeService from "@/services/storeService";
 import type { WorldCardsCtx } from "./hotspotRouterTypes";
 import { draftReady, maxBoards } from "@/lib/playRules";
 import * as multiplayerService from "@/services/multiplayerService";
+import * as santuarioService from "@/services/santuarioService";
+import * as decorService from "@/services/decorService";
+import * as rewardsService from "@/services/rewardsService";
+import { setQualitySetting } from "@/components/world3d/qualityTier";
+import * as vipService from "@/services/vipService";
+import type { VipTier } from "@/lib/vip";
+import { VIP_PRESENTATION } from "@/lib/vip";
+import type { Tier as GashaponTier } from "@/components/gashapon/tierConfig";
+import { TIER_CONFIG, TRIPLE_COST } from "@/components/gashapon/tierConfig";
 
 export type { WorldCardsCtx };
 
@@ -32,6 +41,24 @@ export interface RouterCtx {
   refreshInventory?: () => Promise<void>;
   /** F4: capabilities.gameplay.paid_entries para deshabilitar modos de pago */
   paidEntriesEnabled?: boolean;
+  /** F6a: aplica tier de calidad en vivo en el motor 3D */
+  applyQuality?: (tier: import("@/components/world3d/qualityTier").QualityTier) => void;
+  /** F6a: callback para resetear tutorial (solo dev) */
+  onResetTutorial?: () => void;
+  /** F6a: callback de logout */
+  logout?: () => void;
+  /** F6b: inicia la secuencia de revelado del Gashapon */
+  startGashapon?: (result: GashaponRollResult[], tier: GashaponTier) => void;
+}
+
+/** Resultado de un roll de Gashapon (tipo compartido con GashaponRevealHost). */
+export interface GashaponRollResult {
+  type?: string; name?: string; amount?: number;
+  rarity?: string; description?: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  item_metadata?: Record<string, any>;
+  guaranteed?: boolean;
+  is_legendary?: boolean; legendary_type?: string;
 }
 
 /**
@@ -40,8 +67,6 @@ export interface RouterCtx {
  */
 export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
   const { state, dispatch, toast, canvas, worldCards } = ctx;
-  const legacy = (tab: LegacyTab, payload?: LegacyPayload) =>
-    dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab, payload } });
 
   if (state.game) {
     dispatch({ type: "BLOCKED", value: true });
@@ -326,23 +351,118 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
     }
 
     case "nest": {
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+
       if (action.state === "locked") {
-        toast.info("Tienes un webito esperando nido — expande tu cenote ⛏️");
-        legacy("santuario");
+        if (!eng || !anchor) {
+          toast.info("Tienes un webito esperando nido — expande tu cenote");
+          return;
+        }
+        worldCards.openConfirm(anchor, {
+          title: "Expandir cenote",
+          lines: ["Costo: AXF + tiempo de expansión"],
+          price: { amount: 10, currency: "axoficha" },
+          holdMs: 1000,
+          onConfirm: async () => {
+            try {
+              await santuarioService.expandCave(ctx.token);
+              await ctx.refreshInventory?.();
+              toast.ok("Expansión iniciada");
+              worldCards.close();
+            } catch { toast.error("Error al expandir"); }
+          },
+        });
         return;
       }
-      const slot: LegacyPayload["slot"] =
-        action.state === "empty" ? { type: "empty" }
-        : action.state === "egg" && action.id != null ? { type: "egg", id: action.id }
-        : action.state === "axo" && action.id != null ? { type: "axo", id: action.id }
-        : null;
-      legacy("santuario", { slot });
+      if (action.state === "empty") {
+        // WorldCard con link al tianguis
+        if (!anchor) { toast.info("Adopta un webito en el Tianguis"); return; }
+        worldCards.openInfo(anchor, {
+          title: "Nido vacío",
+          lines: ["Adopta un webito en el Tianguis"],
+          actions: [{
+            label: "Ir al Tianguis",
+            onClick: () => {
+              worldCards.close();
+              dispatch({ type: "FOCUS", focus: { kind: "spot", area: "tianguis", id: "adopcion" } });
+            },
+          }],
+        });
+        return;
+      }
+      if (action.state === "egg" && action.id != null && eng && anchor) {
+        // Burbujas para huevo
+        const incId = action.id;
+        eng.showBubbles(anchor, [
+          { icon: "🐣", label: "Eclosionar", action: { kind: "egg-hatch", incId } as unknown as HotspotAction },
+          { icon: "👑", label: "Padrino", action: { kind: "axo-stats", axoId: 0, name: "Padrino", level: 0, energy: 0 } as unknown as HotspotAction },
+          { icon: "⚡", label: "Acelerar", action: { kind: "egg-accelerate", incId } as unknown as HotspotAction },
+        ], { yOffset: 0.7 });
+        return;
+      }
+      if (action.state === "axo" && action.id != null && eng && anchor) {
+        // Burbujas para axolotito en nido
+        const axoId = action.id;
+        eng.showBubbles(anchor, [
+          { icon: "🍖", label: "Alimentar", action: { kind: "axo-feed", axoId } as unknown as HotspotAction },
+          { icon: "💤", label: "Dormir", action: { kind: "axo-sleep", axoId } as unknown as HotspotAction },
+          { icon: "📚", label: "Estudiar", action: { kind: "axo-study", axoId: Number(axoId) } as unknown as HotspotAction },
+          { icon: "ℹ️", label: "Stats", action: { kind: "axo-stats", axoId: Number(axoId), name: "", level: 0, energy: 0 } as unknown as HotspotAction },
+        ], { yOffset: 0.7 });
+        return;
+      }
       return;
     }
 
-    case "decor":
-      dispatch({ type: "OPEN_SHEET", sheet: { kind: "decor", slotId: action.slotId } });
+    case "decor": {
+      // F6a: decoración diegética — cargar inventario bajo demanda y mostrar burbujas
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      void (async () => {
+        try {
+          const [decorData, invItems] = await Promise.all([
+            decorService.fetchDecoraciones(ctx.token),
+            decorService.fetchDecorInventory(ctx.token, action.slotId),
+          ]);
+          const currentDecor = decorData.decorations;
+          const bubbles = invItems.slice(0, 4).map((item) => ({
+            icon: "✨",
+            label: item.name ?? `Ítem ${item.item_id}`,
+            action: {
+              kind: "decor-set" as const,
+              slotId: action.slotId,
+              itemId: item.item_id,
+              label: item.name ?? "",
+              currentDecor,
+            } as unknown as HotspotAction,
+          }));
+          // Añadir "Quitar" si hay algo equipado
+          if (currentDecor[action.slotId] != null) {
+            bubbles.unshift({
+              icon: "🗑",
+              label: "Quitar",
+              action: {
+                kind: "decor-set" as const,
+                slotId: action.slotId,
+                itemId: null,
+                label: "Quitar",
+                currentDecor,
+              } as unknown as HotspotAction,
+            });
+          }
+          // Añadir "Comprar" si hay slots de burbujas libres
+          bubbles.push({
+            icon: "🛒",
+            label: "Comprar",
+            action: { kind: "decor" as const, slotId: `${action.slotId}:buy` } as unknown as HotspotAction,
+          });
+          eng.showBubbles(anchor, bubbles.slice(0, 4), { yOffset: 0.7 });
+        } catch { toast.error("Error al cargar decoraciones"); }
+      })();
       return;
+    }
 
     case "mesa":
       ctx.abrirHosting(null);
@@ -359,23 +479,330 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
             toast.error(e.response?.data?.detail || "Error al dar like"));
         return;
       }
-      if (op === "visit") { legacy("amigos", { visitFriendId: friendId }); return; }
+      if (op === "visit") {
+        // F6a: visita diegética — WorldCard con datos del amigo
+        const visitAnchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+        void (async () => {
+          try {
+            await axios.post(`${API_BASE}/social/visit/${friendId}`, null, { headers: { Authorization: `Bearer ${ctx.token}` } });
+            const res = await axios.get(`${API_BASE}/social/friends/${friendId}/cave`, { headers: { Authorization: `Bearer ${ctx.token}` } });
+            const cave = res.data as { nickname?: string; cave_level?: number; cave_name?: string };
+            if (visitAnchor) {
+              worldCards.openInfo(visitAnchor, {
+                title: cave.nickname ?? friendId,
+                lines: [
+                  cave.cave_name ? `Cueva: ${cave.cave_name}` : null,
+                  cave.cave_level != null ? `Nivel ${cave.cave_level}` : null,
+                ].filter(Boolean) as string[],
+              });
+            }
+          } catch { toast.error("Error al visitar amigo"); }
+        })();
+        return;
+      }
       const amigo = ctx.amigos.find((a) => a.id === friendId);
       ctx.abrirHosting(amigo?.nickname ?? null);
       return;
     }
 
-    case "basket":
-      legacy("amigos");
+    case "basket": {
+      // F6a: canasta — burbujas con solicitudes, búsqueda e invitación
+      const bEng = canvas?.engine?.();
+      const bAnchor = canvas?.lastHit?.();
+      if (!bEng || !bAnchor) return;
+      // Cargar solicitudes bajo demanda
+      void (async () => {
+        try {
+          const res = await axios.get(`${API_BASE}/social/friends/pending`, { headers: { Authorization: `Bearer ${ctx.token}` } });
+          const requests = Array.isArray(res.data) ? res.data : [];
+          const items: { icon: string; label: string; action: HotspotAction }[] = [
+            { icon: "🔍", label: "Buscar", action: { kind: "basket-search" } as unknown as HotspotAction },
+            { icon: "🔗", label: "Invitar", action: { kind: "basket-invite" } as unknown as HotspotAction },
+          ];
+          if (requests.length > 0) {
+            items.unshift({ icon: "✉️", label: `${requests.length} solicitud(es)`, action: { kind: "basket-search" } as unknown as HotspotAction });
+          }
+          bEng.showBubbles(bAnchor, items.slice(0, 4), { yOffset: 0.7 });
+        } catch {
+          bEng.showBubbles(bAnchor, [
+            { icon: "🔍", label: "Buscar", action: { kind: "basket-search" } as unknown as HotspotAction },
+            { icon: "🔗", label: "Invitar", action: { kind: "basket-invite" } as unknown as HotspotAction },
+          ], { yOffset: 0.7 });
+        }
+      })();
       return;
+    }
 
-    case "podium":
-      legacy("rankings");
-      return;
+    // ── F6b: Altar VIP ───────────────────────────────────────────────────────────
 
-    case "gashapon":
-      legacy("gashapon");
+    case "vip": {
+      if (!ctx.shopEnabled) { toast.info("VIP no disponible en este momento."); return; }
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      void (async () => {
+        try {
+          const vipStatus = await vipService.fetchVipStatusAPI(ctx.token);
+          if (vipStatus?.is_vip) {
+            // Ya es VIP — mostrar opciones de gestión
+            const autoRenewOn = vipStatus.vip_auto_renew ?? false;
+            eng.showBubbles(anchor, [
+              { icon: "🎁", label: "Reclamar FRJ", action: { kind: "vip-claim-daily" } as unknown as HotspotAction },
+              { icon: "⬆️", label: "Mejorar", action: { kind: "vip-status" } as unknown as HotspotAction },
+              { icon: autoRenewOn ? "🔁" : "⏹️", label: autoRenewOn ? "Auto-renueva" : "Auto-renov", action: { kind: "vip-auto-renew", currentlyEnabled: autoRenewOn } as unknown as HotspotAction },
+              { icon: "ℹ️", label: "Estado", action: { kind: "vip-status" } as unknown as HotspotAction },
+            ], { yOffset: 0.8 });
+          } else {
+            // No es VIP — mostrar burbujas por tier
+            const tiers: VipTier[] = await vipService.fetchVipTiers().catch(() => []);
+            const bubbles = tiers.slice(0, 4).map((t) => {
+              const pres = VIP_PRESENTATION[t.id];
+              return {
+                icon: pres?.emoji ?? "💎",
+                label: `${pres?.label ?? t.id} · ${t.price_axf} AXF`,
+                action: { kind: "vip-upgrade", tierId: t.id, tierName: pres?.label ?? t.id, priceAxf: t.price_axf } as unknown as HotspotAction,
+              };
+            });
+            eng.showBubbles(anchor, bubbles, { yOffset: 0.8 });
+          }
+        } catch { toast.error("Error al cargar datos VIP"); }
+      })();
       return;
+    }
+
+    case "vip-claim-daily": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: "Reclamar FRJ diario",
+        lines: ["Beneficio exclusivo de tu plan VIP"],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 600,
+        onConfirm: async () => {
+          const res = await vipService.claimDailyFrjAPI(ctx.token);
+          if (res.success) {
+            await ctx.refreshBalances();
+            toast.ok("FRJ VIP reclamados");
+            worldCards.close();
+          } else {
+            toast.error(res.error ?? "Error al reclamar");
+          }
+        },
+      });
+      return;
+    }
+
+    case "vip-upgrade": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: `Obtener VIP ${action.tierName}`,
+        lines: [
+          "Acceso a beneficios exclusivos",
+          "FRJ diarios + cápsulas mensuales",
+        ],
+        price: { amount: action.priceAxf, currency: "axoficha" },
+        holdMs: 1200,
+        odds: [],
+        onConfirm: async () => {
+          const res = await vipService.purchaseVIPAPI(ctx.token, ctx.userId, action.tierId);
+          if (res.success) {
+            await ctx.refreshBalances();
+            toast.ok(`Bienvenido al VIP ${action.tierName}`);
+            worldCards.close();
+          } else {
+            toast.error(res.error ?? "Error en la compra VIP");
+          }
+        },
+      });
+      return;
+    }
+
+    case "vip-auto-renew": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      const enable = !action.currentlyEnabled;
+      worldCards.openConfirm(anchor, {
+        title: enable ? "Activar auto-renovación" : "Desactivar auto-renovación",
+        lines: [enable ? "Tu plan VIP se renovará automáticamente" : "Deberás renovar manualmente"],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 500,
+        onConfirm: async () => {
+          const ok = await vipService.toggleAutoRenewAPI(ctx.token, enable);
+          if (ok) toast.ok(enable ? "Auto-renovación activada" : "Auto-renovación desactivada");
+          else toast.error("Error al cambiar auto-renovación");
+          worldCards.close();
+        },
+      });
+      return;
+    }
+
+    case "vip-status": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      void (async () => {
+        try {
+          const vipStatus = await vipService.fetchVipStatusAPI(ctx.token);
+          if (!vipStatus?.is_vip) {
+            worldCards.openInfo(anchor, { title: "Sin plan VIP", lines: ["Toca el Altar de Jade para adquirir VIP"] });
+            return;
+          }
+          const pres = VIP_PRESENTATION[vipStatus.vip_tier ?? ""] ?? {};
+          worldCards.openInfo(anchor, {
+            title: `${pres.emoji ?? "💎"} VIP ${pres.label ?? vipStatus.vip_tier}`,
+            lines: [
+              vipStatus.days_remaining != null ? `${vipStatus.days_remaining} días restantes` : null,
+              vipStatus.vip_streak_months != null ? `Racha: ${vipStatus.vip_streak_months} días` : null,
+              vipStatus.vip_pending_gal != null ? `FRJ pendientes: ${vipStatus.vip_pending_gal}` : null,
+            ].filter(Boolean) as string[],
+          });
+        } catch { toast.error("Error al cargar estado VIP"); }
+      })();
+      return;
+    }
+
+    // ── F6b: Podio / Rankings diegéticos ─────────────────────────────────────────
+
+    case "podium-rank": {
+      // El podio mostrará el ranking del tipo seleccionado en una WorldCard scrollable
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      void (async () => {
+        try {
+          const endpoint = action.rankType === "wins" ? "boards" : "axolotitos";
+          const sortBy = action.rankType === "streak" ? "streak" : action.rankType;
+          const res = await axios.get(`${API_BASE}/ranking/${endpoint}?sort_by=${sortBy}&limit=20`);
+          const rows: { name?: string; level?: number; wins?: number; streak_days?: number; nickname?: string }[] = Array.isArray(res.data) ? res.data : [];
+          const label = action.rankType === "level" ? "Nv" : action.rankType === "wins" ? "Ganancias" : "Racha";
+          worldCards.openInfo(anchor, {
+            title: `🏆 Ranking ${label}`,
+            lines: rows.slice(3, 20).map((r, i) => {
+              const name = r.nickname ?? r.name ?? "Jugador";
+              const val = action.rankType === "level" ? r.level : action.rankType === "wins" ? r.wins : r.streak_days;
+              return `${i + 4}. ${name} · ${val ?? "—"}`;
+            }),
+          });
+        } catch { toast.error("Error al cargar ranking"); }
+      })();
+      return;
+    }
+
+    case "podium": {
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      eng.showBubbles(anchor, [
+        { icon: "🏆", label: "Nivel", action: { kind: "podium-rank", rankType: "level" } as unknown as HotspotAction },
+        { icon: "🧩", label: "Tablas", action: { kind: "podium-rank", rankType: "wins" } as unknown as HotspotAction },
+        { icon: "🔥", label: "Racha", action: { kind: "podium-rank", rankType: "streak" } as unknown as HotspotAction },
+      ], { yOffset: 0.7 });
+      return;
+    }
+
+    // ── F6b: Gashapon diegético ───────────────────────────────────────────────────
+
+    case "gashapon": {
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      const cfg = TIER_CONFIG[action.tier];
+      eng.showBubbles(anchor, [
+        { icon: "🎰", label: `Tirar ${cfg.cost} FRJ`, action: { kind: "gashapon-roll", tier: action.tier } as unknown as HotspotAction },
+        { icon: "🎲", label: `Triple ${TRIPLE_COST} FRJ`, action: { kind: "gashapon-triple", tier: action.tier } as unknown as HotspotAction },
+        { icon: "📊", label: "Odds / Pity", action: { kind: "gashapon-odds", tier: action.tier } as unknown as HotspotAction },
+      ], { yOffset: 0.7 });
+      return;
+    }
+
+    case "gashapon-roll": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      const cfg = TIER_CONFIG[action.tier];
+      worldCards.openConfirm(anchor, {
+        title: `🎰 Máquina ${cfg.label}`,
+        lines: cfg.probs.map((p) => `${p.label}: ${p.pct}`),
+        price: { amount: cfg.cost, currency: "frijolito" },
+        odds: cfg.probs.map((p) => ({ label: p.label, pct: parseFloat(p.pct) })),
+        holdMs: 1000,
+        onConfirm: async () => {
+          try {
+            const res = await axios.post(
+              `${API_BASE}/shop/capsule/roll`,
+              { user_id: ctx.userId, tier: action.tier },
+              { headers: { Authorization: `Bearer ${ctx.token}` } },
+            );
+            await ctx.refreshBalances();
+            const result: GashaponRollResult = {
+              ...res.data.item,
+              is_legendary: res.data.is_legendary ?? false,
+              legendary_type: res.data.legendary_type ?? null,
+            };
+            worldCards.close();
+            ctx.startGashapon?.([result], action.tier);
+          } catch (e: unknown) {
+            const err = e as { response?: { data?: { detail?: string } } };
+            toast.error(err.response?.data?.detail ?? "Error al lanzar la cápsula");
+          }
+        },
+      });
+      return;
+    }
+
+    case "gashapon-triple": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      const cfg = TIER_CONFIG[action.tier];
+      worldCards.openConfirm(anchor, {
+        title: `🎲 Triple Suerte ${cfg.label}`,
+        lines: ["3 cápsulas a la vez — mayor chance de Legendaria"],
+        price: { amount: TRIPLE_COST, currency: "frijolito" },
+        holdMs: 1200,
+        onConfirm: async () => {
+          try {
+            const res = await axios.post(
+              `${API_BASE}/shop/capsule/triple-suerte`,
+              { user_id: ctx.userId, tier: action.tier },
+              { headers: { Authorization: `Bearer ${ctx.token}` } },
+            );
+            await ctx.refreshBalances();
+            const results: GashaponRollResult[] = Array.isArray(res.data.items)
+              ? res.data.items.map((it: GashaponRollResult) => ({ ...it, is_legendary: it.is_legendary ?? false }))
+              : [];
+            worldCards.close();
+            if (results.length > 0) ctx.startGashapon?.(results, action.tier);
+          } catch (e: unknown) {
+            const err = e as { response?: { data?: { detail?: string } } };
+            toast.error(err.response?.data?.detail ?? "Error en Triple Suerte");
+          }
+        },
+      });
+      return;
+    }
+
+    case "gashapon-odds": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      const cfg = TIER_CONFIG[action.tier];
+      void (async () => {
+        let pityLine = "";
+        try {
+          const res = await axios.get(`${API_BASE}/shop/capsule/pity`, {
+            headers: { Authorization: `Bearer ${ctx.token}` },
+          });
+          const pity = res.data as Record<string, number>;
+          const count = pity[action.tier] ?? 0;
+          pityLine = `Pity: ${count} / ${cfg.pityLimit} tiradas`;
+        } catch { /* ignore */ }
+        worldCards.openInfo(anchor, {
+          title: `📊 Odds ${cfg.label}`,
+          lines: [
+            pityLine || null,
+            ...cfg.probs.map((p) => `${p.label}: ${p.pct}`),
+          ].filter(Boolean) as string[],
+        });
+      })();
+      return;
+    }
 
     case "salas":
       // F4: redirige al cenote diegético
@@ -959,6 +1386,492 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
       return;
     }
 
+    // ── F6a: Santuario diegético ─────────────────────────────────────────────
+
+    case "egg-hatch": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: "Eclosionar huevo",
+        lines: ["El axolotito rompe el cascarón"],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 800,
+        onConfirm: async () => {
+          try {
+            const result = await santuarioService.hatchEgg(action.incId, ctx.token);
+            await ctx.refreshInventory?.();
+            const name = result?.axolotito?.name ?? "Axolotito";
+            const anchor2 = canvas?.lastHit?.() ?? anchor;
+            worldCards.openInfo(anchor2, {
+              title: `¡Nacio ${name}!`,
+              lines: [
+                result?.axolotito?.level ? `Nivel ${result.axolotito.level}` : null,
+                result?.axolotito?.energy != null ? `Energía ${result.axolotito.energy}` : null,
+              ].filter(Boolean) as string[],
+            });
+          } catch { toast.error("Error al eclosionar"); }
+        },
+      });
+      return;
+    }
+
+    case "egg-padrino": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: `Padrino: ${action.padrinoName}`,
+        lines: ["Inicia el imprinting con este axolotito"],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 600,
+        onConfirm: async () => {
+          try {
+            await santuarioService.startImprinting(action.incId, action.padrinoAxoId, ctx.token);
+            toast.ok("Imprinting iniciado");
+            worldCards.close();
+          } catch { toast.error("Error al iniciar imprinting"); }
+        },
+      });
+      return;
+    }
+
+    case "egg-accelerate": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: "Acelerar incubación",
+        lines: ["Consume AXF para reducir el tiempo"],
+        price: { amount: 5, currency: "axoficha" },
+        holdMs: 800,
+        onConfirm: async () => {
+          try {
+            await santuarioService.accelerateCave(ctx.token);
+            await ctx.refreshInventory?.();
+            toast.ok("Incubación acelerada");
+            worldCards.close();
+          } catch { toast.error("Error al acelerar"); }
+        },
+      });
+      return;
+    }
+
+    case "axo-study": {
+      void (async () => {
+        try {
+          await santuarioService.stakeAxolotito(action.axoId, "studying", ctx.token);
+          toast.ok("Axolotito estudiando");
+          await ctx.refreshBalances();
+        } catch { toast.error("Error al iniciar estudio"); }
+      })();
+      return;
+    }
+
+    case "axo-rest": {
+      void (async () => {
+        try {
+          await santuarioService.stakeAxolotito(action.axoId, "resting", ctx.token);
+          toast.ok("Axolotito descansando");
+        } catch { toast.error("Error al descansar"); }
+      })();
+      return;
+    }
+
+    case "axo-unstake": {
+      void (async () => {
+        try {
+          await santuarioService.unstakeAxolotito(action.axoId, ctx.token);
+          toast.ok("Axolotito de vuelta en sala");
+        } catch { toast.error("Error al recuperar"); }
+      })();
+      return;
+    }
+
+    case "axo-claim": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: "Cobrar recompensas",
+        lines: ["FRJ acumulados por el axolotito"],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 600,
+        onConfirm: async () => {
+          try {
+            await santuarioService.claimAxolotitoStaking(action.axoId, ctx.token);
+            await ctx.refreshBalances();
+            toast.ok("Recompensas cobradas");
+            worldCards.close();
+          } catch { toast.error("Error al cobrar"); }
+        },
+      });
+      return;
+    }
+
+    case "axo-set-main": {
+      void (async () => {
+        try {
+          await santuarioService.setMainAxolotito(action.axoId, ctx.token);
+          toast.ok("Axolotito principal actualizado");
+        } catch { toast.error("Error al cambiar principal"); }
+      })();
+      return;
+    }
+
+    case "axo-equip": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      if (action.itemId === null) {
+        // Quitar accesorio
+        worldCards.openConfirm(anchor, {
+          title: `Quitar: ${action.slot}`,
+          lines: [],
+          price: { amount: 0, currency: "frijolito" },
+          holdMs: 400,
+          onConfirm: async () => {
+            try {
+              await axios.post(
+                `${API_BASE}/auth/axolotitos/${action.axoId}/unequip`,
+                { slot: action.slot },
+                { headers: { Authorization: `Bearer ${ctx.token}` } },
+              );
+              toast.ok("Accesorio retirado");
+              worldCards.close();
+            } catch { toast.error("Error al quitar accesorio"); }
+          },
+        });
+      } else {
+        worldCards.openConfirm(anchor, {
+          title: `Equipar: ${action.label}`,
+          lines: [`Slot: ${action.slot}`],
+          price: { amount: 0, currency: "frijolito" },
+          holdMs: 400,
+          onConfirm: async () => {
+            try {
+              await axios.post(
+                `${API_BASE}/auth/axolotitos/${action.axoId}/equip`,
+                { slot: action.slot, item_id: action.itemId },
+                { headers: { Authorization: `Bearer ${ctx.token}` } },
+              );
+              toast.ok("Accesorio equipado");
+              worldCards.close();
+            } catch { toast.error("Error al equipar"); }
+          },
+        });
+      }
+      return;
+    }
+
+    case "axo-cave": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      void (async () => {
+        try {
+          const data = await santuarioService.fetchCaveData(action.axoId, ctx.token);
+          const equippedIds: number[] = Array.isArray(data?.equipped_items) ? data.equipped_items : [];
+          worldCards.openInfo(anchor, {
+            title: "Cueva del Axolotito",
+            lines: equippedIds.length
+              ? [`Ítems equipados: ${equippedIds.join(", ")}`]
+              : ["Sin ítems de cueva equipados"],
+          });
+        } catch { toast.error("Error al cargar cueva"); }
+      })();
+      return;
+    }
+
+    case "axo-stats": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openInfo(anchor, {
+        title: action.name,
+        lines: [
+          `Nivel ${action.level}`,
+          `Energía ${action.energy}`,
+        ],
+      });
+      return;
+    }
+
+    case "decor-set": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: action.itemId === null ? `Quitar decoración` : `Colocar: ${action.label}`,
+        lines: [],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 500,
+        onConfirm: async () => {
+          try {
+            const newDecor = { ...action.currentDecor, [action.slotId]: action.itemId };
+            await decorService.updateDecoraciones(ctx.token, newDecor);
+            toast.ok(action.itemId === null ? "Decoración retirada" : "Decoración colocada");
+            worldCards.close();
+          } catch { toast.error("Error al actualizar decoración"); }
+        },
+      });
+      return;
+    }
+
+    case "decor-buy": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: `Comprar: ${action.label}`,
+        lines: [],
+        price: { amount: action.priceGal, currency: "frijolito" },
+        holdMs: 800,
+        onConfirm: async () => {
+          try {
+            await decorService.buyDecorItem(ctx.token, ctx.userId, action.itemId);
+            // Equipar automáticamente tras compra
+            const newDecor = { ...action.currentDecor, [action.slotId]: action.itemId };
+            await decorService.updateDecoraciones(ctx.token, newDecor);
+            await ctx.refreshBalances();
+            toast.ok(`Decoración comprada y colocada`);
+            worldCards.close();
+          } catch { toast.error("Error al comprar decoración"); }
+        },
+      });
+      return;
+    }
+
+    case "settings": {
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      const soundOn = typeof window !== "undefined"
+        ? localStorage.getItem("sound_effects_enabled") !== "false"
+        : true;
+      eng.showBubbles(anchor, [
+        { icon: "🎚", label: "Calidad", action: { kind: "settings-quality", tier: "auto" } as unknown as HotspotAction },
+        { icon: soundOn ? "🔊" : "🔇", label: "Sonido", action: { kind: "settings-sound" } as unknown as HotspotAction },
+        { icon: "🔁", label: "Tutorial", action: { kind: "settings-tutorial" } as unknown as HotspotAction },
+        { icon: "🚪", label: "Salir", action: { kind: "settings-logout" } as unknown as HotspotAction },
+      ], { yOffset: 0.8 });
+      return;
+    }
+
+    case "settings-quality": {
+      const eng = canvas?.engine?.();
+      const anchor = canvas?.lastHit?.();
+      if (!eng || !anchor) return;
+      eng.showBubbles(anchor, [
+        { icon: "✨", label: "Auto", action: { kind: "settings-quality", tier: "auto" } as unknown as HotspotAction },
+        { icon: "🔥", label: "Alta", action: { kind: "settings-quality", tier: "alta" } as unknown as HotspotAction },
+        { icon: "⚡", label: "Media", action: { kind: "settings-quality", tier: "media" } as unknown as HotspotAction },
+        { icon: "🌿", label: "Ligera", action: { kind: "settings-quality", tier: "ligera" } as unknown as HotspotAction },
+      ], { yOffset: 0.8 });
+
+      // Si ya es un tier concreto (no "auto" en la burbuja padre), aplicarlo
+      if (action.tier !== "auto" || !eng) {
+        setQualitySetting(action.tier);
+        if (action.tier !== "auto") {
+          ctx.applyQuality?.(action.tier as import("@/components/world3d/qualityTier").QualityTier);
+          toast.ok(`Calidad: ${action.tier}`);
+          eng.hideBubbles();
+        }
+      }
+      return;
+    }
+
+    case "settings-sound": {
+      if (typeof window === "undefined") return;
+      const current = localStorage.getItem("sound_effects_enabled") !== "false";
+      localStorage.setItem("sound_effects_enabled", (!current).toString());
+      toast.ok(current ? "Sonido desactivado" : "Sonido activado");
+      return;
+    }
+
+    case "settings-tutorial": {
+      ctx.onResetTutorial?.();
+      toast.ok("Tutorial reiniciado");
+      return;
+    }
+
+    case "settings-logout": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) { ctx.logout?.(); return; }
+      worldCards.openConfirm(anchor, {
+        title: "Cerrar sesión",
+        lines: [],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 800,
+        onConfirm: () => { ctx.logout?.(); worldCards.close(); },
+      });
+      return;
+    }
+
+    case "moon": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      void (async () => {
+        try {
+          const status = await rewardsService.fetchLunarStatus(ctx.token);
+          const canClaim = status.can_claim;
+          const day = status.streak_day ?? 0;
+          const reward = status.today_reward?.amount ?? 0;
+          if (canClaim) {
+            worldCards.openConfirm(anchor, {
+              title: `Ciclo Lunar — Día ${day} de 7`,
+              lines: [`Recompensa: ${reward} FRJ`],
+              price: { amount: 0, currency: "frijolito" },
+              holdMs: 800,
+              onConfirm: async () => {
+                try {
+                  await rewardsService.claimLunarDay(ctx.token);
+                  await ctx.refreshBalances();
+                  toast.ok(`Dia ${day} reclamado`);
+                  worldCards.close();
+                } catch { toast.error("Error al reclamar recompensa lunar"); }
+              },
+            });
+          } else {
+            worldCards.openInfo(anchor, {
+              title: `Ciclo Lunar — Día ${day} de 7`,
+              lines: [
+                "Ya reclamaste hoy",
+                status.next_claim_at ? `Próximo: ${new Date(status.next_claim_at).toLocaleTimeString()}` : null,
+              ].filter(Boolean) as string[],
+            });
+          }
+        } catch { toast.error("Error al cargar estado lunar"); }
+      })();
+      return;
+    }
+
+    case "friend-request": {
+      void (async () => {
+        try {
+          if (action.op === "accept") {
+            await axios.post(
+              `${API_BASE}/social/friends/accept/${action.requestId}`,
+              null,
+              { headers: { Authorization: `Bearer ${ctx.token}` } },
+            );
+            toast.ok(`Amistad con ${action.fromNick} aceptada`);
+          } else {
+            await axios.post(
+              `${API_BASE}/social/friends/reject/${action.requestId}`, null,
+              { headers: { Authorization: `Bearer ${ctx.token}` } },
+            );
+            toast.info(`Solicitud de ${action.fromNick} rechazada`);
+          }
+        } catch { toast.error("Error al responder solicitud"); }
+      })();
+      return;
+    }
+
+    case "basket-search": {
+      dispatch({
+        type: "OPEN_SHEET",
+        sheet: {
+          kind: "text",
+          title: "Buscar jugador",
+          placeholder: "Nickname o ID",
+          inputMode: "text",
+          onSubmit: async (query: string) => {
+            if (!query.trim()) return;
+            try {
+              const res = await axios.get(
+                `${API_BASE}/social/friends/search?q=${encodeURIComponent(query)}`,
+                { headers: { Authorization: `Bearer ${ctx.token}` } },
+              );
+              const results = Array.isArray(res.data) ? res.data : [];
+              const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+              if (!anchor) return;
+              if (results.length === 0) {
+                worldCards.openInfo(anchor, { title: "Sin resultados", lines: [`No se encontró "${query}"`] });
+                return;
+              }
+              const first = results[0] as { user_id: string; nickname?: string };
+              worldCards.openInfo(anchor, {
+                title: first.nickname ?? first.user_id,
+                lines: [`Jugador encontrado`],
+                actions: [
+                  {
+                    label: "Agregar amigo",
+                    onClick: async () => {
+                      worldCards.close();
+                      try {
+                        await axios.post(
+                          `${API_BASE}/social/friends/request`,
+                          { target_user_id: first.user_id },
+                          { headers: { Authorization: `Bearer ${ctx.token}` } },
+                        );
+                        toast.ok("Solicitud enviada");
+                      } catch { toast.error("Error al enviar solicitud"); }
+                    },
+                  },
+                ],
+              });
+            } catch { toast.error("Error al buscar"); }
+          },
+        },
+      });
+      return;
+    }
+
+    case "basket-invite": {
+      void (async () => {
+        try {
+          const res = await axios.get(`${API_BASE}/referrals/code`, {
+            headers: { Authorization: `Bearer ${ctx.token}` },
+          });
+          const link = (res.data as { share_link?: string })?.share_link ?? "";
+          if (navigator.clipboard) {
+            await navigator.clipboard.writeText(link);
+            toast.ok("Enlace de invitación copiado");
+          } else {
+            toast.info(`Código: ${link}`);
+          }
+        } catch { toast.error("Error al obtener código de referido"); }
+      })();
+      return;
+    }
+
+    case "legacy-claim": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: "Reclamar recompensa Fundador",
+        lines: ["Solo los fundadores pueden reclamar este bono"],
+        price: { amount: 0, currency: "frijolito" },
+        holdMs: 1000,
+        onConfirm: async () => {
+          try {
+            await santuarioService.claimLegacy(ctx.userId, ctx.token);
+            await ctx.refreshBalances();
+            toast.ok("Recompensa fundador reclamada");
+            worldCards.close();
+          } catch { toast.error("Error al reclamar"); }
+        },
+      });
+      return;
+    }
+
+    case "earn": {
+      if (action.op === "claim-all") {
+        const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+        if (!anchor) return;
+        worldCards.openConfirm(anchor, {
+          title: "Cobrar todo el staking",
+          lines: ["FRJ acumulados por todos tus axolotitos"],
+          price: { amount: 0, currency: "frijolito" },
+          holdMs: 600,
+          onConfirm: async () => {
+            try {
+              await santuarioService.claimAllStaking(ctx.token);
+              await ctx.refreshBalances();
+              toast.ok("Staking cobrado");
+              worldCards.close();
+            } catch { toast.error("Error al cobrar staking"); }
+          },
+        });
+      } else {
+        // referral-copy
+        routeHotspot({ kind: "basket-invite" }, ctx);
+      }
+      return;
+    }
+
     default: {
       const _exhaustive: never = action;
       void _exhaustive;
@@ -1087,16 +2000,23 @@ async function _joinHostedRoom(ctx: RouterCtx, roomId: number, budget: import("@
   }
 }
 
-/** Navegación legacy que emiten los paneles viejos vía cambiarTab(tab: string). */
+/** Navegación legacy que emiten paneles viejos vía cambiarTab(tab: string).
+ * F6b: rankings/gashapon redirigen al spot 3D diegético en la Pirámide. */
 export function routeLegacyTab(tab: string, dispatch: Dispatch<WorldAction>): void {
-  const open = (t: LegacyTab, payload?: LegacyPayload) =>
-    dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab: t, payload } });
   switch (tab) {
     // F3: mochila/cartas/tablas/inventario → petate diegético en el Santuario
     case "inventario": case "mochila": case "cartas": case "tablas":
       dispatch({ type: "FOCUS", focus: { kind: "spot", area: "santuario", id: "mochila" } });
       return;
-    case "criadero": case "axolotitos": case "santuario": open("santuario"); return;
+    // F6a: santuario/criadero → área 3D diegética
+    case "criadero": case "axolotitos": case "santuario":
+      dispatch({ type: "FOCUS", focus: { kind: "area", area: "santuario" } }); return;
+    // F6a: amigos → canasta 3D en el Santuario
+    case "amigos":
+      dispatch({ type: "FOCUS", focus: { kind: "spot", area: "santuario", id: "basket" } }); return;
+    // F6a: gana → spot mochila/staking tarro
+    case "gana":
+      dispatch({ type: "FOCUS", focus: { kind: "spot", area: "santuario", id: "mochila" } }); return;
     case "banco": dispatch({ type: "OPEN_SHEET", sheet: { kind: "mp-checkout" } }); return;
     // tienda redirige ahora al tianguis 3D
     case "tienda":
@@ -1106,8 +2026,13 @@ export function routeLegacyTab(tab: string, dispatch: Dispatch<WorldAction>): vo
     case "jugar":
       dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "cenote" } });
       return;
-    case "rankings": case "amigos": case "gashapon": case "gana":
-      open(tab as LegacyTab); return;
+    // F6b: rankings/gashapon/vip → spots diegéticos en la Pirámide
+    case "rankings":
+      dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "podio" } }); return;
+    case "gashapon":
+      dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "gashapon" } }); return;
+    case "vip":
+      dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "vip-altar" } }); return;
     default:
       console.warn("routeLegacyTab: destino desconocido", tab);
   }

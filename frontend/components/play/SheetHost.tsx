@@ -1,23 +1,11 @@
 "use client";
-import type { ReactNode } from "react";
-import { X } from "lucide-react";
 import { useWorld } from "@/state/WorldStateContext";
 import { useSession } from "@/context/SessionContext";
-import { useProductPolicy } from "@/hooks/useProductPolicy";
-import { routeLegacyTab } from "@/components/play/hotspotRouter";
 import MpCheckoutSheet from "@/components/play/MpCheckoutSheet";
-// Store.tsx eliminado en F2 — la tienda es ahora diegética en el Tianguis 3D
-import EarnHub from "@/components/EarnHub";
-import Santuario from "@/components/Santuario";
-import Rankings from "@/components/Rankings";
-import Gashapon from "@/components/Gashapon";
-import AmigosPage from "@/components/social/AmigosPage";
-import VipModal, { type VipNotification } from "@/components/VipModal";
-import SettingsModal from "@/components/SettingsModal";
 import HostingSetupModal from "@/components/HostingSetupModal";
-import { DecorSlotPanel } from "@/components/world/hud/DecorSlotPanel";
 import dynamic from "next/dynamic";
 import BudgetSheet from "@/components/play/BudgetSheet";
+import type { VipNotification } from "@/types/vip";
 
 const BoardEditor = dynamic(() => import("@/components/BoardEditor"), { ssr: false });
 const ShippingForm = dynamic(() => import("@/components/collection/ShippingForm"), { ssr: false });
@@ -28,35 +16,17 @@ export interface SheetHostExtras {
   onEarningsSeen: () => void;
   logout: () => void;
   onResetTutorial: () => void;
-  onQualityChange: () => void;
-  onDecorChanged: () => void;
   onHostingCreated: () => void;
   onVipSuccess: (n: VipNotification) => void;
 }
 
-/** Contenedor de los paneles legacy: ocupa el hueco entre HUD y dock. */
-function LegacyPanel({ children, onClose, closable }: { children: ReactNode; onClose: () => void; closable: boolean }) {
-  return (
-    <div className="fixed inset-x-0 top-14 bottom-[72px] z-[var(--z-sheet)] overflow-y-auto overscroll-contain bg-[#060610]/70 backdrop-blur-sm animate-tab-fade">
-      {closable && (
-        <button
-          onClick={onClose}
-          aria-label="Cerrar panel"
-          className="fixed top-16 right-3 z-[var(--z-sheet)] min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[#1C1C35]/90 border border-white/10 text-gray-300 hover:text-white active:scale-95"
-        >
-          <X size={18} />
-        </button>
-      )}
-      <div className="max-w-5xl mx-auto px-3 sm:px-6 py-4 pb-8">{children}</div>
-    </div>
-  );
-}
+// F6b: routeLegacyTab still needed by BoardEditor's cambiarTab calls.
+import { routeLegacyTab } from "@/components/play/hotspotRouter";
 
 /** Renderiza el único sheet abierto (state.sheet). */
 export default function SheetHost({ extras }: { extras: SheetHostExtras }) {
   const { state, dispatch } = useWorld();
-  const { userId, token, balances, refreshBalances } = useSession();
-  const { capabilities } = useProductPolicy();
+  const { userId, token } = useSession();
   const sheet = state.sheet;
   const close = () => dispatch({ type: "CLOSE_SHEET" });
   const navigate = (tab: string) => routeLegacyTab(tab, dispatch);
@@ -66,50 +36,11 @@ export default function SheetHost({ extras }: { extras: SheetHostExtras }) {
   switch (sheet.kind) {
     case "mp-checkout":
       return <MpCheckoutSheet open onClose={close} />;
-    case "vip":
-      return capabilities.commerce.vip_sales ? (
-        <VipModal isOpen onClose={close} token={token} userId={userId} balances={balances}
-          recargarSaldos={refreshBalances} onVipSuccess={extras.onVipSuccess} />
-      ) : null;
-    case "settings":
-      return (
-        <SettingsModal isOpen onClose={close} onLogout={extras.logout}
-          onResetTutorial={extras.onResetTutorial} onQualityChange={extras.onQualityChange} />
-      );
-    case "decor":
-      return (
-        <DecorSlotPanel isOpen onClose={close} slotId={sheet.slotId} token={token} userId={userId}
-          onChanged={extras.onDecorChanged} />
-      );
     case "hosting":
-      return capabilities.gameplay.paid_entries ? (
+      return (
         <HostingSetupModal token={token} isOpen onClose={close} onCreated={extras.onHostingCreated}
           tableSeats={sheet.seats} initialVisibility="friends" inviteNickname={sheet.inviteNickname} />
-      ) : null;
-    case "legacy": {
-      const p = sheet.payload ?? {};
-      const key = `${sheet.tab}:${JSON.stringify(p)}`;
-      return (
-        <LegacyPanel onClose={close} closable>
-          <div key={key}>
-            {sheet.tab === "santuario" && (
-              <Santuario userId={userId} token={token} cambiarTab={navigate} vipTier={balances?.vip_tier}
-                initialSelectedSlotId={p.slot ?? null} onClearSelectedSlot={() => {}} />
-            )}
-            {sheet.tab === "rankings" && <Rankings userId={userId} token={token} cambiarTab={navigate} />}
-            {sheet.tab === "amigos" && (
-              <AmigosPage userId={userId} token={token} onNavigate={navigate}
-                visitFriendId={p.visitFriendId ?? null} onVisitHandled={() => {}} />
-            )}
-            {sheet.tab === "gashapon" && (
-              <Gashapon userId={userId} token={token} recargarSaldos={refreshBalances}
-                balances={balances || { frijolitos: 0 }} />
-            )}
-            {sheet.tab === "gana" && <EarnHub token={token} userId={userId} onNavigate={navigate} />}
-          </div>
-        </LegacyPanel>
       );
-    }
     // F3: Envío físico (BurnCeremony paso 3)
     case "burn-shipping":
       return (
@@ -143,10 +74,7 @@ export default function SheetHost({ extras }: { extras: SheetHostExtras }) {
             token={token}
             boardToEdit={sheet.boardId ? { id: sheet.boardId } : undefined}
             onClose={close}
-            onSaved={() => {
-              // Refetch inventario (extras.onInventoryChanged no existe aún — próxima fase)
-              close();
-            }}
+            onSaved={() => { close(); }}
             cambiarTab={(tab: string) => navigate(tab)}
           />
         </div>

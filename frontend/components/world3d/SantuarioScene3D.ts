@@ -754,11 +754,80 @@ export function buildSantuarioScene3D(
     }
   });
 
+  // ── F6a: Banca del Abuelo (Ajustes) ──
+  {
+    // Banco de madera en la orilla derecha del Santuario (x=−5, z=5)
+    const banco = box(1.2, 0.28, 0.38, 0xbf8b5c, 0.015);
+    banco.position.set(-5, TOP + 0.28, 5);
+    backgroundGroup.add(banco);
+    // Patas
+    for (const px of [-0.45, 0.45]) {
+      for (const pz of [-0.12, 0.12]) {
+        const pata = box(0.1, 0.22, 0.06, 0x9a6b3a, 0.008);
+        pata.position.set(-5 + px, TOP + 0.08, 5 + pz);
+        backgroundGroup.add(pata);
+      }
+    }
+    // Letrero
+    const letrero = textPlane("⚙ Ajustes", 0.35, "#fff7ec");
+    letrero.position.set(-5, TOP + 0.7, 5);
+    backgroundGroup.add(letrero);
+    // Hotspot
+    mark(banco, { kind: "settings" });
+    hotspots.push(banco);
+  }
+
+  // ── F6a: Luna diegética en el cielo ──
+  {
+    const moonGroup = new THREE.Group();
+    moonGroup.position.set(3.5, TOP + 5.8, -5.5);
+    backgroundGroup.add(moonGroup);
+
+    // Disco circular (billboard, siempre frontal)
+    const moonGeo = new THREE.CircleGeometry(1.2, 32);
+    const moonCanvas = document.createElement("canvas");
+    moonCanvas.width = 128;
+    moonCanvas.height = 128;
+    const mCtx = moonCanvas.getContext("2d")!;
+    // Fase simple: círculo blanco con degradado
+    const grad = mCtx.createRadialGradient(64, 64, 10, 64, 64, 60);
+    grad.addColorStop(0, "#fffde7");
+    grad.addColorStop(0.7, "#fff59d");
+    grad.addColorStop(1, "#f9a825");
+    mCtx.fillStyle = grad;
+    mCtx.beginPath();
+    mCtx.arc(64, 64, 60, 0, Math.PI * 2);
+    mCtx.fill();
+    const moonTex = new THREE.CanvasTexture(moonCanvas);
+    const moonMat = new THREE.MeshBasicMaterial({ map: moonTex, transparent: true, side: THREE.DoubleSide });
+    const moonMesh = new THREE.Mesh(moonGeo, moonMat);
+    moonGroup.add(moonMesh);
+
+    // Halo pulsante
+    const haloGeo = new THREE.RingGeometry(1.22, 1.8, 32);
+    const haloMat = new THREE.MeshBasicMaterial({ color: 0xfff59d, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+    const halo = new THREE.Mesh(haloGeo, haloMat);
+    moonGroup.add(halo);
+
+    // Animación de halo
+    animations.push((t) => {
+      haloMat.opacity = 0.15 + Math.sin(t * 1.5) * 0.12;
+      moonGroup.lookAt(new THREE.Vector3(moonGroup.position.x, moonGroup.position.y, moonGroup.position.z + 10));
+    });
+
+    mark(moonMesh, { kind: "moon" });
+    mark(halo, { kind: "moon" });
+    hotspots.push(moonMesh, halo);
+  }
+
   // Enfoques de cámara por zona
   const stallFocus: Record<string, StallFocus> = {
     "mesa-amigos": { x: 0, z: -0.5, zoom: 0.62 },
     "canasta-amigos": { x: 0, z: 3.5, zoom: 0.65 },
+    "basket": { x: 0, z: 3.5, zoom: 0.65 },
     "nidos": { x: 0, z: -4.0, zoom: 0.62 },
+    "settings-bench": { x: -5, z: 5, zoom: 0.7 },
+    "moon": { x: 3.5, z: -5.5, zoom: 0.72 },
   };
 
   const scene3D: World3DScene & {

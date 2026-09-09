@@ -18,11 +18,13 @@ import { skinToTint } from "./skinColors";
 import type { AxolotitoData } from "@/types/axolotito";
 import { mark } from "./hotspots";
 import type { CenoteScene3D, LobbyRoom, LobbyState } from "./CenoteScene3D";
+import type { Tier } from "@/components/gashapon/tierConfig";
 
 export function buildPiramideScene3D(
   opts: {} = {}
 ): World3DScene & {
   setPodio(data: AxolotitoData[]): void;
+  setVipTier(tier: string | null): void;
   setAxolotitos(data: AxolotitoData[]): void;
   // F4: Cenote API
   attachEngineToCenote(engine: ThreeWorldEngine): void;
@@ -63,6 +65,9 @@ export function buildPiramideScene3D(
   // Estados locales
   let lastPodioData: AxolotitoData[] = [];
   let lastAxolotitosData: AxolotitoData[] = [];
+  // F6b: refs al Altar de Jade para cambiar emissive por tier VIP
+  let shrineMatRef: THREE.MeshStandardMaterial | null = null;
+  let shrineRoofMatRef: THREE.MeshStandardMaterial | null = null;
 
   const clearGroup = (group: THREE.Group) => {
     const hSet = new Set(hotspots);
@@ -148,18 +153,31 @@ export function buildPiramideScene3D(
       pyramidGroup.add(block);
     }
 
-    // Templo/Santuario en la cumbre
-    const shrine = box(1.2, 0.55, 0.9, 0x999da8);
+    // Altar de Jade en la cumbre (F6b — Altar VIP)
+    const shrine = box(1.2, 0.55, 0.9, 0x1e6b5e);
+    shrineMatRef = shrine.material as THREE.MeshStandardMaterial;
+    shrineMatRef.emissive = new THREE.Color(0x0d4e42);
+    shrineMatRef.emissiveIntensity = 0.4;
     shrine.position.set(0, TOP + 1.675, -1.6);
-    mark(shrine, { kind: "podium" });
+    mark(shrine, { kind: "vip" });
     hotspots.push(shrine);
     pyramidGroup.add(shrine);
 
-    const shrineRoof = box(1.4, 0.15, 1.1, 0xb8bdc8);
+    const shrineRoof = box(1.4, 0.15, 1.1, 0x2a9d8f);
+    shrineRoofMatRef = shrineRoof.material as THREE.MeshStandardMaterial;
+    shrineRoofMatRef.emissive = new THREE.Color(0x1a7a6e);
+    shrineRoofMatRef.emissiveIntensity = 0.5;
     shrineRoof.position.set(0, TOP + 2.025, -1.6);
-    mark(shrineRoof, { kind: "podium" });
+    mark(shrineRoof, { kind: "vip" });
     hotspots.push(shrineRoof);
     pyramidGroup.add(shrineRoof);
+
+    // Letrero "Altar de Jade"
+    const shrineSign = textPlane("💎 VIP", 0.14, "#e0fff9");
+    shrineSign.position.set(0, TOP + 2.18, -1.58);
+    mark(shrineSign, { kind: "vip" });
+    hotspots.push(shrineSign);
+    pyramidGroup.add(shrineSign);
 
     // Escalinata central (Rampa inclinada simulada con un box)
     const stairs = box(0.95, 0.08, 2.7, 0x8b8f9c);
@@ -217,10 +235,10 @@ export function buildPiramideScene3D(
   const buildGashapons = () => {
     clearGroup(gashaponGroup);
 
-    const machines = [
-      { color: 0xc2410c, name: "BRONCE", pos: new THREE.Vector3(-2.2, TOP + 0.35, -0.6), rotY: 0.25 },
-      { color: 0xc9ccd6, name: "PLATA", pos: new THREE.Vector3(2.2, TOP + 0.35, -0.6), rotY: -0.25 },
-      { color: 0xf5c542, name: "ORO", pos: new THREE.Vector3(0.0, TOP + 0.06, 2.4), rotY: 0.0 },
+    const machines: { color: number; name: string; tierKey: Tier; pos: THREE.Vector3; rotY: number }[] = [
+      { color: 0xc2410c, name: "BRONCE", tierKey: "bronce", pos: new THREE.Vector3(-2.2, TOP + 0.35, -0.6), rotY: 0.25 },
+      { color: 0xc9ccd6, name: "PLATA",  tierKey: "plata",  pos: new THREE.Vector3(2.2, TOP + 0.35, -0.6), rotY: -0.25 },
+      { color: 0xf5c542, name: "ORO",    tierKey: "oro",    pos: new THREE.Vector3(0.0, TOP + 0.06, 2.4), rotY: 0.0 },
     ];
 
     machines.forEach((m) => {
@@ -278,7 +296,7 @@ export function buildPiramideScene3D(
       g.add(label);
 
       g.traverse((child) => {
-        mark(child, { kind: "gashapon" });
+        mark(child, { kind: "gashapon", tier: m.tierKey });
         hotspots.push(child);
       });
 
@@ -464,12 +482,15 @@ export function buildPiramideScene3D(
 
   const stallFocus: Record<string, StallFocus> = {
     "podio": { x: 0, z: -1.6, zoom: 0.65 },
+    "vip-altar": { x: 0, z: -1.6, zoom: 0.55 },
     "gashapon": { x: 0, z: 0.8, zoom: 0.72 },
     "salas": { x: 0, z: 1.0, zoom: 0.68 },
   };
 
+
   const scene3D: World3DScene & {
     setPodio(data: AxolotitoData[]): void;
+    setVipTier(tier: string | null): void;
     setAxolotitos(data: AxolotitoData[]): void;
     attachEngineToCenote(engine: import("./ThreeWorldEngine").ThreeWorldEngine): void;
     setDraftMode(on: boolean): void;
@@ -494,6 +515,24 @@ export function buildPiramideScene3D(
     setPodio(data: AxolotitoData[]) {
       lastPodioData = data;
       buildRankingsPodio();
+    },
+
+    setVipTier(tier: string | null) {
+      // Cambia el brillo del Altar de Jade según el tier VIP del usuario
+      const tierColors: Record<string, number> = {
+        coral:   0x2dd4bf,
+        dorado:  0xfbbf24,
+        axolite: 0xc084fc,
+      };
+      const col = tier ? (tierColors[tier] ?? 0x2a9d8f) : 0x0d4e42;
+      if (shrineMatRef) {
+        shrineMatRef.emissive.setHex(col);
+        shrineMatRef.emissiveIntensity = tier ? 0.75 : 0.4;
+      }
+      if (shrineRoofMatRef) {
+        shrineRoofMatRef.emissive.setHex(col);
+        shrineRoofMatRef.emissiveIntensity = tier ? 0.85 : 0.5;
+      }
     },
 
     setAxolotitos(data: AxolotitoData[]) {

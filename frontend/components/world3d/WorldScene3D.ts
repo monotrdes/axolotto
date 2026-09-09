@@ -32,6 +32,7 @@ export interface WorldSceneDeps {
 export interface WorldScene3DHandle extends World3DScene {
   setAxolotitos(data: AxolotitoData[]): void;
   setPodio(data: AxolotitoData[]): void;
+  setVipTier?(tier: string | null): void;
   setAmigos(amigos: AmigoData[]): void;
   setCaveStatus(status: CaveStatusData): void;
   setDecoraciones(data: DecoracionesData): void;
@@ -209,6 +210,7 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
       santuario?.setAxolotitos(data);
     },
     setPodio(data) { piramide.setPodio(data); },
+    setVipTier(tier) { piramide.setVipTier(tier); },
     setAmigos(amigos) { santuario?.setAmigos(amigos); },
     setCaveStatus(status) { santuario?.setCaveStatus(status); },
     setDecoraciones(data) { santuario?.setDecoraciones(data); },

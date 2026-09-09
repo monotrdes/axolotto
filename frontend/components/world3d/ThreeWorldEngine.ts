@@ -559,6 +559,25 @@ export class ThreeWorldEngine {
     else if (!document.hidden) this.start();
   }
 
+  /**
+   * F6a — Aplica un tier de calidad EN VIVO (sin reload).
+   * Ajusta pixelRatio, shadowMap, fpsCap y conteo de burbujas de fondo.
+   */
+  applyQuality(tier: QualityTier): void {
+    this.quality = tier;
+    const profile = TIER_PROFILE[tier];
+    // pixelRatio
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier === "ligera" ? 1.5 : 2));
+    // sombras
+    this.renderer.shadowMap.enabled = tier !== "ligera";
+    // fpsCap
+    this.fpsCap = profile.fpsCap;
+    // burbujas de fondo: en ligera las apagamos
+    if (this.bubbles) {
+      this.bubbles.visible = tier !== "ligera";
+    }
+  }
+
   destroy(): void {
     this.stop();
     document.removeEventListener("visibilitychange", this.onVisibility);

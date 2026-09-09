@@ -22,7 +22,7 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
-import type { VipNotification } from '@/components/VipModal';
+import type { VipNotification } from '@/types/vip';
 
 // ── Tipos ─────────────────────────────────────────────────────────────────────
 

@@ -18,7 +18,7 @@ import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 import type { AxolotitoData } from "@/types/axolotito";
 import { useMochila } from "@/hooks/useMochila";
 import { useLobby } from "@/hooks/useLobby";
-import LunarFloating from "@/components/world/hud/LunarFloating";
+
 import WebitoIntroAnimation from "@/components/onboarding/WebitoIntroAnimation";
 import PostTutorialBranch from "@/components/onboarding/PostTutorialBranch";
 import { TutorialFlow } from "@/components/tutorial/TutorialFlow";
@@ -32,6 +32,7 @@ import { routeHotspot } from "@/components/play/hotspotRouter";
 import { WorldCardsProvider, useWorldCards } from "@/components/world/WorldCards";
 import { useUnboxing } from "@/hooks/useUnboxing";
 import UnboxingModal from "@/components/ui/UnboxingModal";
+import GashaponRevealHost, { useGashaponReveal } from "@/components/gashapon/GashaponRevealHost";
 import * as storeService from "@/services/storeService";
 import { fetchAxolotitos, fetchIncubaciones, fetchCaveStatus } from "@/services/santuarioService";
 import {
@@ -148,7 +149,7 @@ function PlayShell() {
   useEffect(() => { setIsLite(isLiteTier()); }, []);
 
 
-  const [decorNonce, setDecorNonce] = useState(0);
+
   const [axolotitosData, setAxolotitosData] = useState<AxolotitoData[]>([]);
 
   // F3: Mochila diegética — datos del petate
@@ -348,7 +349,7 @@ function PlayShell() {
       })
       .catch((e) => console.error("PaperWorld: error cargando decoraciones", e));
     return () => { cancelled = true; };
-  }, [accessToken, canvasReady, decorNonce]);
+  }, [accessToken, canvasReady]);
 
   // Top-3 del ranking para el podio (endpoint público).
   useEffect(() => {
@@ -363,6 +364,13 @@ function PlayShell() {
       .catch((e) => console.error("PaperWorld: error cargando podio", e));
     return () => { cancelled = true; };
   }, [canvasReady]);
+
+  // F6b: empuja el tier VIP al Altar de Jade cuando cambia el banco.
+  useEffect(() => {
+    if (!canvasReady || !datosBanco) return;
+    gameCanvasRef.current?.setVipTier?.(datosBanco.vip_tier ?? null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvasReady, datosBanco?.vip_tier]);
 
   // Sync axolitito data (payload de /auth/sync) al mundo.
   useEffect(() => {
@@ -444,7 +452,7 @@ function PlayShell() {
     const seats = caveSeatsRef.current ?? 0;
     if (seats < 2) {
       toast.info("Tu cueva aún no tiene mesa de juego — expándela en el Santuario 🪨");
-      dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab: "santuario" } });
+      dispatch({ type: "FOCUS", focus: { kind: "area", area: "santuario" } });
       return;
     }
     dispatch({ type: "OPEN_SHEET", sheet: { kind: "hosting", seats, inviteNickname } });
@@ -793,6 +801,8 @@ function PlayShell() {
             paidEntriesEnabled={paidEntriesEnabled}
             isGameLocked={isGameLocked}
             dailyClaimAvailable={dailyClaimAvailable}
+            onResetTutorial={handleDevReset}
+            logout={logout}
           />
 
           <HudTop
@@ -811,9 +821,9 @@ function PlayShell() {
               tier: datosBanco.vip_tier,
               daysRemaining: datosBanco.vip_days_remaining,
               pendingGal: datosBanco.vip_pending_gal,
-              onOpen: () => dispatch({ type: "OPEN_SHEET", sheet: { kind: "vip" } }),
+              onOpen: () => dispatch({ type: "FOCUS", focus: { kind: "spot", area: "piramide", id: "vip-altar" } }),
             }}
-            onSettings={() => dispatch({ type: "OPEN_SHEET", sheet: { kind: "settings" } })}
+            onSettings={() => dispatch({ type: "FOCUS", focus: { kind: "spot", area: "santuario", id: "settings-bench" } })}
           />
 
           <SheetHost
@@ -822,10 +832,7 @@ function PlayShell() {
               onEarningsSeen: () => setEarningsQueue([]),
               logout,
               onResetTutorial: handleDevReset,
-              // ponytail: la calidad se detecta al montar el motor; F6 la aplica en vivo.
-              onQualityChange: () => window.location.reload(),
-              onDecorChanged: () => { setDecorNonce((n) => n + 1); void actualizarSaldosSilencioso(); },
-              onHostingCreated: () => toast.ok("🎴 ¡Tu mesa quedó abierta! Tus amigos ya pueden unirse."),
+              onHostingCreated: () => toast.ok("¡Tu mesa quedo abierta! Tus amigos ya pueden unirse."),
               onVipSuccess: toast.vip,
             }}
           />
@@ -841,10 +848,7 @@ function PlayShell() {
 
           {/* F3: FAB de mochila reemplazado por petate diegético en el Santuario */}
 
-          {/* ponytail: FAB lunar hasta F6 (la Luna del cielo) */}
-          {passiveRewardsEnabled && !isGameLocked && (
-            <LunarFloating token={accessToken} onSuccess={actualizarSaldosSilencioso} />
-          )}
+          {/* F6a: LunarFloating reemplazado por la Luna diegética en SantuarioScene3D */}
           </WorldCardsProvider>
         </SessionProvider>
       ) : authenticated ? (
@@ -897,13 +901,16 @@ interface GameCanvasWithCardsProps {
   // F4 fix: Dock necesita worldCards real → se renderiza aquí dentro del WorldCardsProvider
   isGameLocked: boolean;
   dailyClaimAvailable: boolean;
+  // F6a: callbacks para el router diegético
+  onResetTutorial: () => void;
+  logout: () => void;
 }
 
 function GameCanvasWithCards({
   gameCanvasRef, onCanvasReady, state, dispatch, toast,
   token, userId, amigosData, abrirHostingMundo,
   shopEnabled, storeItemsRef, refreshBalances, refreshInventory, paidEntriesEnabled,
-  isGameLocked, dailyClaimAvailable,
+  isGameLocked, dailyClaimAvailable, onResetTutorial, logout,
 }: GameCanvasWithCardsProps) {
   const worldCards = useWorldCards();
   const {
@@ -914,6 +921,7 @@ function GameCanvasWithCards({
     startUnboxing,
     cerrarModalUnboxing,
   } = useUnboxing();
+  const { reveal: gashaponReveal, start: startGashapon, close: closeGashapon } = useGashaponReveal();
 
   /** Construye RouterCtx leyendo refs solo en el momento del evento */
   const buildCtx = (): Parameters<typeof routeHotspot>[1] => ({
@@ -932,6 +940,12 @@ function GameCanvasWithCards({
     refreshInventory,
     startUnboxing,
     paidEntriesEnabled,
+    // F6a
+    applyQuality: (tier) => gameCanvasRef.current?.engine?.()?.applyQuality(tier),
+    onResetTutorial,
+    logout,
+    // F6b: Gashapon diegético
+    startGashapon,
   });
 
   return (
@@ -949,6 +963,8 @@ function GameCanvasWithCards({
         txHash={txHash}
         ownedCardIds={new Set<number>()}
       />
+      {/* F6b: Gashapon diegético — host de revelado de cápsulas */}
+      <GashaponRevealHost reveal={gashaponReveal} onClose={closeGashapon} />
       {/* F4 fix: Dock aqui dentro del WorldCardsProvider → worldCards real */}
       <Dock
         area={state.focus.area}
