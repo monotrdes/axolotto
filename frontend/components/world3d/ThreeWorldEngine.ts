@@ -58,6 +58,15 @@ export class ThreeWorldEngine {
   /** Invocados al final de cada tick (después de render). */
   onAfterRender: Set<() => void> = new Set();
 
+  // F8: Overlay 3D (revelados de sobres/cápsulas).
+  // El grupo tiene un callback onTap que recibe el objeto golpeado (o null).
+  private overlayGroup: (THREE.Group & { onTap?: (obj: THREE.Object3D | null) => void }) | null = null;
+
+  /** F8: info de posición para escenas de revelado. */
+  overlayInfo(): { camTarget: THREE.Vector3; az: number; host: HTMLElement } {
+    return { camTarget: this.camTarget, az: this.az, host: this.host };
+  }
+
   // F3: handler de arrastre activo (álbum swipe).
   private dragHandler: { move(dxPx: number): void; end(vxPx: number): void } | null = null;
   private dragStartX: number | null = null;
@@ -155,7 +164,7 @@ export class ThreeWorldEngine {
     this.dragHandler.move(dx);
   };
   private onPointerUp = (e: PointerEvent) => {
-    if (!this.downPos || !this.current) return;
+    if (!this.downPos) return;
     const moved = Math.hypot(e.clientX - this.downPos.x, e.clientY - this.downPos.y);
     // Arrastre activo: delegar al dragHandler, no disparar tap
     if (this.dragHandler && this.dragStartX !== null && moved > 8) {
@@ -167,11 +176,23 @@ export class ThreeWorldEngine {
     this.dragStartX = null;
     this.downPos = null;
     if (moved > 12) return; // fue un arrastre, no un tap
+
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(
       ((e.clientX - rect.left) / rect.width) * 2 - 1,
       -((e.clientY - rect.top) / rect.height) * 2 + 1,
     );
+
+    // F8: Overlay activo — consumir tap y delegarlo al overlay.
+    if (this.overlayGroup) {
+      this.raycaster.setFromCamera(ndc, this.camera);
+      const hits = this.raycaster.intersectObjects([this.overlayGroup], true);
+      const hitObj = hits.length > 0 ? hits[0].object : null;
+      this.overlayGroup.onTap?.(hitObj);
+      return;
+    }
+
+    if (!this.current) return;
     if (this.quality !== "ligera") this.spawnBubbleBurstAtNdc(ndc);
     const root = this.stallRootAt(ndc);
     if (root) {
@@ -549,6 +570,31 @@ export class ThreeWorldEngine {
       });
       this.uiBubbleGroup = null;
     }
+  }
+
+  // ── F8: Overlay 3D ────────────────────────────────────
+
+  /**
+   * Muestra un grupo de overlay 3D frente a la cámara.
+   * Mientras el overlay esté activo, los taps se delegan a group.onTap en lugar de onHotspot.
+   */
+  showOverlayGroup(group: THREE.Group & { onTap?: (obj: THREE.Object3D | null) => void }): void {
+    if (this.overlayGroup) this.hideOverlayGroup();
+    this.overlayGroup = group;
+    this.scene.add(group);
+  }
+
+  hideOverlayGroup(): void {
+    if (!this.overlayGroup) return;
+    const g = this.overlayGroup;
+    this.overlayGroup = null;
+    this.scene.remove(g);
+    g.traverse((obj) => {
+      const m = obj as THREE.Mesh;
+      if (m.geometry) m.geometry.dispose();
+      const mats = Array.isArray(m.material) ? m.material : m.material ? [m.material] : [];
+      for (const mat of mats) (mat as THREE.Material).dispose();
+    });
   }
 
   // ── Misc ─────────────────────────────────────────────

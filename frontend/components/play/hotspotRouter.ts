@@ -37,6 +37,11 @@ export interface RouterCtx {
   refreshBalances: () => Promise<void>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   startUnboxing?: (cards: any[], pack: any, tx: string) => void;
+  /** F8: revelado 3D de sobres (reemplaza startUnboxing + UnboxingModal). */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  playUnboxing?: (cards: any[], pack: any, opts: { ownedNums?: Set<number> }) => void;
+  /** F8: revelado 3D de cápsulas (reemplaza startGashapon + GashaponRevealHost). */
+  playCapsule?: (results: GashaponRollResult[], machineObj: import("three").Object3D | null, tier: GashaponTier) => void;
   /** F3: refetch del inventario del petate y push al motor. */
   refreshInventory?: () => Promise<void>;
   /** F4: capabilities.gameplay.paid_entries para deshabilitar modos de pago */
@@ -47,7 +52,7 @@ export interface RouterCtx {
   onResetTutorial?: () => void;
   /** F6a: callback de logout */
   logout?: () => void;
-  /** F6b: inicia la secuencia de revelado del Gashapon */
+  /** F6b: inicia la secuencia de revelado del Gashapon (legacy — F8 usa playCapsule) */
   startGashapon?: (result: GashaponRollResult[], tier: GashaponTier) => void;
 }
 
@@ -180,7 +185,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
                     worldCards.close();
                     try {
                       const opened = await storeService.openBooster(action.itemId, ctx.token);
-                      ctx.startUnboxing?.(opened?.cards ?? [], item, opened?.tx_blockchain ?? "");
+                      (ctx.playUnboxing ?? ctx.startUnboxing)?.(opened?.cards ?? [], item, opened?.tx_blockchain ?? "");
                     } catch {
                       toast.error("Error al abrir el sobre");
                     }
@@ -738,7 +743,8 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
               legendary_type: res.data.legendary_type ?? null,
             };
             worldCards.close();
-            ctx.startGashapon?.([result], action.tier);
+            if (ctx.playCapsule) ctx.playCapsule([result], canvas?.lastHit?.() ?? null, action.tier);
+            else ctx.startGashapon?.([result], action.tier);
           } catch (e: unknown) {
             const err = e as { response?: { data?: { detail?: string } } };
             toast.error(err.response?.data?.detail ?? "Error al lanzar la cápsula");
@@ -769,7 +775,10 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
               ? res.data.items.map((it: GashaponRollResult) => ({ ...it, is_legendary: it.is_legendary ?? false }))
               : [];
             worldCards.close();
-            if (results.length > 0) ctx.startGashapon?.(results, action.tier);
+            if (results.length > 0) {
+              if (ctx.playCapsule) ctx.playCapsule(results, canvas?.lastHit?.() ?? null, action.tier);
+              else ctx.startGashapon?.(results, action.tier);
+            }
           } catch (e: unknown) {
             const err = e as { response?: { data?: { detail?: string } } };
             toast.error(err.response?.data?.detail ?? "Error en Triple Suerte");
@@ -1109,7 +1118,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
           try {
             const opened = await storeService.openBooster(itemId, ctx.token);
             await ctx.refreshInventory?.();
-            ctx.startUnboxing?.(opened?.cards ?? [], opened?.pack ?? {}, opened?.tx_blockchain ?? "");
+            (ctx.playUnboxing ?? ctx.startUnboxing)?.(opened?.cards ?? [], opened?.pack ?? {}, opened?.tx_blockchain ?? "");
             worldCards.close();
           } catch {
             toast.error("Error al abrir el sobre");

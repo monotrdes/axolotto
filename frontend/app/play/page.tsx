@@ -30,9 +30,8 @@ import SheetHost from "@/components/play/SheetHost";
 import GameTable from "@/components/play/GameTable";
 import { routeHotspot } from "@/components/play/hotspotRouter";
 import { WorldCardsProvider, useWorldCards } from "@/components/world/WorldCards";
-import { useUnboxing } from "@/hooks/useUnboxing";
-import UnboxingModal from "@/components/ui/UnboxingModal";
-import GashaponRevealHost, { useGashaponReveal } from "@/components/gashapon/GashaponRevealHost";
+import { UnboxingScene3D } from "@/components/world3d/UnboxingScene3D";
+import { CapsuleReveal3D } from "@/components/world3d/CapsuleReveal3D";
 import * as storeService from "@/services/storeService";
 import { fetchAxolotitos, fetchIncubaciones, fetchCaveStatus } from "@/services/santuarioService";
 import {
@@ -913,40 +912,52 @@ function GameCanvasWithCards({
   isGameLocked, dailyClaimAvailable, onResetTutorial, logout,
 }: GameCanvasWithCardsProps) {
   const worldCards = useWorldCards();
-  const {
-    modalAbierto: unboxOpen,
-    cartasObtenidasObjects,
-    currentOpeningPack,
-    txHash,
-    startUnboxing,
-    cerrarModalUnboxing,
-  } = useUnboxing();
-  const { reveal: gashaponReveal, start: startGashapon, close: closeGashapon } = useGashaponReveal();
 
   /** Construye RouterCtx leyendo refs solo en el momento del evento */
-  const buildCtx = (): Parameters<typeof routeHotspot>[1] => ({
-    state,
-    dispatch,
-    toast,
-    canvas: gameCanvasRef.current,
-    token,
-    userId,
-    amigos: amigosData,
-    abrirHosting: (n) => void abrirHostingMundo(n),
-    shopEnabled,
-    worldCards,
-    storeItems: storeItemsRef.current,
-    refreshBalances,
-    refreshInventory,
-    startUnboxing,
-    paidEntriesEnabled,
-    // F6a
-    applyQuality: (tier) => gameCanvasRef.current?.engine?.()?.applyQuality(tier),
-    onResetTutorial,
-    logout,
-    // F6b: Gashapon diegético
-    startGashapon,
-  });
+  const buildCtx = (): Parameters<typeof routeHotspot>[1] => {
+    const eng = gameCanvasRef.current?.engine?.();
+    return {
+      state,
+      dispatch,
+      toast,
+      canvas: gameCanvasRef.current,
+      token,
+      userId,
+      amigos: amigosData,
+      abrirHosting: (n) => void abrirHostingMundo(n),
+      shopEnabled,
+      worldCards,
+      storeItems: storeItemsRef.current,
+      refreshBalances,
+      refreshInventory,
+      paidEntriesEnabled,
+      // F6a
+      applyQuality: (tier) => eng?.applyQuality(tier),
+      onResetTutorial,
+      logout,
+      // F8: Revelados 3D (sobres y cápsulas)
+      playUnboxing: eng
+        ? (cards, pack, opts) => {
+            const scene = new UnboxingScene3D(eng);
+            scene.playUnboxing(cards, pack, opts ?? {}).then(() => {
+              scene.dispose();
+              void refreshBalances();
+              void refreshInventory?.();
+            });
+          }
+        : undefined,
+      playCapsule: eng
+        ? (results, machineObj, tier) => {
+            const scene = new CapsuleReveal3D(eng);
+            scene.playCapsule(results, machineObj, tier).then(() => {
+              scene.dispose();
+              void refreshBalances();
+              void refreshInventory?.();
+            });
+          }
+        : undefined,
+    };
+  };
 
   return (
     <>
@@ -955,16 +966,6 @@ function GameCanvasWithCards({
         onReady={onCanvasReady}
         onHotspot={(action) => routeHotspot(action, buildCtx())}
       />
-      <UnboxingModal
-        open={unboxOpen}
-        onClose={cerrarModalUnboxing}
-        pack={currentOpeningPack}
-        cards={cartasObtenidasObjects}
-        txHash={txHash}
-        ownedCardIds={new Set<number>()}
-      />
-      {/* F6b: Gashapon diegético — host de revelado de cápsulas */}
-      <GashaponRevealHost reveal={gashaponReveal} onClose={closeGashapon} />
       {/* F4 fix: Dock aqui dentro del WorldCardsProvider → worldCards real */}
       <Dock
         area={state.focus.area}
