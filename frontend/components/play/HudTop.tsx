@@ -31,7 +31,8 @@ export default function HudTop({
         <button
           onClick={onBuyAxf}
           title="Comprar Axofichas"
-          className="relative flex items-center gap-1.5 bg-[#1C1C35]/80 px-3 min-h-[40px] rounded-full border border-[#E4007C]/20 hover:border-[#E4007C]/50 transition-all active:scale-95"
+          aria-label="Comprar Axofichas"
+          className="relative flex items-center gap-1.5 bg-[#1C1C35]/80 px-3 min-h-[44px] rounded-full border border-[#E4007C]/20 hover:border-[#E4007C]/50 transition-all active:scale-95"
         >
           <span className="text-sm select-none">💎</span>
           <span className="text-[#E4007C] font-bold text-sm tabular-nums">{Math.floor(axofichas)}</span>
@@ -47,7 +48,7 @@ export default function HudTop({
             </span>
           ))}
         </button>
-        <div className="relative flex items-center gap-1.5 bg-[#1C1C35]/80 px-3 min-h-[40px] rounded-full border border-amber-500/20" title="Frijolitos">
+        <div className="relative flex items-center gap-1.5 bg-[#1C1C35]/80 px-3 min-h-[44px] rounded-full border border-amber-500/20" title="Frijolitos">
           <span className="text-sm select-none">🪙</span>
           <span className="text-amber-500 font-bold text-sm tabular-nums">{frijolitos.toFixed(0)}</span>
           {floatingGal.map((f) => (
@@ -66,7 +67,7 @@ export default function HudTop({
         )}
         <button
           onClick={onSettings}
-          className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-full bg-[#1C1C35]/80 border border-white/5 text-gray-500 hover:text-[#FF8DA1] transition-all"
+          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-[#1C1C35]/80 border border-white/5 text-gray-500 hover:text-[#FF8DA1] transition-all"
           title="Ajustes"
           aria-label="Ajustes"
         >

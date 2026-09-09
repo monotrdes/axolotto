@@ -60,18 +60,27 @@ export function WorldAnchor({
       const x = (_ndc.x * 0.5 + 0.5) * window.innerWidth;
       const y = (1 - (_ndc.y * 0.5 + 0.5)) * window.innerHeight;
 
-      // Ocultar si fuera de pantalla
-      const visible = _ndc.z > -1 && _ndc.z < 1 && x >= 0 && x <= window.innerWidth;
+      // Clamp dentro de la zona segura (HUD 56px arriba, Dock 72px abajo, 8px laterales)
+      const safeTop = 8 + 56; // 8 margen + 56 HudTop
+      const safeBottom = window.innerHeight - 72 - 8; // dock 72 + margen
+      const safeLeft = 8;
+      const safeRight = window.innerWidth - 8;
+      const cx = Math.min(Math.max(x, safeLeft), safeRight);
+      const cy = Math.min(Math.max(y, safeTop), safeBottom);
+
+      // Ocultar si fuera de pantalla original (antes del clamp)
+      const visible = _ndc.z > -1 && _ndc.z < 1 && x >= -50 && x <= window.innerWidth + 50;
       el.style.visibility = visible ? "visible" : "hidden";
 
-      // Escala con zoom si se pide
+      // Escala con zoom — deshabilitada bajo prefers-reduced-motion
+      const reducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
       let k = 1;
-      if (scaleWithZoom) {
+      if (scaleWithZoom && !reducedMotion) {
         const zoom = (engine as unknown as { zoom?: number }).zoom ?? 1;
         k = Math.min(1.25, Math.max(0.85, 1 / zoom));
       }
 
-      el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px) scale(${k})`;
+      el.style.transform = `translate(-50%, -100%) translate(${cx}px, ${cy}px) scale(${k})`;
     }
 
     engine.onAfterRender.add(update);

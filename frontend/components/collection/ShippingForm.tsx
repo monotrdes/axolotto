@@ -107,7 +107,7 @@ export default function ShippingForm({ claimId, token, onDone }: ShippingFormPro
         </div>
         <button
           onClick={onDone}
-          className="w-full py-3 rounded-xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-teal-500 text-black active:scale-95 transition-all"
+          className="w-full py-3 rounded-xl font-black text-sm uppercase tracking-wider bg-gradient-to-r from-emerald-600 to-teal-500 text-black active:scale-95 transition-all min-h-[44px]"
         >
           Listo
         </button>

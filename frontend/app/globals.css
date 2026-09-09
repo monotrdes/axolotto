@@ -556,8 +556,7 @@ body {
 }
 
 /* ========== PAPER SKIN — re-skin HTML por tokens (plan task-84 §4, Fase 2) ==========
-   Los componentes aplican estas clases SOLO con NEXT_PUBLIC_PAPER_WORLD=1
-   (constante build-time en lib/paperWorld.ts). Sin el flag, cero cambios. */
+   (mundo-continuo: mundo 3D siempre activo; PAPER_WORLD/WORLD3D flags eliminados.)
 
 /* Panel principal flotando sobre el diorama: cartón forrado, guirnalda de
    banderines arriba y luz de vela en vez de neón. */
@@ -769,3 +768,28 @@ body {
   }
 }
 
+
+/* ========== PREFERS-REDUCED-MOTION ========== */
+/* Duración 0.01 s (no 0 — avoid flash en algunos navegadores) para que el
+   contenido aparezca sin animación de transición pero sin freeze de layout. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-tab-fade,
+  .animate-float-up,
+  .animate-pulse,
+  .animate-toast-in,
+  .animate-toast-left,
+  .animate-toast-right,
+  .animate-axo-bob,
+  .animate-axo-wander,
+  .animate-egg-pulse,
+  .animate-egg-frozen,
+  .animate-nest-idle,
+  .animate-bubble,
+  .animate-hatch,
+  .animate-griton-idle,
+  .animate-griton-lean {
+    animation-duration: 0.01s !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -52,6 +52,51 @@ export function isLiteTier(): boolean {
   return detectQualityTier() === "ligera";
 }
 
+/** Degradación automática por frame-time (F7).
+ *
+ * El motor llama `recordFrameMs(ms)` en cada frame durante los primeros 10 s.
+ * Si ≥8 frames consecutivos superan 40 ms en tier media/alta, llama `applyQuality`
+ * un nivel abajo — una sola vez por sesión (sessionStorage).
+ */
+const SESSION_DEGRADED_KEY = "axolotto_quality_degraded";
+
+type DegradeCallback = (tier: QualityTier) => void;
+
+const _state = {
+  consecutive: 0,
+  done: false,
+  elapsed: 0,
+  cb: null as DegradeCallback | null,
+};
+
+export function initAutoDegradation(currentTier: QualityTier, cb: DegradeCallback): void {
+  if (typeof window === "undefined") return;
+  if (window.sessionStorage.getItem(SESSION_DEGRADED_KEY)) return; // already degraded this session
+  if (currentTier === "ligera") return; // already at lowest
+  _state.done = false;
+  _state.consecutive = 0;
+  _state.elapsed = 0;
+  _state.cb = cb;
+}
+
+export function recordFrameMs(ms: number, currentTier: QualityTier): void {
+  if (_state.done) return;
+  _state.elapsed += ms;
+  if (_state.elapsed > 10_000) { _state.done = true; return; } // first 10 s only
+
+  if (ms > 40) {
+    _state.consecutive++;
+    if (_state.consecutive >= 8 && _state.cb) {
+      const next: QualityTier = currentTier === "alta" ? "media" : "ligera";
+      _state.done = true;
+      window.sessionStorage.setItem(SESSION_DEGRADED_KEY, "1");
+      _state.cb(next);
+    }
+  } else {
+    _state.consecutive = 0;
+  }
+}
+
 export const TIER_PROFILE: Record<
   QualityTier,
   { maxParallaxLayers: number; particles: boolean; waterShader: boolean; fpsCap: number }

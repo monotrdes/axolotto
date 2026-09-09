@@ -373,7 +373,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <>
       {/* Top-center — simples */}
       {simpleToasts.length > 0 && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] pointer-events-auto">
+        <div aria-live="polite" aria-atomic="false" className="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] pointer-events-auto">
           {simpleToasts.map(item => (
             <SimpleCard key={item.id} item={item} onDismiss={() => dismissSimple(item.id)} />
           ))}

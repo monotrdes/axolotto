@@ -61,3 +61,10 @@ scratch/
 .claude/worktrees/
 backend/Microsoft/
 backend/pip/
+
+# 3D harness build artifacts
+docs/prototipos/_world3d_bundle.js
+docs/prototipos/_world3d_shot.png
+docs/prototipos/_world3d_harness.html
+frontend/_harness*.ts
+frontend/_shot.mjs

@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { detectQualityTier, TIER_PROFILE, type QualityTier } from "./qualityTier";
+import { detectQualityTier, TIER_PROFILE, type QualityTier, initAutoDegradation, recordFrameMs } from "./qualityTier";
 import { type HotspotAction } from "./hotspots";
 
 /**
@@ -611,6 +611,7 @@ export class ThreeWorldEngine {
    */
   applyQuality(tier: QualityTier): void {
     this.quality = tier;
+    initAutoDegradation(tier, (next) => this.applyQuality(next));
     const profile = TIER_PROFILE[tier];
     // pixelRatio
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier === "ligera" ? 1.5 : 2));
@@ -696,7 +697,9 @@ export class ThreeWorldEngine {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
       if (now - this.lastFrame < 1000 / this.fpsCap - 2) return;
+      const elapsed = now - this.lastFrame;
       this.lastFrame = now;
+      recordFrameMs(elapsed, this.quality);
       this.tick();
     };
     this.raf = requestAnimationFrame(loop);

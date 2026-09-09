@@ -65,13 +65,18 @@
 
 ## Estado actual
 
-- **Último commit de avance**: el commit que contiene este checkpoint (P2
-  base). Anteriores: P1 `6a8cea8`, Tianguis 3D `278bd88`.
-- Tianguis 3D con "manita de gato" (P1) + tenderos y transeúntes billboard
-  (P2) detrás de los flags. tsc + eslint limpios. Verificado visualmente con
-  el harness (captura `docs/prototipos/_world3d_shot.png`, untracked).
-- ⏳ **Pendiente validación visual del usuario en la app real** (ya validó los
-  prototipos; falta verlo en su build tras rebuild).
+- **Rama**: `feature/mundo-continuo`. F0–F8 + F7 implementados. tsc + eslint limpios.
+- F0: state machine (worldState reducer, Dock, HudTop, SheetHost, z-tokens).
+- F1: diorama continuo (ThreeWorldEngine, WorldScene3D, GameCanvas sin cortina).
+- F2: tienda diegética (WorldAnchor, ConfirmCard, WorldCard, storeService).
+- F3: mochila diegética (cardTextures LRU, MochilaScene3D, useMochila).
+- F4: pre-partida diegética (CenoteScene3D, multiplayerService, GameTable, useLobby).
+- F5: mesa anclada al 3D (setTable, LoteriaBoard lg ≥44px, GameScreen).
+- F6a: Santuario diegético (nidos, axos, decor, ajustes, luna, amigos).
+- F6b: Pirámide diegética (VIP altar, Podio, Gashapons).
+- F7: Pulido móvil + a11y + auto-degradación tier + limpieza + hotspotRouter split.
+- F8: Revelados 3D (UnboxingScene3D, CapsuleReveal3D).
+- ⏳ **PENDIENTES**: validación visual del usuario en la app real; capturas Playwright cuando haya harness actualizado; deploy a producción.
 
 ## PENDIENTES (en orden)
 
@@ -140,6 +145,25 @@
 - Paneo de cámara entre subzonas en 3D (el motor ya tiene lerp de target).
 - Al final: quitar pixi.js del bundle y limpiar `components/world/` muerto.
 
+### F7 — Pulido móvil, accesibilidad, modo lite y limpieza — ✅ HECHO
+
+- [x] prefers-reduced-motion: globals.css bloque; WorldAnchor sin scaleWithZoom bajo reduced motion.
+- [x] Targets ≥44px: HudTop, BottomSheet handle, ShippingForm submit auditados y conformes.
+- [x] Safe area: BottomSheet pb-safe; WorldAnchor clampa posición dentro de zona libre de HUD/dock.
+- [x] Auto-degradación tier: qualityTier.ts initAutoDegradation/recordFrameMs; ThreeWorldEngine conectado; sessionStorage previene repetición.
+- [x] A11y: aria-live en toasts, role="dialog"+aria-modal en BottomSheet, foco al abrir/retorno al cerrar.
+- [x] Limpieza: paperWorld.ts, useSocial.ts, useReferrals.ts borrados; PAPER_WORLD/WORLD3D vars eliminadas.
+- [x] hotspotRouter split: routes/{tianguis,santuario,piramide,cenote,mochila}.ts; main = 137L.
+- [x] z-[literal] eliminados de play/world/ui.
+
+### Limitaciones a11y
+
+Las burbujas 3D (showBubbles del motor) no tienen equivalente de teclado — son elementos three.js sin
+DOM y no pueden recibir foco. Toda acción destructiva pasa por `ConfirmCard` (DOM, focusable). Las
+WorldCard de información son también DOM. Los usuarios de teclado pueden interactuar con toda la
+economía del juego a través de las sheets (BottomSheet, ConfirmCard, WorldCard) que sí son DOM
+accesible.
+
 ### P5 — Tarea taskboard
 - task-1781252081-99 en el tablero — mantener actualizada con /taskboard
   (solo el usuario puede invocarlo; pedírselo cuando haga falta).
@@ -172,3 +196,4 @@
 | 2026-09-09 | (F6a Santuario diegético) | F6a: hotspots.ts: 35 nuevos HotspotAction kinds (egg-hatch/padrino/accelerate, axo-study/rest/unstake/claim/set-main/equip/cave/stats, decor-set/buy, settings/quality/sound/tutorial/logout, moon, friend-request, basket-search/invite, legacy-claim, earn). ThreeWorldEngine: applyQuality() en vivo (pixelRatio+shadowMap+fpsCap+burbujas, sin reload). decorService.ts: nuevo (fetchDecoraciones/Inventory/Catalog, updateDecoraciones, buyDecorItem; extraído de DecorSlotPanel). SantuarioScene3D: Banca del abuelo (box madera x=-5,z=5 + letrero ⚙ Ajustes, stallFocus settings-bench) y Luna diegética (CircleGeometry billboard 1.2r + halo pulsante, stallFocus moon; ambos con mark). hotspotRouter.ts: handlers exhaustivos F6a + nest ahora muestra burbujas (locked→ConfirmCard expand, empty→WorldCard tianguis, egg→bubbles 🐣👑⚡, axo→bubbles) + decor case carga inventario bajo demanda + basket muestra bubbles solicitudes + friend visit→WorldCard + routeLegacyTab (santuario/criadero→FOCUS area, amigos→FOCUS basket, gana→FOCUS mochila) + RouterCtx (applyQuality, onResetTutorial, logout). worldState.ts: LegacyTab queda "rankings"|"gashapon"; Sheet pierde kinds "settings"/"decor"; LegacyPayload limpiado. SheetHost.tsx: quitados Santuario/AmigosPage/EarnHub/SettingsModal/DecorSlotPanel; solo Rankings+Gashapon en legacy. page.tsx: LunarFloating quitado; reload→applyQuality en vivo; onSettings→FOCUS settings-bench; GameCanvasWithCards recibe onResetTutorial+logout; decorNonce eliminado. Borrados: Santuario.tsx, SettingsModal.tsx, EarnHub.tsx, ImprintingProgress.tsx, world/hud/LunarFloating.tsx, world/hud/DecorSlotPanel.tsx, social/AmigosPage.tsx, social/FriendCaveView.tsx, components/santuario/*. tsc limpio, eslint sin errores nuevos. |
 | 2026-09-09 | (F6b Pirámide diegética) | F6b: hotspots.ts: nuevos kinds vip/vip-claim-daily/vip-upgrade/vip-auto-renew/vip-status, podium-rank, gashapon con tier tipado, gashapon-roll/triple/odds. PiramideScene3D: shrine→Altar de Jade (jade emissive, mark vip, letrero 💎 VIP, stallFocus vip-altar); setVipTier() cambia emissive por tier; gashapons marcan {kind:"gashapon",tier}. WorldScene3D+GameCanvas: setVipTier threadeado. hotspotRouter: handlers vip (fetchVipStatusAPI → burbujas gestión/compra), vip-claim-daily/upgrade/auto-renew/status, podium (burbujas Nivel/Tablas/Racha), podium-rank (WorldCard scrollable 4–20), gashapon (burbujas Tirar/Triple/Odds), gashapon-roll/triple (POST /shop/capsule/roll|triple-suerte → startGashapon), gashapon-odds (WorldCard odds+pity); RouterCtx: startGashapon; routeLegacyTab: rankings/gashapon/vip→FOCUS spot diegético. GashaponRevealHost.tsx nuevo (useGashaponReveal hook + host DOM con RevealSequence+LegendaryOverlay). worldState.ts: Sheet pierde kinds "vip" y "legacy"; LegacyTab y LegacyPayload eliminados. SheetHost: vip/legacy/Rankings/Gashapon eliminados; solo cases funcionales. page.tsx: VipChip.onOpen→FOCUS vip-altar; setVipTier push al canvas; GashaponRevealHost montado en GameCanvasWithCards; startGashapon en buildCtx. ToastContext: VipNotification de @/types/vip. Borrados: VipModal.tsx, hooks/useVip.ts, Rankings.tsx, Gashapon.tsx, components/vip/*. tsc limpio, eslint sin errores nuevos. |
 | 2026-09-09 | (F5 mesa anclada) | F5 Mesa de partida anclada al 3D: skinColors.ts: robot:0x8a93a6. CenoteScene3D: getMesaObject()/setTable(seats)/setMarks(axoId,n)/reactAt(axoId,emoji)/setGriton(emoji|null) + gameSeatList/gameSeatBills/gameSeatSigns; bots con skinColor:"robot"+textPlane🤖; reactAt flota emoji 1.2s sobre silla. PiramideScene3D/WorldScene3D/GameCanvas: F5 API threadeada. types/game.ts: OpponentInfo movido aquí; OpponentStrip re-exporta. LoteriaBoard: tamaño `lg` (w-[min(20vw,88px)] h-[min(20vw,88px)] aspect-square, gap-1.5) ≥44px en 360px. GameTable: useMesaAnchor hook inline + lockCamera(true)/focus("mesa-partida") al montar (no-lite); tier ligera: setUiPaused(true)+visibility:hidden canvas; WorldAnchor-style con mesaGroup cuando mesa lista; fallback fixed. CpuGameWrapper/ManualGameWrapper/AutoGameWrapper: canvasRef prop + useEffect setTable/setMarks. GameScreen.tsx adelgazado (~923 L): borrado CenoteRoom branch + seats memo; jugador muestra LoteriaBoard lg; franja DOM oponentes en tier ligera; reacciones rápidas 5 emojis ≥44px; ChatFeed colapsable. page.tsx: shouldHideCanvas eliminado; setUiPaused para sheet abierto en tier ligera. Borrado: multiplayer/{CenoteRoom,CircularTable,TableSeat,CenoteBackground,GritonCharacter,RippleEffect,CasiCanto,PersonalityReactions}.tsx; chat/{QuickReactionWheel,SpeechBubble}.tsx. tsc limpio, eslint sin errores nuevos. |
+| 2026-09-09 | (F7 pulido móvil) | F7 Pulido móvil, accesibilidad, modo lite y limpieza: (1) `prefers-reduced-motion`: globals.css bloque `@media (prefers-reduced-motion: reduce)` → 0.01s en animate-sheet-up/tab-fade/float-up/pulse y ~12 clases más; WorldAnchor.tsx ignora `scaleWithZoom` bajo reduced-motion. (2) Targets ≥44px: HudTop min-h-[44px] en todos los botones; BottomSheet handle convertido en button ≥44px min-h; ShippingForm submit min-h-[44px]; auditoría de Dock/BudgetSheet/MpCheckoutSheet/ConfirmCard/WorldCard (ya conformes). (3) Safe area: BottomSheet `pb-[env(safe-area-inset-bottom)]`; WorldAnchor clampa posición proyectada dentro de zona segura (HUD 56px + 8px, Dock 72px + 8px, laterales 8px). (4) Tier ligera auto-degradación: `qualityTier.ts` exporta `initAutoDegradation`/`recordFrameMs`; ThreeWorldEngine lo invoca — si ≥8 frames consecutivos >40ms en primeros 10s baja un nivel; guarda en `sessionStorage` para no repetir; `localStorage['axolotto_world_quality']` sigue siendo override manual. (5) A11y: `aria-live="polite"` en contenedor top de toasts (ToastContext); `aria-label` en botones HudTop/HudTop-settings (ya tenían); BottomSheet: `role="dialog"` + `aria-modal` + `aria-label`, foco al handle-cerrar al abrir, retorno al elemento disparador al cerrar. (6) Limpieza: borrados `lib/paperWorld.ts`, `hooks/useSocial.ts`, `hooks/useReferrals.ts`; eliminados `NEXT_PUBLIC_PAPER_WORLD`/`NEXT_PUBLIC_WORLD3D` de `.env.local`; comentario limpiado en globals.css y OpponentStrip.tsx; nota de cierre en `docs/plan_migracion_estilo_diorama_isometrico.md`; `_world3d_bundle.js` y artefactos harness añadidos a `.gitignore`. (7) hotspotRouter split: 2048L → 137L; `components/play/routes/{tianguis,santuario,piramide,cenote,mochila}.ts` (cada uno exporta `route<Area>(action,ctx):boolean`); main router tiene switch de 3 casos + default que delega; helpers `_enterGame`/`_joinHostedRoom` en cenote.ts. (8) z-[literal] eliminados de play/world/ui: grep limpio. tsc limpio; eslint sin errores nuevos en archivos modificados. |

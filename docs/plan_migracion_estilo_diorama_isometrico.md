@@ -1,5 +1,9 @@
 # Plan extendido — Migración al estilo "Diorama Isométrico de Papel" (concept art 2026-06-12)
 
+> **CIERRE 2026-09-09:** Este plan fue completado y superado por el plan de mundo continuo
+> (`C:\Users\imzet\.claude\plans\eres-un-experto-dise-ador-twinkly-sunset.md`).
+> El estado de avance canónico está en `docs/checkpoint_world3d.md` (rama `feature/mundo-continuo`).
+
 > **⚠️ ACTUALIZACIÓN 2026-06-12 (decisión del usuario, VoBo explícito):**
 > 1. **Motor: three.js real**, NO proyección falsa en Pixi (§3.1 queda obsoleto).
 >    El mundo es 3D de papel extruido ("maqueta en caja", cámara ortográfica

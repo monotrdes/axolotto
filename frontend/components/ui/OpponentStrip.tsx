@@ -2,7 +2,6 @@
 
 import React from "react";
 import BoardCardGrid from "./BoardCardGrid";
-import { PAPER_WORLD } from "@/lib/paperWorld";
 import { cartasFaltantes, tablillaTension } from "@/lib/loteria/winPatterns";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -16,7 +15,7 @@ interface OpponentStripProps {
   maxVisible?: number;
   /** Card size for mini boards (default 13) */
   cardSize?: number;
-  /** Patrones de victoria de la sala — activa las tablillas dinámicas (plan task-84 §5, solo con PAPER_WORLD) */
+  /** Patrones de victoria de la sala — activa las tablillas dinámicas (plan task-84 §5, siempre activo) */
   winPatterns?: string[];
 }
 
@@ -47,8 +46,7 @@ export default function OpponentStrip({
       {display.map((opp, i) => {
         // Tablilla dinámica (plan task-84 §5): cuántas cartas le faltan para
         // completar ALGÚN patrón de la sala → escala/opacidad/match-point.
-        // Sin PAPER_WORLD el strip queda exactamente igual que antes.
-        const faltantes = PAPER_WORLD && winPatterns
+        const faltantes = winPatterns
           ? cartasFaltantes(opp.matchedIndices ?? [], winPatterns)
           : null;
         const tension = faltantes != null ? tablillaTension(faltantes) : null;
