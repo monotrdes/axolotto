@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import GameScreen from "../screens/GameScreen";
 import { useAutoGame, type AutoGameEndResult } from "@/hooks/useAutoGame";
 import type { OpponentInfo } from "../ui/OpponentStrip";
+import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 
 interface AutoGameWrapperProps {
   axolotitoId: number;
@@ -16,6 +17,7 @@ interface AutoGameWrapperProps {
   onRecall: () => void;
   escrowNotifs: { id: number; amount: number }[];
   onDone: () => void;
+  canvasRef?: React.RefObject<GameCanvasHandle | null>;
 }
 
 export default function AutoGameWrapper({
@@ -29,6 +31,7 @@ export default function AutoGameWrapper({
   onRecall,
   escrowNotifs,
   onDone,
+  canvasRef,
 }: AutoGameWrapperProps) {
   const [endResult, setEndResult] = useState<AutoGameEndResult | null>(null);
 
@@ -66,6 +69,21 @@ export default function AutoGameWrapper({
       isWinner: game.phase === "result" && endResult?.winnerAxoId === opp.axolotitoId,
     }));
   }, [game.opponents, game.phase, endResult]);
+
+  // F5: empujar oponentes al canvas 3D
+  useEffect(() => {
+    const canvas = canvasRef?.current;
+    if (!canvas?.setTable) return;
+    canvas.setTable(
+      opponents.map((o) => ({
+        axoId: o.axolotito_id ?? 0,
+        name: o.axo_name ?? "Bot",
+        isBot: o.kind === "bot",
+        marks: o.matchedIndices.length,
+      }))
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opponents, canvasRef]);
 
   // Map called card history names
   const calledCardsHistory = useMemo(() => {

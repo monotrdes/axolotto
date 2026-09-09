@@ -179,6 +179,127 @@ export class CenoteScene3D {
     this.hotspots.length = 0;
   }
 
+  /** F5: el Object3D de la mesa para anclar el DOM de partida. */
+  getMesaObject(): THREE.Object3D {
+    return this.mesaGroup;
+  }
+
+  // ── F5: oponentes en 3D durante la partida ───────────────────────────────────
+
+  /** GameSeat describe a un jugador/bot en la mesa de partida. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setTable(seats: { axoId: number | string; name: string; isBot: boolean; dna?: any; marks?: number }[]): void {
+    this._rebuildGameSeats(seats);
+  }
+
+  /** Actualiza el contador de marcas de un jugador en su silla (n/16). */
+  setMarks(axoId: number | string, n: number): void {
+    const key = String(axoId);
+    const bill = this.gameSeatBills.get(key);
+    if (!bill) return;
+    // Regenerar el sign solo si cambió
+    const prev = this.gameSeatMarks.get(key) ?? -1;
+    if (prev === n) return;
+    this.gameSeatMarks.set(key, n);
+    const existing = this.gameSeatSigns.get(key);
+    if (existing) this.mesaGroup.remove(existing);
+    const s = sign(`${n}/16`, 0.09, 0xfff7ec, "#1a1a1a");
+    const pos = bill.position;
+    s.position.set(pos.x, pos.y + 0.8, pos.z);
+    this.mesaGroup.add(s);
+    this.gameSeatSigns.set(key, s);
+  }
+
+  /** Flota un emoji sobre la silla del jugador por 1.2 s. */
+  reactAt(axoId: number | string, emoji: string): void {
+    const bill = this.gameSeatBills.get(String(axoId));
+    if (!bill || !this.engine) return;
+    const tp = textPlane(emoji, 0.18, "#fff7ec");
+    const pos = bill.position;
+    tp.position.set(pos.x, pos.y + 1.0, pos.z);
+    this.mesaGroup.add(tp);
+    const start = performance.now();
+    const ttl = 1200;
+    const tick = () => {
+      const elapsed = performance.now() - start;
+      if (elapsed >= ttl) {
+        this.mesaGroup.remove(tp);
+        return;
+      }
+      tp.position.y = pos.y + 1.0 + (elapsed / ttl) * 0.4;
+      (tp.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 1 - elapsed / ttl);
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /** Muestra/oculta el emoji del Gritón (carta actual) en el centro de la mesa. */
+  setGriton(cardEmoji: string | null): void {
+    if (this.gritonLabel) { this.mesaGroup.remove(this.gritonLabel); this.gritonLabel = null; }
+    if (!cardEmoji) return;
+    const tp = textPlane(cardEmoji, 0.22, "#fff7ec");
+    tp.position.set(0, FLOOR + 0.55, MESA_Z);
+    this.mesaGroup.add(tp);
+    this.gritonLabel = tp;
+  }
+
+  // Mapas de billboards y signs para F5
+  private gameSeatBills = new Map<string, AxolotitoBillboard>();
+  private gameSeatMarks = new Map<string, number>();
+  private gameSeatSigns = new Map<string, THREE.Object3D>();
+  private gameSeatList: AxolotitoBillboard[] = [];
+  private gritonLabel: THREE.Object3D | null = null;
+
+  private _rebuildGameSeats(seats: { axoId: number | string; name: string; isBot: boolean; dna?: Record<string, unknown>; marks?: number }[]): void {
+    // Limpiar billboards de partida previos
+    for (const b of this.gameSeatList) {
+      this.mesaGroup.remove(b);
+    }
+    this.gameSeatList = [];
+    for (const s of this.gameSeatSigns.values()) this.mesaGroup.remove(s);
+    this.gameSeatSigns.clear();
+    this.gameSeatBills.clear();
+    this.gameSeatMarks.clear();
+
+    const n = Math.min(seats.length, 6);
+    for (let i = 0; i < n; i++) {
+      const seat = seats[i];
+      const angle = ((Math.PI * 2) / Math.max(n, 2)) * i;
+      const r = 1.15;
+      const key = String(seat.axoId);
+
+      const bill = new AxolotitoBillboard(
+        seat.isBot
+          ? { skinColor: "robot", seed: typeof seat.axoId === "number" ? seat.axoId % 9973 : 0 }
+          : {
+              skinColor: (seat.dna as { skinColor?: string } | undefined)?.skinColor,
+              seed: typeof seat.axoId === "number" ? seat.axoId % 9973 : 0,
+            },
+        0.6,
+      );
+      bill.position.set(Math.cos(angle) * r, FLOOR + 0.5, MESA_Z + Math.sin(angle) * r * 0.7);
+
+      // Letrero de nombre
+      const nameSign = sign(seat.name.slice(0, 10), 0.08, 0xfff7ec, seat.isBot ? "#3a3a4e" : "#1a1a3e");
+      nameSign.position.set(0, 0.72, 0);
+      bill.add(nameSign);
+
+      if (seat.isBot) {
+        const robotBadge = textPlane("🤖", 0.12, "#fff7ec");
+        robotBadge.position.set(0, 0.9, 0);
+        bill.add(robotBadge);
+      }
+
+      this.mesaGroup.add(bill);
+      this.gameSeatBills.set(key, bill);
+      this.gameSeatList.push(bill);
+
+      if (seat.marks !== undefined) {
+        this.setMarks(seat.axoId, seat.marks);
+      }
+    }
+  }
+
   // ── Construcción base ────────────────────────────────────────────────────────
 
   private _buildBase(): void {
@@ -572,5 +693,8 @@ export class CenoteScene3D {
     this.axoGroup.children.forEach((c) => {
       if (c instanceof AxolotitoBillboard) c.update(t, dt);
     });
+
+    // F5: billboards de partida activa
+    for (const b of this.gameSeatList) b.update(t, dt);
   };
 }

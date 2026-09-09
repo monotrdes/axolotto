@@ -43,6 +43,14 @@ export interface GameCanvasHandle {
   setCenoteBoards?(boards: { id: number; name: string; card_ids: number[] }[]): void;
   setCenoteRooms?(lobby: import("@/components/world3d/CenoteScene3D").LobbyRoom[], playerRooms: import("@/components/world3d/CenoteScene3D").LobbyRoom[]): void;
   setLobbyState?(s: import("@/components/world3d/CenoteScene3D").LobbyState | null): void;
+  /** F5: mesa object para anclar el DOM de partida. */
+  getMesaObject?(): import("three").Object3D | null;
+  /** F5: API de partida en 3D. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setTable?(seats: { axoId: number | string; name: string; isBot: boolean; dna?: any; marks?: number }[]): void;
+  setMarks?(axoId: number | string, n: number): void;
+  reactAt?(axoId: number | string, emoji: string): void;
+  setGriton?(cardEmoji: string | null): void;
 }
 
 interface GameCanvasProps {
@@ -158,6 +166,11 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
     setCenoteBoards(boards) { scene3dRef.current?.setCenoteBoards?.(boards); },
     setCenoteRooms(lobby, playerRooms) { scene3dRef.current?.setCenoteRooms?.(lobby, playerRooms); },
     setLobbyState(s) { scene3dRef.current?.setLobbyState?.(s); },
+    getMesaObject() { return scene3dRef.current?.getMesaObject?.() ?? null; },
+    setTable(seats) { scene3dRef.current?.setTable?.(seats); },
+    setMarks(axoId, n) { scene3dRef.current?.setMarks?.(axoId, n); },
+    reactAt(axoId, emoji) { scene3dRef.current?.reactAt?.(axoId, emoji); },
+    setGriton(cardEmoji) { scene3dRef.current?.setGriton?.(cardEmoji); },
   }));
 
   // Legacy contract — page.tsx espera onReady para setCanvasReady(true).

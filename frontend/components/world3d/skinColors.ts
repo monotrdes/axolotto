@@ -14,6 +14,7 @@ export const SKIN_COLORS: Record<string, number> = {
   fuego: 0xff5500,
   cyberpunk: 0x00f0ff,
   albino: 0xfff0f5,
+  robot: 0x8a93a6,
 };
 
 export function skinToTint(skin?: string): number {

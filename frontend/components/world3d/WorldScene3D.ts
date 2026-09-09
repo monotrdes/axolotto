@@ -55,6 +55,14 @@ export interface WorldScene3DHandle extends World3DScene {
   setCenoteBoards?(boards: { id: number; name: string; card_ids: number[] }[]): void;
   setCenoteRooms?(lobby: import("./CenoteScene3D").LobbyRoom[], playerRooms: import("./CenoteScene3D").LobbyRoom[]): void;
   setLobbyState?(s: import("./CenoteScene3D").LobbyState | null): void;
+  /** F5: mesa object para WorldAnchor del DOM de partida. */
+  getMesaObject?(): import("three").Object3D | null;
+  /** F5: API de partida en 3D — delega a CenoteScene3D. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setTable?(seats: { axoId: number | string; name: string; isBot: boolean; dna?: any; marks?: number }[]): void;
+  setMarks?(axoId: number | string, n: number): void;
+  reactAt?(axoId: number | string, emoji: string): void;
+  setGriton?(cardEmoji: string | null): void;
 }
 
 /**
@@ -240,6 +248,12 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
     setCenoteBoards(boards) { piramide.setCenoteBoards(boards); },
     setCenoteRooms(lobby, playerRooms) { piramide.setCenoteRooms(lobby, playerRooms); },
     setLobbyState(s) { piramide.setLobbyState(s); },
+    // F5: mesa object + partida en 3D
+    getMesaObject() { return piramide.getMesaObject?.() ?? null; },
+    setTable(seats) { piramide.setTable?.(seats); },
+    setMarks(axoId, n) { piramide.setMarks?.(axoId, n); },
+    reactAt(axoId, emoji) { piramide.reactAt?.(axoId, emoji); },
+    setGriton(cardEmoji) { piramide.setGriton?.(cardEmoji); },
     dispose() {
       mochilaScene?.dispose();
       piramide.dispose();

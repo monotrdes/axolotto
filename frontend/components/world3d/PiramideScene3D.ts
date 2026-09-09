@@ -32,6 +32,13 @@ export function buildPiramideScene3D(
   setCenoteBoards(boards: { id: number; name: string; card_ids: number[] }[]): void;
   setCenoteRooms(lobby: LobbyRoom[], playerRooms: LobbyRoom[]): void;
   setLobbyState(s: LobbyState | null): void;
+  // F5
+  getMesaObject?(): import("three").Object3D | null;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setTable?(seats: any[]): void;
+  setMarks?(axoId: number | string, n: number): void;
+  reactAt?(axoId: number | string, emoji: string): void;
+  setGriton?(cardEmoji: string | null): void;
 } {
   const world = new THREE.Group();
   const animations: SceneAnimation[] = [];
@@ -471,6 +478,12 @@ export function buildPiramideScene3D(
     setCenoteBoards(boards: { id: number; name: string; card_ids: number[] }[]): void;
     setCenoteRooms(lobby: LobbyRoom[], playerRooms: LobbyRoom[]): void;
     setLobbyState(s: LobbyState | null): void;
+    getMesaObject?(): import("three").Object3D | null;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    setTable?(seats: any[]): void;
+    setMarks?(axoId: number | string, n: number): void;
+    reactAt?(axoId: number | string, emoji: string): void;
+    setGriton?(cardEmoji: string | null): void;
   } = {
     group: world,
     hotspots,
@@ -495,6 +508,13 @@ export function buildPiramideScene3D(
     setCenoteBoards(boards) { cenote?.setBoards(boards); },
     setCenoteRooms(lobby, playerRooms) { cenote?.setRooms(lobby, playerRooms); },
     setLobbyState(s) { cenote?.setLobbyState(s); },
+    // F5
+    getMesaObject() { return cenote?.getMesaObject() ?? null; },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    setTable(seats: any[]) { cenote?.setTable(seats); },
+    setMarks(axoId: number | string, n: number) { cenote?.setMarks(axoId, n); },
+    reactAt(axoId: number | string, emoji: string) { cenote?.reactAt(axoId, emoji); },
+    setGriton(cardEmoji: string | null) { cenote?.setGriton(cardEmoji); },
 
     dispose() {
       world.traverse((obj) => {

@@ -147,11 +147,6 @@ function PlayShell() {
   const [isLite, setIsLite] = useState(false);
   useEffect(() => { setIsLite(isLiteTier()); }, []);
 
-  // ponytail: F0–F4 en tier ligera el canvas se desmonta durante la partida; F5 lo pausa sin desmontar.
-  const shouldHideCanvas = isLite && isGameLocked;
-  useEffect(() => {
-    if (shouldHideCanvas) setCanvasReady(false);
-  }, [shouldHideCanvas]);
 
   const [decorNonce, setDecorNonce] = useState(0);
   const [axolotitosData, setAxolotitosData] = useState<AxolotitoData[]>([]);
@@ -213,6 +208,21 @@ function PlayShell() {
   // Punto rojo del dock + fase lunar del cielo. Se refresca al cerrar un sheet
   // (cubre reclamar dentro del Gashapon → salir).
   const sheetOpen = state.sheet !== null;
+
+  // F5: en tier ligera pausar el canvas cuando hay un sheet abierto (ahorro batería).
+  // La pausa durante partida la maneja GameTable.
+  useEffect(() => {
+    if (!isLite || !canvasReady) return;
+    const engine = gameCanvasRef.current?.engine?.();
+    if (!engine) return;
+    if (sheetOpen && !isGameLocked) {
+      engine.setUiPaused(true);
+    } else if (!isGameLocked) {
+      engine.setUiPaused(false);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLite, sheetOpen, isGameLocked, canvasReady]);
+
   useEffect(() => {
     if (!passiveRewardsEnabled || !accessToken || !authenticated) {
       setDailyClaimAvailable(false);
@@ -765,32 +775,25 @@ function PlayShell() {
         <SessionProvider value={session}>
           <WorldCardsProvider>
           {/* ── Diorama 3D de fondo ─────────────────────────────────────── */}
-          {shouldHideCanvas ? (
-            <div
-              className="fixed inset-0 z-0"
-              style={{ background: "linear-gradient(180deg, #0A2540 0%, #134E6F 55%, #1B7A8C 100%)" }}
-              aria-hidden
-            />
-          ) : (
-            <GameCanvasWithCards
-              gameCanvasRef={gameCanvasRef}
-              onCanvasReady={() => setCanvasReady(true)}
-              state={state}
-              dispatch={dispatch}
-              toast={toast}
-              token={session.token}
-              userId={session.userId}
-              amigosData={amigosData}
-              abrirHostingMundo={abrirHostingMundo}
-              shopEnabled={fixedItemShopEnabled && randomRewardsEnabled}
-              storeItemsRef={storeItemsRef}
-              refreshBalances={session.refreshBalances}
-              refreshInventory={refreshInventory}
-              paidEntriesEnabled={paidEntriesEnabled}
-              isGameLocked={isGameLocked}
-              dailyClaimAvailable={dailyClaimAvailable}
-            />
-          )}
+          {/* F5: el canvas ya no se desmonta en tier ligera; GameTable maneja visibility/setUiPaused */}
+          <GameCanvasWithCards
+            gameCanvasRef={gameCanvasRef}
+            onCanvasReady={() => setCanvasReady(true)}
+            state={state}
+            dispatch={dispatch}
+            toast={toast}
+            token={session.token}
+            userId={session.userId}
+            amigosData={amigosData}
+            abrirHostingMundo={abrirHostingMundo}
+            shopEnabled={fixedItemShopEnabled && randomRewardsEnabled}
+            storeItemsRef={storeItemsRef}
+            refreshBalances={session.refreshBalances}
+            refreshInventory={refreshInventory}
+            paidEntriesEnabled={paidEntriesEnabled}
+            isGameLocked={isGameLocked}
+            dailyClaimAvailable={dailyClaimAvailable}
+          />
 
           <HudTop
             axofichas={Number(datosBanco.axofichas || 0)}
@@ -827,12 +830,13 @@ function PlayShell() {
             }}
           />
 
-          {/* F4: Partida activa — contenedor fijo de la sesión */}
+          {/* F5: Partida activa — contenedor anclado al diorama */}
           <GameTable
             allCards={mochilaData.allCards}
             playerBoards={mochilaData.boards}
             axolotitos={axolotitosData}
             refreshBalances={session.refreshBalances}
+            canvasRef={gameCanvasRef}
           />
 
           {/* F3: FAB de mochila reemplazado por petate diegético en el Santuario */}

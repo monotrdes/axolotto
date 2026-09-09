@@ -1,17 +1,19 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useEffect } from "react";
 import GameScreen from "../screens/GameScreen";
 import { useManualGame, type UseManualGameOptions } from "@/hooks/useManualGame";
 import type { OpponentInfo } from "../ui/OpponentStrip";
+import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 
 interface ManualGameWrapperProps extends UseManualGameOptions {
   onDone: () => void;
   playMode: "manual" | "auto";
+  canvasRef?: React.RefObject<GameCanvasHandle | null>;
 }
 
 export default function ManualGameWrapper(props: ManualGameWrapperProps) {
-  const { onDone, playMode: initialPlayMode, ...hookOptions } = props;
+  const { onDone, playMode: initialPlayMode, canvasRef, ...hookOptions } = props;
   const game = useManualGame({ ...hookOptions, initialPlayMode });
 
   // Map opponent structures
@@ -29,6 +31,21 @@ export default function ManualGameWrapper(props: ManualGameWrapperProps) {
         isWinner: game.phase === "result" && game.winnerAxoId === p.axolotito_id,
       }));
   }, [game.players, game.phase, game.winnerAxoId, hookOptions.axolotitoId]);
+
+  // F5: empujar oponentes al canvas 3D
+  useEffect(() => {
+    const canvas = canvasRef?.current;
+    if (!canvas?.setTable) return;
+    canvas.setTable(
+      opponents.map((o) => ({
+        axoId: o.axolotito_id ?? 0,
+        name: o.axo_name ?? "Jugador",
+        isBot: o.kind === "bot",
+        marks: o.matchedIndices.length,
+      }))
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opponents, canvasRef]);
 
   if (game.error) {
     return (

@@ -7,20 +7,8 @@ import { cartasFaltantes, tablillaTension } from "@/lib/loteria/winPatterns";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export interface OpponentInfo {
-  axolotito_id?: number;
-  axo_name?: string;
-  /** 16 lotería numbers for the mini board */
-  boardNums: number[];
-  /** Marked cell indices */
-  matchedIndices: number[];
-  /** Threat level 0-4 (cells in best line) */
-  threat?: number;
-  /** Is a bot (CPU/Auto) or human (Manual) */
-  kind?: "bot" | "human";
-  /** Highlight if this opponent just won */
-  isWinner?: boolean;
-}
+import type { OpponentInfo } from "@/types/game";
+export type { OpponentInfo } from "@/types/game";
 
 interface OpponentStripProps {
   opponents: OpponentInfo[];

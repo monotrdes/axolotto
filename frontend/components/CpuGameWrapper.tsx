@@ -4,6 +4,7 @@ import React, { useMemo, useEffect } from "react";
 import GameScreen from "./screens/GameScreen";
 import { useCpuGame, type UseCpuGameOptions } from "@/hooks/useCpuGame";
 import type { OpponentInfo } from "./ui/OpponentStrip";
+import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 
 // ── Win-line definitions ──────────────────────────────────────────────────────
 const WINNING_LINES: number[][] = [
@@ -24,6 +25,7 @@ interface CpuGameWrapperProps extends UseCpuGameOptions {
   onChangeBoard: () => void;
   onChangeAll: () => void;
   onGameActiveChange?: (active: boolean) => void;
+  canvasRef?: React.RefObject<GameCanvasHandle | null>;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
@@ -34,6 +36,7 @@ export default function CpuGameWrapper(props: CpuGameWrapperProps) {
     onChangeBoard,
     onChangeAll,
     onGameActiveChange,
+    canvasRef,
     ...hookOptions
   } = props;
 
@@ -74,6 +77,31 @@ export default function CpuGameWrapper(props: CpuGameWrapperProps) {
       isWinner: game.cpuWon && i === game.cpuWinnerBotIdx,
     }));
   }, [game.cpuBoardsNums, game.cpuMatchesAll, game.cpuWon, game.cpuWinnerBotIdx]);
+
+  // F5: empujar oponentes al canvas 3D
+  useEffect(() => {
+    const canvas = canvasRef?.current;
+    if (!canvas?.setTable) return;
+    canvas.setTable(
+      opponents.map((o) => ({
+        axoId: o.axolotito_id ?? 0,
+        name: o.axo_name ?? "Bot",
+        isBot: true,
+        marks: o.matchedIndices.length,
+      }))
+    );
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opponents, canvasRef]);
+
+  // F5: actualizar marcas
+  useEffect(() => {
+    const canvas = canvasRef?.current;
+    if (!canvas?.setMarks) return;
+    opponents.forEach((o) => {
+      canvas.setMarks!(o.axolotito_id ?? 0, o.matchedIndices.length);
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opponents.map((o) => o.matchedIndices.length).join(","), canvasRef]);
 
   // Tension derived from CPU threat
   const maxThreat = Math.max(0, ...opponents.map((o) => o.threat ?? 0));

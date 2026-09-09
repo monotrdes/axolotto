@@ -4,7 +4,7 @@ import React, { useMemo, useState, useRef, useCallback, useEffect } from "react"
 import { Play, Sparkles, RotateCcw, ArrowLeft, Trophy, Frown } from "lucide-react";
 import BoardCardGrid from "../ui/BoardCardGrid";
 import GritonBanner from "../ui/GritonBanner";
-import OpponentStrip, { type OpponentInfo } from "../ui/OpponentStrip";
+import type { OpponentInfo } from "@/types/game";
 import TensionEffects, { type TensionLevel } from "../ui/TensionEffects";
 import AxoAvatar, { type AxoReaction } from "../ui/AxoAvatar";
 import MiniGriton from "../ui/MiniGriton";
@@ -12,9 +12,6 @@ import CalledCardsHistory, { type CardHistoryEntry } from "../ui/CalledCardsHist
 import DeckBoard from "../ui/DeckBoard";
 import BottomSheet from "../ui/BottomSheet";
 import ChatFeed, { type ChatMessage } from "../chat/ChatFeed";
-import { LOTERIA_EMOJI, CARD_IMAGE } from "../ui/LoteriaCard";
-import Image from "next/image";
-import CenoteRoom from "../multiplayer/CenoteRoom";
 import LoteriaBoard from "../ui/LoteriaBoard";
 import { useProductPolicy } from "@/hooks/useProductPolicy";
 
@@ -199,14 +196,17 @@ export default function GameScreen(props: GameScreenProps) {
     opponents,
     tensionLevel,
     countdownSeconds,
-    highlightedCell = null,
-    onCellTap,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    highlightedCell: _highlightedCell = null,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    onCellTap: _onCellTap,
     onShoutLoteria,
     onUseHint,
     hintsRemaining = 0,
     showActionBar = false,
     escrowBalance,
-    initialBudget,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    initialBudget: _initialBudget,
     onRecall,
     result,
     calledCardsHistory = [],
@@ -221,7 +221,8 @@ export default function GameScreen(props: GameScreenProps) {
     onChangeBoard,
     onChangeAll,
     onSpeedChange,
-    speedMultiplier = 1,
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    speedMultiplier: _speedMultiplier = 1,
     chatMessages = [],
     onSendChat,
     chatCollapsed = true,
@@ -248,72 +249,11 @@ export default function GameScreen(props: GameScreenProps) {
     return "idle";
   }, [phase, result, tensionLevel, currentCard]);
 
-  // ── Sort opponents by threat ─────────────────────────────────────────────
-  const sortedOpponents = useMemo(() => {
-    return [...opponents].sort(
-      (a, b) => cpuThreat(b.matchedIndices ?? []) - cpuThreat(a.matchedIndices ?? [])
-    );
-  }, [opponents]);
-
   // ── Primary board ────────────────────────────────────────────────────────
   const primaryBoard = playerBoards[0];
   const primaryMatched = primaryBoard?.matchedIndices ?? [];
   const primaryBoardNums = primaryBoard?.boardNums ?? Array(16).fill(0);
   const priorityLine = calcPriorityLine(primaryMatched);
-
-  // ── Circular table seats configuration ───────────────────────────────────
-  const seats = useMemo(() => {
-    const totalSeats = opponents.length + 1;
-    const playerSeatIdx = Math.floor(totalSeats / 2);
-    const seatList: any[] = [];
-    let opponentPointer = 0;
-
-    for (let i = 0; i < totalSeats; i++) {
-      if (i === playerSeatIdx) {
-        seatList.push({
-          index: i,
-          axoName: axoName || "Tú",
-          nature: "hyperactive",
-          isPlayer: true,
-          isNPC: false,
-          isHot: primaryMatched.length >= 14,
-          content: (
-            <LoteriaBoard
-              boardCards={primaryBoardNums}
-              matchedIndices={primaryMatched}
-              depth="front"
-              size="xs"
-              variant="player"
-              winPatterns={winPatterns}
-            />
-          ),
-        });
-      } else {
-        const opp = opponents[opponentPointer++];
-        if (opp) {
-          seatList.push({
-            index: i,
-            axoName: opp.axo_name || "CPU",
-            isPlayer: false,
-            isNPC: opp.kind === "bot",
-            isHot: opp.matchedIndices.length >= 14,
-            content: (
-              <LoteriaBoard
-                boardCards={opp.boardNums && opp.boardNums.length > 0 ? opp.boardNums : Array(16).fill(0)}
-                matchedIndices={opp.matchedIndices}
-                depth="mid"
-                size="xs"
-                variant="cpu"
-                winPatterns={winPatterns}
-                isWinner={opp.isWinner}
-              />
-            ),
-          });
-        }
-      }
-    }
-    return seatList;
-  }, [opponents, axoName, primaryBoardNums, primaryMatched, winPatterns]);
 
   // ── Card history entries for result screen ────────────────────────────────
   const cardHistoryEntries: CardHistoryEntry[] = useMemo(() => {
@@ -321,7 +261,6 @@ export default function GameScreen(props: GameScreenProps) {
     const missedSet = new Set(
       (result?.player_missed_cards ?? []).map((m: string) => m.toLowerCase())
     );
-    const matchedIndicesSet = new Set(playerMatchedResult ?? primaryMatched);
     const playerBoardNumSet = new Set(primaryBoardNums.filter((n) => n > 0));
 
     return calledCardsHistory.map((cardName, i) => {
@@ -783,14 +722,18 @@ export default function GameScreen(props: GameScreenProps) {
   }
 
   // ── Playing (mode = cpu | auto | manual) ─────────────────────────────────
+  // F5: oponentes se renderizan en 3D (CenoteScene3D.setTable/setMarks/reactAt).
+  // En tier ligera se muestra una franja DOM mínima (nombre · n/16).
   return (
     <TensionEffects level={tensionLevel} disableHeartbeat={mode === "auto"}>
-      <div className="relative w-full h-full min-h-[92vh] flex flex-col lg:flex-row lg:gap-3">
-
-        {/* ── Main game column ── */}
-        <div className="flex flex-col flex-1 justify-between gap-1">
-
-        {/* 0. GritonBanner — carta actual encima del cenote */}
+      <div
+        className="relative w-full flex flex-col gap-1.5"
+        onPointerDown={handleSpeedHoldStart}
+        onPointerUp={handleSpeedHoldEnd}
+        onPointerLeave={handleSpeedHoldEnd}
+        onPointerCancel={handleSpeedHoldEnd}
+      >
+        {/* 0. GritonBanner */}
         <GritonBanner
           card={currentCard}
           totalCards={totalCards}
@@ -798,196 +741,178 @@ export default function GameScreen(props: GameScreenProps) {
           showTimer={mode === "manual"}
         />
 
-        {/* 1. Immersive CenoteRoom at the top half */}
-        <div className="w-full relative flex-1 min-h-[300px] sm:min-h-[380px] rounded-3xl overflow-hidden shadow-2xl border border-indigo-500/20">
-          <CenoteRoom
-            playerCount={opponents.length + 1}
-            tensionLevel={tensionLevel}
-            mode={mode === "manual" ? "manual" : "auto"}
-            seats={seats}
-            tableDiameter={320}
-            currentCard={currentCard}
-            allCards={allCards}
-          >
-            {/* Minimal overlays inside the room */}
-            <div className="absolute top-4 left-4 right-4 flex justify-between items-start pointer-events-none z-30">
-              
-              {/* Back / Exit Button */}
-              {onChangeAll && (
-                <button
-                  onClick={onChangeAll}
-                  className="pointer-events-auto p-2 bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center"
-                  title="Salir de la partida"
-                >
-                  <ArrowLeft size={16} />
-                </button>
-              )}
-
-              {/* Escrow info / Stats */}
-              <div className="flex flex-col gap-1.5 items-end">
-                {paidEntriesEnabled && mode === "auto" && escrowBalance != null && (
-                  <div className="bg-slate-950/80 border border-purple-500/35 rounded-xl px-3 py-1.5 shadow-lg flex flex-col items-end">
-                    <p className="text-[7px] text-purple-400 uppercase tracking-widest font-black">En custodia</p>
-                    <p className="text-xs font-black text-purple-200">{escrowBalance.toFixed(1)} FRJ</p>
-                  </div>
-                )}
-                {mode === "manual" && (
-                  <div className="bg-slate-950/80 border border-pink-500/35 rounded-xl px-3 py-1.5 shadow-lg">
-                    <p className="text-[7px] text-pink-400 uppercase tracking-widest font-black">Jugadores</p>
-                    <p className="text-xs font-black text-pink-200">{opponents.length + 1}</p>
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Speed hold badge */}
-            {mode === "cpu" && holding && (
-              <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
-                <span className="inline-flex items-center gap-1 bg-amber-500/90 text-white font-black text-[10px] px-3 py-1 rounded-full shadow-lg animate-pulse">
-                  ⚡ x2
-                </span>
-              </div>
-            )}
-          </CenoteRoom>
-        </div>
-
-        {/* 2. Chat Feed Floating (if present) */}
-        {onSendChat && onToggleChat && (
-          <div className="z-40">
-            <ChatFeed
-              messages={chatMessages ?? []}
-              send={onSendChat ?? null}
-              phase={phase}
-              playMode={mode === "manual" ? "manual" : "auto"}
-              collapsed={chatCollapsed ?? true}
-              onToggleCollapse={onToggleChat}
-            />
+        {/* F5: franja DOM de oponentes para tier ligera (sin canvas 3D) */}
+        {opponents.length > 0 && (
+          <div className="flex flex-wrap gap-x-3 gap-y-1 px-1">
+            {opponents.slice(0, 6).map((opp, i) => (
+              <span key={opp.axolotito_id ?? i} className="text-[10px] text-slate-400 font-black">
+                {opp.kind === "bot" ? "🤖" : "👤"}{" "}
+                {(opp.axo_name ?? "CPU").slice(0, 8)} · {opp.matchedIndices.length}/16
+              </span>
+            ))}
           </div>
         )}
 
-        {/* 3. Player controls and Board at the bottom half */}
-        <div
-          className="w-full flex flex-col items-center justify-center p-3 sm:p-5 mt-3 bg-slate-950/80 backdrop-blur-md border-t border-indigo-500/20 rounded-t-[2rem] gap-2.5 z-30"
-          onPointerDown={handleSpeedHoldStart}
-          onPointerUp={handleSpeedHoldEnd}
-          onPointerLeave={handleSpeedHoldEnd}
-          onPointerCancel={handleSpeedHoldEnd}
-        >
-          {/* Active Win Patterns Row */}
-          {winPatterns.length > 0 && (
-            <div className="flex items-center justify-center gap-1.5 flex-wrap">
-              <span className="text-[8px] font-black uppercase tracking-widest text-slate-500">Patrones:</span>
-              {winPatterns.map(p => {
-                const meta = PATTERN_META[p];
-                if (!meta) return null;
-                return (
-                  <span
-                    key={p}
-                    className="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-violet-950/40 border border-violet-500/25 text-[8px] font-black text-violet-300"
-                  >
-                    {meta.icon} {meta.label}
-                  </span>
-                );
-              })}
-            </div>
-          )}
+        {/* 1. Tabla principal del jugador — tamaño lg (≥44 px por celda) */}
+        <div className="flex justify-center w-full px-1">
+          <LoteriaBoard
+            boardCards={primaryBoardNums}
+            matchedIndices={primaryMatched}
+            missedIndices={[]}
+            dimmedIndices={mode === "manual" ? salinityFogCells : []}
+            priorityLine={priorityLine}
+            patternHintCells={patternHintCells}
+            depth="front"
+            size="lg"
+            variant="player"
+            label={axoName}
+            winPatterns={winPatterns}
+          />
+        </div>
 
-          {/* Board Grid */}
-          <div className="flex justify-center w-full">
-            <BoardCardGrid
-              boardNums={primaryBoardNums}
-              cardSize={mode === "manual" ? 64 : 72} // Compact sizes for mobile portrait viewports
-              matchedIndices={primaryMatched}
-              winLine={undefined}
-              priorityLine={priorityLine}
-              patternHintCells={patternHintCells}
-              isWinner={result?.resultado === "victoria"}
-              interactive={mode === "manual"}
-              highlightedCell={mode === "manual" ? highlightedCell : null}
-              salinityFogCells={mode === "manual" ? salinityFogCells : []}
-              onCellTap={(idx) => onCellTap?.(0, idx)}
-              variant="player"
-              label={axoName}
-              winPatterns={winPatterns}
-            />
+        {/* Patrones activos */}
+        {winPatterns.length > 0 && (
+          <div className="flex items-center justify-center gap-1.5 flex-wrap">
+            <span className="text-[8px] font-black uppercase tracking-widest text-slate-500">Patrones:</span>
+            {winPatterns.map(p => {
+              const meta = PATTERN_META[p];
+              if (!meta) return null;
+              return (
+                <span key={p} className="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-violet-950/40 border border-violet-500/25 text-[8px] font-black text-violet-300">
+                  {meta.icon} {meta.label}
+                </span>
+              );
+            })}
           </div>
+        )}
 
-          {/* Action Bar (Manual / Auto) */}
-          {mode === "manual" && showActionBar && (
-            <div className="flex items-center gap-2 w-full max-w-sm">
-              <button
-                onClick={onUseHint}
-                disabled={hintsRemaining <= 0}
-                className="flex-1 py-2.5 bg-slate-900 border border-indigo-500/30 hover:border-indigo-500/60 text-indigo-300 font-black text-[10px] uppercase tracking-widest rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1"
-              >
-                💡 Pista {hintsRemaining > 0 ? `(${hintsRemaining})` : ""}
-              </button>
-              <button
-                onClick={onShoutLoteria}
-                className="flex-1 py-3 bg-gradient-to-r from-amber-600 to-[var(--brand-hot)] hover:from-amber-500 hover:to-pink-500 text-white font-black text-xs uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 animate-pulse"
-              >
-                📣 ¡LOTERÍA!
-              </button>
-            </div>
-          )}
-
-          {mode === "auto" && onRecall && (
-            <div className="w-full max-w-sm">
-              <button
-                onClick={onRecall}
-                className="w-full py-2.5 bg-slate-900 hover:bg-red-950/20 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-300 font-black text-[10px] uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-1.5"
-              >
-                📣 Llamar de Regreso
-              </button>
-            </div>
-          )}
-
-          {mode === "cpu" && (
-            <p className="text-[8px] text-slate-500 font-bold tracking-wider select-none animate-pulse">
-              {holding ? "⚡ Acelerando simulación..." : "Mantén presionado o presiona Espacio para acelerar"}
-            </p>
-          )}
-
-          {/* Mazo button — always visible in playing phase */}
-          <div className="flex justify-center">
+        {/* 2. Action Bar — manual */}
+        {mode === "manual" && showActionBar && (
+          <div className="flex items-center gap-2 w-full max-w-sm mx-auto">
             <button
-              onClick={() => setShowDeck((d) => !d)}
-              aria-label="Ver mazo completo de 54 cartas"
-              className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest border rounded-xl transition-all ${
-                showDeck
-                  ? "text-amber-300 bg-amber-950/40 border-amber-500/40 shadow-[0_0_8px_rgba(245,158,11,0.2)]"
-                  : "text-indigo-300 bg-indigo-950/40 border-indigo-500/20 hover:border-indigo-500/50"
-              }`}
+              onClick={onUseHint}
+              disabled={hintsRemaining <= 0}
+              className="flex-1 min-h-[44px] bg-slate-900 border border-indigo-500/30 hover:border-indigo-500/60 text-indigo-300 font-black text-[10px] uppercase tracking-widest rounded-xl transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1"
             >
-              🂠 Mazo ({deckEntries.length}/54)
+              💡 Pista {hintsRemaining > 0 ? `(${hintsRemaining})` : ""}
+            </button>
+            <button
+              onClick={onShoutLoteria}
+              className="flex-1 min-h-[44px] py-3 bg-gradient-to-r from-amber-600 to-[var(--brand-hot)] hover:from-amber-500 hover:to-pink-500 text-white font-black text-xs uppercase tracking-widest rounded-xl transition-all shadow-md active:scale-95 animate-pulse"
+            >
+              📣 ¡LOTERÍA!
             </button>
           </div>
+        )}
 
-        </div>{/* end controls */}
-        </div>{/* end main column */}
+        {/* Reacciones rápidas (multi/manual con chat) */}
+        {onSendChat && (mode === "auto" || mode === "manual") && (
+          <div className="flex items-center justify-center gap-2">
+            {["👍", "🔥", "😱", "💀", "🎉"].map((emoji) => (
+              <button
+                key={emoji}
+                onClick={() => onSendChat({ action: "chat_message", data: { text: emoji, is_reaction: true, sticker_id: null, megaphone: false } })}
+                className="w-11 h-11 rounded-full bg-slate-800/80 border border-slate-600/50 text-xl flex items-center justify-center hover:scale-110 active:scale-90 transition-all"
+                aria-label={`Reacción ${emoji}`}
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+        )}
 
-        {/* ── Deck Sidebar (lg+ only) ── */}
-        {showDeck && (
-          <div className="hidden lg:flex flex-col w-64 xl:w-72 shrink-0 bg-slate-950/80 border border-indigo-500/20 rounded-3xl overflow-hidden">
+        {/* Auto: recall */}
+        {mode === "auto" && onRecall && (
+          <div className="w-full max-w-sm mx-auto">
+            <button
+              onClick={onRecall}
+              className="w-full min-h-[44px] py-2.5 bg-slate-900 hover:bg-red-950/20 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-300 font-black text-[10px] uppercase tracking-widest rounded-xl transition-all flex items-center justify-center gap-1.5"
+            >
+              📣 Llamar de Regreso
+            </button>
+          </div>
+        )}
+
+        {/* CPU: stats / escrow */}
+        {paidEntriesEnabled && mode === "auto" && escrowBalance != null && (
+          <div className="flex justify-center">
+            <div className="bg-slate-950/80 border border-purple-500/35 rounded-xl px-3 py-1.5 flex flex-col items-center">
+              <p className="text-[7px] text-purple-400 uppercase tracking-widest font-black">En custodia</p>
+              <p className="text-xs font-black text-purple-200">{escrowBalance.toFixed(1)} FRJ</p>
+            </div>
+          </div>
+        )}
+
+        {mode === "cpu" && (
+          <p className="text-center text-[8px] text-slate-500 font-bold tracking-wider select-none animate-pulse">
+            {holding ? "⚡ Acelerando simulación..." : "Mantén presionado o Espacio para acelerar"}
+          </p>
+        )}
+
+        {/* Salir */}
+        {onChangeAll && (
+          <div className="flex justify-start">
+            <button
+              onClick={onChangeAll}
+              className="p-2 bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-400 hover:text-white rounded-xl transition-all shadow-lg active:scale-95 flex items-center justify-center"
+              title="Salir de la partida"
+            >
+              <ArrowLeft size={16} />
+            </button>
+          </div>
+        )}
+
+        {/* Speed badge overlay */}
+        {mode === "cpu" && holding && (
+          <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none">
+            <span className="inline-flex items-center gap-1 bg-amber-500/90 text-white font-black text-[10px] px-3 py-1 rounded-full shadow-lg animate-pulse">
+              ⚡ x2
+            </span>
+          </div>
+        )}
+
+        {/* 3. Chat Feed colapsable (multi/manual) */}
+        {onSendChat && onToggleChat && (
+          <ChatFeed
+            messages={chatMessages ?? []}
+            send={onSendChat ?? null}
+            phase={phase}
+            playMode={mode === "manual" ? "manual" : "auto"}
+            collapsed={chatCollapsed ?? true}
+            onToggleCollapse={onToggleChat}
+          />
+        )}
+
+        {/* 4. Mazo compacto */}
+        <div className="flex justify-center">
+          <button
+            onClick={() => setShowDeck((d) => !d)}
+            aria-label="Ver mazo completo de 54 cartas"
+            className={`flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-black uppercase tracking-widest border rounded-xl transition-all ${
+              showDeck
+                ? "text-amber-300 bg-amber-950/40 border-amber-500/40"
+                : "text-indigo-300 bg-indigo-950/40 border-indigo-500/20 hover:border-indigo-500/50"
+            }`}
+          >
+            🂠 Mazo ({deckEntries.length}/54)
+          </button>
+        </div>
+
+        {/* Mazo sidebar lg */}
+        {showDeck && isLg && (
+          <div className="fixed right-4 top-16 bottom-20 w-64 bg-slate-950/90 border border-indigo-500/20 rounded-3xl overflow-hidden flex flex-col z-40">
             <div className="px-4 pt-4 pb-2 flex items-center justify-between shrink-0">
               <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Mazo 54 Cartas</span>
-              <button
-                onClick={() => setShowDeck(false)}
-                aria-label="Cerrar panel mazo"
-                className="text-slate-500 hover:text-white text-lg leading-none p-1 transition-colors"
-              >
-                ×
-              </button>
+              <button onClick={() => setShowDeck(false)} aria-label="Cerrar mazo" className="text-slate-500 hover:text-white text-lg p-1 transition-colors">×</button>
             </div>
             <div className="flex-1 overflow-y-auto scrollbar-hide">
               <DeckBoard entries={deckEntries} currentNumber={currentCardNumber} allCards={allCards} />
             </div>
           </div>
         )}
+      </div>
 
-      </div>{/* end flex row */}
-
-      {/* ── BottomSheet (mobile only) ── */}
+      {/* Mazo bottom sheet móvil */}
       {!isLg && (
         <BottomSheet open={showDeck} onClose={() => setShowDeck(false)} title="Mazo — 54 Cartas">
           <DeckBoard entries={deckEntries} currentNumber={currentCardNumber} allCards={allCards} />

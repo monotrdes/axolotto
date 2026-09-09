@@ -265,7 +265,7 @@ interface LoteriaBoardProps {
   depth: 'front' | 'mid' | 'back';
   label?: string;
   variant?: 'player' | 'cpu'; // team color: emerald (player) or rose (cpu)
-  size?: 'xs' | 'sm' | 'md';  // xs=10px thumbnail, sm=w-5 side panel, md=w-7 default
+  size?: 'xs' | 'sm' | 'md' | 'lg';  // xs=10px thumbnail, sm=w-5 side panel, md=w-7 default, lg=full-width 4×4 ≥44px
   winPatterns?: string[];     // Active game patterns for calculating Match Point
 }
 
@@ -282,7 +282,7 @@ export default function LoteriaBoard({
   depth,
   label,
   variant = 'player',
-  size    = 'md',
+  size    = 'md' as 'xs' | 'sm' | 'md' | 'lg',
   winPatterns = ["line", "cuadrito"],
 }: LoteriaBoardProps) {
   const isCpu = variant === 'cpu';
@@ -309,9 +309,11 @@ export default function LoteriaBoard({
     ? 'w-2.5 h-2.5 text-[5px]'
     : size === 'sm'
       ? 'w-5 h-5 text-[11px]'
-      : 'w-7 h-7 sm:w-8 sm:h-8 text-[14px] sm:text-[16px]';
+      : size === 'lg'
+        ? 'w-[min(20vw,88px)] h-[min(20vw,88px)] aspect-square text-[20px]'
+        : 'w-7 h-7 sm:w-8 sm:h-8 text-[14px] sm:text-[16px]';
 
-  const gridGap = size === 'xs' ? 'gap-0.5' : 'gap-1';
+  const gridGap = size === 'xs' ? 'gap-0.5' : size === 'lg' ? 'gap-1.5' : 'gap-1';
 
   // Set grid background style including Moonlight Glow on Match Point
   const gridBgClass = isWinner
