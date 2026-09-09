@@ -34,7 +34,16 @@ export type HotspotAction =
   | { kind: "podium" }
   | { kind: "gashapon" }
   | { kind: "salas" }
-  | { kind: "bubble-close" };
+  | { kind: "bubble-close" }
+  // F3: Mochila diegética
+  | { kind: "album" }
+  | { kind: "album-page"; page: number }
+  | { kind: "card"; cardId: number; inventoryId?: number }
+  | { kind: "board"; boardId: number }
+  | { kind: "board-new" }
+  | { kind: "slot-unlock" }
+  | { kind: "pack"; itemId: number }
+  | { kind: "staking" };
 
 /** Asigna la acción tipada al userData del objeto 3D. */
 export function mark(obj: THREE.Object3D, action: HotspotAction): void {

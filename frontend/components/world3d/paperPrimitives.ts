@@ -313,3 +313,48 @@ export function plant(
 }
 
 export { rand };
+
+/**
+ * F3 — Textura CanvasTexture para una tablita 4×4 (tablero de lotería).
+ * Dibuja los emojis de las 16 cartas en una cuadrícula 4×4 + el nombre de la tabla.
+ * Siguiendo el patrón de textTexture().
+ */
+export function boardTexture(nums: number[], name: string): THREE.CanvasTexture {
+  // Importación dinámica de LOTERIA_EMOJI — disponible siempre en browser
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { LOTERIA_EMOJI } = require("@/components/ui/LoteriaCard") as {
+    LOTERIA_EMOJI: Record<number, string>;
+  };
+  const W = 256;
+  const H = 288;
+  const c = document.createElement("canvas");
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext("2d")!;
+  // Fondo papel crema
+  ctx.fillStyle = "#f5ede0";
+  ctx.fillRect(0, 0, W, H);
+  // Borde madera
+  ctx.strokeStyle = "#9c6b3f";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(3, 3, W - 6, H - 6);
+  // Emojis 4×4
+  const cellW = W / 4;
+  const cellH = (H - 28) / 4;
+  for (let i = 0; i < Math.min(nums.length, 16); i++) {
+    const col = i % 4;
+    const row = Math.floor(i / 4);
+    const emoji = LOTERIA_EMOJI[nums[i]] ?? "🃏";
+    ctx.font = "28px sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(emoji, col * cellW + cellW / 2, row * cellH + cellH / 2 + 2);
+  }
+  // Nombre abajo
+  ctx.fillStyle = "#5c3a1a";
+  ctx.font = "bold 13px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(name.slice(0, 20), W / 2, H - 14);
+  return new THREE.CanvasTexture(c);
+}

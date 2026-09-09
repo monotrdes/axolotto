@@ -1,5 +1,3 @@
-import type { MochilaTab } from "@/types/inventory";
-
 /**
  * Estado de UI del mundo continuo (plan mundo-continuo §2.1).
  * Reemplaza tabActiva × panelVisible × los booleanos de modal de page.tsx.
@@ -17,12 +15,11 @@ export type Focus =
 /** F0–F5: paneles HTML viejos que aún viven dentro de un sheet. Se borran fase a fase.
  * F2: "tienda" eliminado — la tienda es diegética en el Tianguis 3D. */
 export type LegacyTab =
-  | "jugar" | "mochila" | "santuario" | "rankings" | "amigos" | "gashapon" | "gana";
+  | "jugar" | "santuario" | "rankings" | "amigos" | "gashapon" | "gana";
 
 export interface LegacyPayload {
   storeSection?: "official" | "reciclon" | "market";
   storeDrawer?: "sobres" | "webitos";
-  mochilaTab?: MochilaTab;
   slot?: { type: "egg" | "axo" | "empty"; id?: number | string } | null;
   visitFriendId?: string | null;
 }

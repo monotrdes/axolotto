@@ -58,6 +58,13 @@ export class ThreeWorldEngine {
   /** Invocados al final de cada tick (después de render). */
   onAfterRender: Set<() => void> = new Set();
 
+  // F3: handler de arrastre activo (álbum swipe).
+  private dragHandler: { move(dxPx: number): void; end(vxPx: number): void } | null = null;
+  private dragStartX: number | null = null;
+  private dragLastX: number | null = null;
+  private dragLastT: number | null = null;
+  private dragVx = 0;
+
   private host!: HTMLElement;
   private current: World3DScene | null = null;
   private clock = new THREE.Clock();
@@ -130,10 +137,34 @@ export class ThreeWorldEngine {
   };
   private onPointerDown = (e: PointerEvent) => {
     this.downPos = { x: e.clientX, y: e.clientY };
+    if (this.dragHandler) {
+      this.dragStartX = e.clientX;
+      this.dragLastX = e.clientX;
+      this.dragLastT = performance.now();
+      this.dragVx = 0;
+    }
+  };
+  private onPointerMoveForDrag = (e: PointerEvent) => {
+    if (!this.dragHandler || this.dragStartX === null || !(e.buttons & 1)) return;
+    const now = performance.now();
+    const dt = Math.max(1, now - (this.dragLastT ?? now));
+    this.dragVx = (e.clientX - (this.dragLastX ?? e.clientX)) / dt * 16;
+    this.dragLastX = e.clientX;
+    this.dragLastT = now;
+    const dx = e.clientX - this.dragStartX;
+    this.dragHandler.move(dx);
   };
   private onPointerUp = (e: PointerEvent) => {
     if (!this.downPos || !this.current) return;
     const moved = Math.hypot(e.clientX - this.downPos.x, e.clientY - this.downPos.y);
+    // Arrastre activo: delegar al dragHandler, no disparar tap
+    if (this.dragHandler && this.dragStartX !== null && moved > 8) {
+      this.dragHandler.end(this.dragVx);
+      this.dragStartX = null;
+      this.downPos = null;
+      return;
+    }
+    this.dragStartX = null;
     this.downPos = null;
     if (moved > 12) return; // fue un arrastre, no un tap
     const rect = this.renderer.domElement.getBoundingClientRect();
@@ -345,6 +376,7 @@ export class ThreeWorldEngine {
 
     document.addEventListener("visibilitychange", this.onVisibility);
     window.addEventListener("pointermove", this.onPointerMove);
+    window.addEventListener("pointermove", this.onPointerMoveForDrag);
     this.renderer.domElement.addEventListener("pointerdown", this.onPointerDown);
     this.renderer.domElement.addEventListener("pointerup", this.onPointerUp);
 
@@ -414,6 +446,16 @@ export class ThreeWorldEngine {
    */
   lockCamera(locked: boolean): void {
     this.cameraLocked = locked;
+  }
+
+  /**
+   * F3 — Instala un handler de arrastre horizontal (álbum swipe).
+   * Mientras hay handler activo, pointermove con botón presionado llama move(dx)
+   * y pointerup con desplazamiento >8px llama end(vx) en lugar de disparar hotspot.
+   */
+  setDragHandler(h: { move(dxPx: number): void; end(vxPx: number): void } | null): void {
+    this.dragHandler = h;
+    this.dragStartX = null;
   }
 
   /** Unidades de mundo por pixel CSS (útil para calcular radios mínimos en UI 3D). */
@@ -521,6 +563,7 @@ export class ThreeWorldEngine {
     this.stop();
     document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener("pointermove", this.onPointerMove);
+    window.removeEventListener("pointermove", this.onPointerMoveForDrag);
     this.renderer.domElement.removeEventListener("pointerdown", this.onPointerDown);
     this.renderer.domElement.removeEventListener("pointerup", this.onPointerUp);
     this.resizeObserver?.disconnect();

@@ -8,7 +8,6 @@ import { routeLegacyTab } from "@/components/play/hotspotRouter";
 import MpCheckoutSheet from "@/components/play/MpCheckoutSheet";
 // Store.tsx eliminado en F2 — la tienda es ahora diegética en el Tianguis 3D
 import EarnHub from "@/components/EarnHub";
-import Inventory from "@/components/Inventory";
 import Santuario from "@/components/Santuario";
 import PlayMode from "@/components/PlayMode";
 import Rankings from "@/components/Rankings";
@@ -18,6 +17,11 @@ import VipModal, { type VipNotification } from "@/components/VipModal";
 import SettingsModal from "@/components/SettingsModal";
 import HostingSetupModal from "@/components/HostingSetupModal";
 import { DecorSlotPanel } from "@/components/world/hud/DecorSlotPanel";
+import dynamic from "next/dynamic";
+
+const BoardEditor = dynamic(() => import("@/components/BoardEditor"), { ssr: false });
+const ShippingForm = dynamic(() => import("@/components/collection/ShippingForm"), { ssr: false });
+const TextSheet = dynamic(() => import("@/components/play/TextSheet"), { ssr: false });
 
 export interface SheetHostExtras {
   onGameSessionChange: (active: boolean) => void;
@@ -96,10 +100,6 @@ export default function SheetHost({ extras }: { extras: SheetHostExtras }) {
                 earningsQueue={extras.earningsQueue} onEarningsSeen={extras.onEarningsSeen}
                 onGameSessionChange={extras.onGameSessionChange} />
             )}
-            {sheet.tab === "mochila" && (
-              <Inventory userId={userId} token={token} cambiarTab={navigate}
-                initialTab={p.mochilaTab ?? "cartas"} recargarSaldos={refreshBalances} />
-            )}
             {sheet.tab === "santuario" && (
               <Santuario userId={userId} token={token} cambiarTab={navigate} vipTier={balances?.vip_tier}
                 initialSelectedSlotId={p.slot ?? null} onClearSelectedSlot={() => {}} />
@@ -118,11 +118,62 @@ export default function SheetHost({ extras }: { extras: SheetHostExtras }) {
         </LegacyPanel>
       );
     }
-    // Sheets de fases posteriores (F3/F4): aún sin consumidor.
+    // F3: Envío físico (BurnCeremony paso 3)
     case "burn-shipping":
+      return (
+        <div className="fixed inset-x-0 bottom-0 z-[var(--z-sheet)] animate-slide-up">
+          <div className="bg-[#0f0f23] border-t border-white/10 rounded-t-2xl shadow-2xl p-5 max-w-lg mx-auto max-h-[85vh] overflow-y-auto">
+            <div className="flex items-center justify-between mb-4">
+              <p className="font-black text-white text-sm uppercase tracking-wider">Datos de Envío</p>
+              <button
+                onClick={close}
+                aria-label="Cerrar"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-slate-400 hover:text-white"
+              >
+                ✕
+              </button>
+            </div>
+            <ShippingForm
+              claimId={sheet.claimId}
+              token={token}
+              onDone={close}
+            />
+          </div>
+        </div>
+      );
+
+    // F3: Editor de tablita (BoardEditor en fullscreen)
     case "board-editor":
-    case "budget":
+      return (
+        <div className="fixed inset-0 z-[var(--z-sheet)] bg-[#060610] overflow-y-auto overscroll-contain">
+          <BoardEditor
+            userId={userId}
+            token={token}
+            boardToEdit={sheet.boardId ? { id: sheet.boardId } : undefined}
+            onClose={close}
+            onSaved={() => {
+              // Refetch inventario (extras.onInventoryChanged no existe aún — próxima fase)
+              close();
+            }}
+            cambiarTab={(tab: string) => navigate(tab)}
+          />
+        </div>
+      );
+
+    // F3: Input de texto simple
     case "text":
+      return (
+        <TextSheet
+          title={sheet.title}
+          placeholder={sheet.placeholder}
+          initial={sheet.initial}
+          inputMode={sheet.inputMode}
+          onSubmit={sheet.onSubmit}
+          onClose={close}
+        />
+      );
+
+    case "budget":
       return null;
   }
 }

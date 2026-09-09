@@ -26,6 +26,8 @@ export interface RouterCtx {
   refreshBalances: () => Promise<void>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   startUnboxing: (cards: any[], pack: any, tx: string) => void;
+  /** F3: refetch del inventario del petate y push al motor. */
+  refreshInventory?: () => Promise<void>;
 }
 
 /**
@@ -44,6 +46,8 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
 
   switch (action.kind) {
     case "empty":
+      // F3: si el álbum estaba abierto, cerrarlo
+      canvas?.closeAlbum?.();
       return;
 
     case "area":
@@ -80,12 +84,11 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
           // F2: reciclón diegético — burbujas por rareza (lanzado desde la escena vía onHotspot)
           // Si llega el stall directamente (sin datos de inventario), redirige al panel legacy como fallback
           canvas?.focus("forja");
-          legacy("mochila", { mochilaTab: "cartas" });
+          toast.info("Toca una carta repetida en tu álbum para reciclarla o fundirla 🃏");
           return;
         case "forja-yunque":
-          // F2: forja yunque — abrir panel legacy de cartas como fallback
           canvas?.focus("forja");
-          legacy("mochila", { mochilaTab: "cartas" });
+          toast.info("Toca una carta repetida en tu álbum para fundirla ⚒");
           return;
         case "p2p":
           canvas?.focus("p2p");
@@ -114,7 +117,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
       if (!ctx.shopEnabled) { toast.info("Recompensas aleatorias deshabilitadas."); return; }
 
       const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
-      if (!anchor) { legacy("mochila"); return; }
+      if (!anchor) return;
 
       worldCards.openConfirm(anchor, {
         title: item.name ?? "Sobre",
@@ -147,7 +150,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
                   onClick: async () => {
                     worldCards.close();
                     try {
-                      const opened = await storeService.openBooster(inventoryItemId, ctx.token);
+                      const opened = await storeService.openBooster(action.itemId, ctx.token);
                       ctx.startUnboxing(opened?.cards ?? [], item, opened?.tx_blockchain ?? "");
                     } catch {
                       toast.error("Error al abrir el sobre");
@@ -176,7 +179,7 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
       if (!ctx.shopEnabled) { toast.info("Tienda de artículos de precio fijo deshabilitada."); return; }
 
       const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
-      if (!anchor) { legacy("mochila"); return; }
+      if (!anchor) return;
       const nidoFull = item.nido_status === "lleno";
 
       worldCards.openConfirm(anchor, {
@@ -377,6 +380,325 @@ export function routeHotspot(action: HotspotAction, ctx: RouterCtx): void {
     case "bubble-close":
       return;
 
+    // ── F3: Mochila diegética ──────────────────────────────────────────────
+
+    case "album": {
+      canvas?.openAlbum?.();
+      return;
+    }
+
+    case "album-page": {
+      canvas?.setAlbumPage?.(action.page);
+      return;
+    }
+
+    case "card": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      const { cardId } = action;
+
+      // Trofeo: si el usuario tiene las 54 cartas distintas → canjear
+      worldCards.openInfo(anchor, {
+        title: `Carta #${cardId}`,
+        lines: [],
+        actions: [
+          {
+            label: "💰 Vender",
+            onClick: () => {
+              worldCards.close();
+              dispatch({
+                type: "OPEN_SHEET",
+                sheet: {
+                  kind: "text",
+                  title: "Precio en FRJ",
+                  placeholder: "Ej. 10",
+                  inputMode: "numeric",
+                  onSubmit: async (val: string) => {
+                    const price = parseInt(val, 10);
+                    if (!price || price <= 0) return;
+                    try {
+                      const invId = action.inventoryId ?? cardId;
+                      await axios.post(
+                        `${API_BASE}/market/inventory/list`,
+                        { inventory_id: invId, quantity: 1, price_gal: price },
+                        { headers: { Authorization: `Bearer ${ctx.token}` } },
+                      );
+                      await ctx.refreshInventory?.();
+                      await ctx.refreshBalances();
+                      toast.ok("Carta listada en el mercado");
+                    } catch {
+                      toast.error("Error al listar la carta");
+                    }
+                  },
+                },
+              });
+            },
+          },
+          {
+            label: "🔥 Fundir",
+            variant: "secondary" as const,
+            onClick: () => {
+              worldCards.close();
+              routeHotspot({ kind: "forge", op: "melt", cardId, isFirstEdition: false, label: `Carta #${cardId}` }, ctx);
+            },
+          },
+        ],
+      });
+      return;
+    }
+
+    case "board": {
+      const { boardId } = action;
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+
+      worldCards.openInfo(anchor, {
+        title: `Tablita #${boardId}`,
+        lines: [],
+        actions: [
+          {
+            label: "✏️ Renombrar",
+            onClick: () => {
+              worldCards.close();
+              dispatch({
+                type: "OPEN_SHEET",
+                sheet: {
+                  kind: "text",
+                  title: "Nuevo nombre",
+                  inputMode: "text",
+                  onSubmit: async (name: string) => {
+                    try {
+                      await axios.put(
+                        `${API_BASE}/board/${boardId}/edit`,
+                        { name },
+                        { headers: { Authorization: `Bearer ${ctx.token}` } },
+                      );
+                      await ctx.refreshInventory?.();
+                      toast.ok("Tabla renombrada");
+                    } catch {
+                      toast.error("Error al renombrar");
+                    }
+                  },
+                },
+              });
+            },
+          },
+          {
+            label: "🪙 Cobrar staking",
+            onClick: async () => {
+              worldCards.close();
+              try {
+                await axios.post(
+                  `${API_BASE}/board/${boardId}/claim-staking`,
+                  {},
+                  { headers: { Authorization: `Bearer ${ctx.token}` } },
+                );
+                await ctx.refreshInventory?.();
+                await ctx.refreshBalances();
+                toast.ok("Staking cobrado");
+              } catch {
+                toast.error("Error al cobrar staking");
+              }
+            },
+          },
+          {
+            label: "🏷️ Rentar",
+            variant: "secondary" as const,
+            onClick: () => {
+              worldCards.close();
+              dispatch({
+                type: "OPEN_SHEET",
+                sheet: {
+                  kind: "text",
+                  title: "Cuota de renta (FRJ)",
+                  placeholder: "Ej. 10",
+                  inputMode: "numeric",
+                  onSubmit: async (val: string) => {
+                    const fee = parseInt(val, 10);
+                    if (!fee || fee <= 0) return;
+                    try {
+                      await axios.post(
+                        `${API_BASE}/board/${boardId}/list-rent`,
+                        { rent_fee_gal: fee, rent_share_owner_pct: 70 },
+                        { headers: { Authorization: `Bearer ${ctx.token}` } },
+                      );
+                      await ctx.refreshInventory?.();
+                      toast.ok("Tabla listada para renta");
+                    } catch {
+                      toast.error("Error al listar para renta");
+                    }
+                  },
+                },
+              });
+            },
+          },
+          {
+            label: "🔥 Desarmar",
+            variant: "secondary" as const,
+            onClick: () => {
+              worldCards.close();
+              worldCards.openConfirm(anchor, {
+                title: "Desarmar tablita",
+                lines: ["1 AXF · devuelve 16 cartas, conserva 80 % XP"],
+                price: { amount: 1, currency: "axoficha" },
+                holdMs: 1500,
+                onConfirm: async () => {
+                  try {
+                    await axios.delete(
+                      `${API_BASE}/board/${boardId}`,
+                      { headers: { Authorization: `Bearer ${ctx.token}` } },
+                    );
+                    await ctx.refreshInventory?.();
+                    await ctx.refreshBalances();
+                    toast.ok("Tabla desarmada");
+                    worldCards.close();
+                  } catch {
+                    toast.error("Error al desarmar");
+                  }
+                },
+              });
+            },
+          },
+        ],
+      });
+      return;
+    }
+
+    case "board-new": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openInfo(anchor, {
+        title: "Nueva tablita",
+        lines: [],
+        actions: [
+          {
+            label: "🎲 Aleatoria (25 FRJ)",
+            onClick: () => {
+              worldCards.close();
+              dispatch({
+                type: "OPEN_SHEET",
+                sheet: {
+                  kind: "text",
+                  title: "Nombre de la tabla",
+                  placeholder: "Mi Tabla Aleatoria",
+                  inputMode: "text",
+                  onSubmit: (name: string) => {
+                    worldCards.openConfirm(anchor, {
+                      title: `Crear: ${name}`,
+                      lines: ["Genera 16 cartas aleatorias de tu colección"],
+                      price: { amount: 25, currency: "frijolito" },
+                      onConfirm: async () => {
+                        try {
+                          await axios.post(
+                            `${API_BASE}/board/create/random`,
+                            { name },
+                            { headers: { Authorization: `Bearer ${ctx.token}` } },
+                          );
+                          await ctx.refreshInventory?.();
+                          await ctx.refreshBalances();
+                          toast.ok("Tabla creada");
+                          worldCards.close();
+                        } catch {
+                          toast.error("Error al crear la tabla");
+                        }
+                      },
+                    });
+                  },
+                },
+              });
+            },
+          },
+          {
+            label: "✏️ Diseñar",
+            variant: "secondary" as const,
+            onClick: () => {
+              worldCards.close();
+              dispatch({ type: "OPEN_SHEET", sheet: { kind: "board-editor" } });
+            },
+          },
+        ],
+      });
+      return;
+    }
+
+    case "slot-unlock": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: "Desbloquear slot de tabla",
+        lines: ["Expande tu colección de tablitas"],
+        price: { amount: 0, currency: "frijolito" },
+        onConfirm: async () => {
+          try {
+            await axios.post(
+              `${API_BASE}/board/slots/unlock`,
+              {},
+              { headers: { Authorization: `Bearer ${ctx.token}` } },
+            );
+            await ctx.refreshInventory?.();
+            await ctx.refreshBalances();
+            toast.ok("Slot desbloqueado");
+            worldCards.close();
+          } catch {
+            toast.error("Error al desbloquear slot");
+          }
+        },
+      });
+      return;
+    }
+
+    case "pack": {
+      const { itemId } = action;
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openConfirm(anchor, {
+        title: "Abrir sobre",
+        lines: ["¡Obtén tus cartas!"],
+        price: { amount: 0, currency: "frijolito" },
+        onConfirm: async () => {
+          try {
+            const opened = await storeService.openBooster(itemId, ctx.token);
+            await ctx.refreshInventory?.();
+            ctx.startUnboxing(opened?.cards ?? [], opened?.pack ?? {}, opened?.tx_blockchain ?? "");
+            worldCards.close();
+          } catch {
+            toast.error("Error al abrir el sobre");
+          }
+        },
+      });
+      return;
+    }
+
+    case "staking": {
+      const anchor = canvas?.lastHit?.() ?? canvas?.engine?.()?.camera.position.clone();
+      if (!anchor) return;
+      worldCards.openInfo(anchor, {
+        title: "Staking acumulado",
+        lines: ["FRJ generados por tus tablitas en juego"],
+        actions: [
+          {
+            label: "🪙 Cobrar todo",
+            onClick: async () => {
+              worldCards.close();
+              try {
+                await axios.post(
+                  `${API_BASE}/board/claim-staking/all`,
+                  {},
+                  { headers: { Authorization: `Bearer ${ctx.token}` } },
+                );
+                await ctx.refreshInventory?.();
+                await ctx.refreshBalances();
+                toast.ok("Staking cobrado");
+              } catch {
+                toast.error("Error al cobrar staking");
+              }
+            },
+          },
+        ],
+      });
+      return;
+    }
+
     default: {
       const _exhaustive: never = action;
       void _exhaustive;
@@ -389,9 +711,10 @@ export function routeLegacyTab(tab: string, dispatch: Dispatch<WorldAction>): vo
   const open = (t: LegacyTab, payload?: LegacyPayload) =>
     dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab: t, payload } });
   switch (tab) {
-    case "inventario": case "mochila": open("mochila"); return;
-    case "cartas": open("mochila", { mochilaTab: "cartas" }); return;
-    case "tablas": open("mochila", { mochilaTab: "tablas" }); return;
+    // F3: mochila/cartas/tablas/inventario → petate diegético en el Santuario
+    case "inventario": case "mochila": case "cartas": case "tablas":
+      dispatch({ type: "FOCUS", focus: { kind: "spot", area: "santuario", id: "mochila" } });
+      return;
     case "criadero": case "axolotitos": case "santuario": open("santuario"); return;
     case "banco": dispatch({ type: "OPEN_SHEET", sheet: { kind: "mp-checkout" } }); return;
     // tienda redirige ahora al tianguis 3D

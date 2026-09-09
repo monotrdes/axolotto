@@ -31,6 +31,11 @@ export interface GameCanvasHandle {
   engine(): ThreeWorldEngine | null;
   /** Último objeto 3D tocado — para anclar WorldCards al objeto real. */
   lastHit(): THREE.Object3D | null;
+  /** F3: actualiza el petate diegético con el inventario del jugador. */
+  setInventory?(inv: import("@/components/world3d/MochilaScene3D").MochilaInventory): void;
+  openAlbum?(page?: number): void;
+  closeAlbum?(): void;
+  setAlbumPage?(page: number): void;
 }
 
 interface GameCanvasProps {
@@ -127,6 +132,18 @@ const GameCanvas = forwardRef<GameCanvasHandle, GameCanvasProps>(function GameCa
     },
     lastHit() {
       return engine3dRef.current?.lastHit ?? null;
+    },
+    setInventory(inv) {
+      scene3dRef.current?.setInventory?.(inv);
+    },
+    openAlbum(page) {
+      scene3dRef.current?.openAlbum?.(page);
+    },
+    closeAlbum() {
+      scene3dRef.current?.closeAlbum?.();
+    },
+    setAlbumPage(page) {
+      scene3dRef.current?.setAlbumPage?.(page);
     },
   }));
 

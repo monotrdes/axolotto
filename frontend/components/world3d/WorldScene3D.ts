@@ -5,6 +5,7 @@ import type { AmigoData } from "@/services/mapBackendAxolotito";
 import type { CaveStatusData, DecoracionesData } from "@/types/santuario";
 import { mark } from "./hotspots";
 import type { AreaId } from "@/state/worldState";
+import type { MochilaInventory } from "./MochilaScene3D";
 
 /** Offset X de cada área en el diorama continuo. */
 const AREA_OFFSET: Record<AreaId, number> = {
@@ -41,6 +42,12 @@ export interface WorldScene3DHandle extends World3DScene {
   toggleActionBubbles?(friendId: string): void;
   /** F2: pasa el motor al Santuario para que use engine.showBubbles en vez de geometría propia. */
   attachEngine?(engine: import("./ThreeWorldEngine").ThreeWorldEngine): void;
+  /** F3: actualiza el inventario del petate diegético. */
+  setInventory?(inv: MochilaInventory): void;
+  /** F3: abre/cierra el álbum en abanico. */
+  openAlbum?(page?: number): void;
+  closeAlbum?(): void;
+  setAlbumPage?(page: number): void;
 }
 
 /**
@@ -86,6 +93,9 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
     attachEngine?(engine: import("./ThreeWorldEngine").ThreeWorldEngine): void;
   }) | null = null;
 
+  let mochilaScene: import("./MochilaScene3D").MochilaScene3D | null = null;
+  let engineRef: import("./ThreeWorldEngine").ThreeWorldEngine | null = null;
+
   let tianguis: (World3DScene & {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
   setStoreItems(items: any[]): void;
@@ -109,6 +119,25 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
     for (const b of santuario!.billboards ?? []) billboards.push(b);
     copyFoci(santuario!.stallFocus, AREA_OFFSET.santuario, stallFocus);
     animations.push(...santuario!.animations);
+
+    // F3: Petate diegético en el Santuario
+    const { MochilaScene3D } = await import("./MochilaScene3D");
+    const tier = (deps.qualityTier ?? "media") as import("./qualityTier").QualityTier;
+    // engineRef puede no estar aún si attachEngine no se llamó — se instancia con un stub
+    const eng = engineRef ?? ({} as import("./ThreeWorldEngine").ThreeWorldEngine);
+    mochilaScene = new MochilaScene3D(eng, tier);
+    // Añadir al grupo del santuario (ya desplazado por AREA_OFFSET.santuario en x)
+    santuario!.group.add(mochilaScene.group);
+    // Registrar hotspots del petate
+    hotspots.push(mochilaScene.group);
+    // Registrar animación
+    animations.push(mochilaScene.animate);
+    // stallFocus del petate (coords locales x=2.4 z=2.4 dentro del santuario)
+    stallFocus["mochila"] = {
+      x: AREA_OFFSET.santuario + 2.4,
+      z: 2.4,
+      zoom: 0.5,
+    };
 
     // Tianguis
     const { buildTianguisScene3D } = await import("./TianguisScene3D");
@@ -178,9 +207,25 @@ export async function buildWorldScene3D(deps: WorldSceneDeps = {}): Promise<Worl
       santuario?.toggleActionBubbles?.(friendId);
     },
     attachEngine(engine) {
+      engineRef = engine;
+      // Retroalimentar el motor a MochilaScene3D si ya fue creada
+      if (mochilaScene) (mochilaScene as unknown as { engine: typeof engine }).engine = engine;
       santuario?.attachEngine?.(engine);
     },
+    setInventory(inv) {
+      mochilaScene?.setInventory(inv);
+    },
+    openAlbum(page) {
+      mochilaScene?.openAlbum(page);
+    },
+    closeAlbum() {
+      mochilaScene?.closeAlbum();
+    },
+    setAlbumPage(page) {
+      mochilaScene?.setAlbumPage(page);
+    },
     dispose() {
+      mochilaScene?.dispose();
       piramide.dispose();
       santuario?.dispose();
       tianguis?.dispose();

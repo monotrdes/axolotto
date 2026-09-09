@@ -16,7 +16,7 @@ import type { AreaId, GameLock, WorldAction, WorldState } from "@/state/worldSta
 import { GameCanvas } from "@/components/world/GameCanvas";
 import type { GameCanvasHandle } from "@/components/world/GameCanvas";
 import type { AxolotitoData } from "@/types/axolotito";
-import { MochilaFloating } from "@/components/world/hud/MochilaFloating";
+import { useMochila } from "@/hooks/useMochila";
 import LunarFloating from "@/components/world/hud/LunarFloating";
 import WebitoIntroAnimation from "@/components/onboarding/WebitoIntroAnimation";
 import PostTutorialBranch from "@/components/onboarding/PostTutorialBranch";
@@ -156,6 +156,21 @@ function PlayShell() {
 
   const [decorNonce, setDecorNonce] = useState(0);
   const [, setAxolotitosData] = useState<AxolotitoData[]>([]);
+
+  // F3: Mochila diegética — datos del petate
+  const { refetch: refetchMochila } = useMochila(user?.id ?? "", accessToken);
+  const refreshInventory = useCallback(async () => {
+    const inv = await refetchMochila();
+    if (inv) gameCanvasRef.current?.setInventory?.(inv);
+  }, [refetchMochila]);
+
+  // Cargar inventario al enfocar el Santuario
+  useEffect(() => {
+    if (!canvasReady || !accessToken || !user?.id) return;
+    if (state.focus.area !== "santuario") return;
+    void refreshInventory();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [canvasReady, state.focus.area, accessToken, user?.id]);
 
   // Punto rojo del dock + fase lunar del cielo. Se refresca al cerrar un sheet
   // (cubre reclamar dentro del Gashapon → salir).
@@ -732,6 +747,7 @@ function PlayShell() {
               shopEnabled={fixedItemShopEnabled && randomRewardsEnabled}
               storeItemsRef={storeItemsRef}
               refreshBalances={session.refreshBalances}
+              refreshInventory={refreshInventory}
             />
           )}
 
@@ -771,18 +787,7 @@ function PlayShell() {
             }}
           />
 
-          {/* ponytail: FAB de mochila hasta F3 (petate diegético) */}
-          <MochilaFloating
-            isInventoryOpen={state.sheet?.kind === "legacy" && state.sheet.tab === "mochila"}
-            onCloseInventory={() => dispatch({ type: "CLOSE_SHEET" })}
-            onOpenSection={(section) => {
-              if (state.sheet?.kind === "legacy" && state.sheet.tab === "mochila") {
-                dispatch({ type: "CLOSE_SHEET" });
-              } else {
-                dispatch({ type: "OPEN_SHEET", sheet: { kind: "legacy", tab: "mochila", payload: { mochilaTab: section } } });
-              }
-            }}
-          />
+          {/* F3: FAB de mochila reemplazado por petate diegético en el Santuario */}
 
           {/* ponytail: FAB lunar hasta F6 (la Luna del cielo) */}
           {passiveRewardsEnabled && !isGameLocked && (
@@ -847,12 +852,13 @@ interface GameCanvasWithCardsProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   storeItemsRef: MutableRefObject<any[]>;
   refreshBalances: () => Promise<void>;
+  refreshInventory?: () => Promise<void>;
 }
 
 function GameCanvasWithCards({
   gameCanvasRef, onCanvasReady, state, dispatch, toast,
   token, userId, amigosData, abrirHostingMundo,
-  shopEnabled, storeItemsRef, refreshBalances,
+  shopEnabled, storeItemsRef, refreshBalances, refreshInventory,
 }: GameCanvasWithCardsProps) {
   const worldCards = useWorldCards();
   const {
@@ -883,6 +889,7 @@ function GameCanvasWithCards({
             worldCards,
             storeItems: storeItemsRef.current,
             refreshBalances,
+            refreshInventory,
             startUnboxing,
           })
         }
