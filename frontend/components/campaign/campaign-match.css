@@ -1,0 +1,95 @@
+/* Reserve the live rows, then size the board from the actual remaining height. */
+.journey .journey-match.match-table {
+  padding: max(5px,env(safe-area-inset-top)) 6px max(5px,env(safe-area-inset-bottom));
+  gap: 4px;
+  overflow-y: auto;
+}
+.match-table > :is(.journey-match-header,.duel-strip,.match-color-rule,.journey-stage,.match-feedback,.match-controls) {
+  width:min(100%,32rem); margin:0 auto;
+}
+.journey .match-table .journey-match-header {
+  flex-wrap:nowrap; gap:6px; padding:2px 7px; position:static;
+}
+.match-table .journey-match-header > div { min-width:0; }
+.match-table .journey-match-header h1 {
+  font-size:clamp(.86rem,3.8vw,1.12rem); line-height:1.15; margin:0;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.match-table .journey-match-header .eyebrow { font-size:.64rem; letter-spacing:.06em; }
+.match-table .journey-match-header button { flex:none; min-height:44px; font-size:.9rem; padding:4px 9px; }
+.journey .match-table .duel-strip {
+  position:static; grid-template-columns:auto minmax(0,1fr) 38px minmax(0,1.4fr);
+  gap:6px; padding:3px 7px;
+}
+.match-table .duel-strip > :last-child, .match-table .duel-identity small { display:none; }
+.match-table .duel-strip :is(.guardian-portrait.small,.rival-mini-board) { width:36px; }
+.match-table .duel-strip :is(strong,small) {
+  display:block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.match-table .duel-strip .duel-status strong { font-size:.72rem; }
+.journey .match-table .match-color-rule { padding:3px; line-height:1.2; text-align:center; }
+.journey .match-table .journey-stage {
+  grid-template-columns:clamp(50px,8.8dvh,78px) minmax(0,1fr); gap:8px;
+  flex:0 0 auto;
+}
+.journey .match-table .journey-stage .journey-current {
+  width:100%; aspect-ratio:.728; font-size:.65rem; overflow-wrap:anywhere;
+}
+.journey .match-table .journey-stage > div:nth-child(2) {
+  max-width:none; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(46px,.75fr);
+  gap:4px;
+}
+.match-table .match-called-name { grid-column:span 2; display:grid; line-height:1.15; }
+.match-table .match-called-name span { font-size:.8em; }
+.match-table .match-called-name strong { font-size:1.1em; }
+.journey .match-table .journey-stage .journey-pattern {
+  grid-column:3; grid-row:span 2;
+  transform:none; margin:0; gap:2px; max-width:100%; line-height:1.05;
+  font-size:.68rem; text-align:center;
+}
+.match-table .journey-stage .journey-pattern > div { grid-template-columns:repeat(4,10px); gap:2px; }
+.match-table .journey-stage .journey-pattern i { height:10px; }
+.match-table .journey-stage .journey-pattern small { display:none; }
+.journey .match-table .journey-stage button {
+  margin:0; font-size:.875em; padding:3px; width:100%; min-height:44px;
+}
+.journey .match-table .journey-stage .match-next-call { grid-column:1 / -1; text-align:center; }
+.journey .match-table .match-feedback { min-height:44px; height:auto; flex:none; padding:0; }
+.journey .match-table .match-feedback p { font-size:.9em; }
+.match-table .match-feedback .match-claim { min-height:44px; margin:0; padding:2px; box-shadow:none; }
+
+.match-table-space {
+  container-type:size;
+  flex:1 1 0; min-height:272px;
+  display:grid; place-items:center; grid-template-columns:minmax(0,1fr);
+}
+.journey .match-table .match-table-space .match-board-carousel {
+  width:min(100%,calc(72cqh - 18px),30rem);
+}
+.journey .match-table .match-table-space .match-board-carousel.with-preview {
+  width:min(100%,calc(82cqh - 22px),34rem);
+}
+.match-table .match-board-carousel .journey-live-board h2 {
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:center;
+  line-height:18px; font-size:.78rem;
+}
+.journey .match-table .match-board-carousel .journey-board-grid {
+  width:100%; min-width:0; max-width:none; margin:2px 0 0; gap:3px; padding:3px;
+}
+.match-table .match-controls { display:flex; align-items:center; gap:5px; flex-wrap:wrap; flex:none; }
+.match-table .match-controls .match-board-selector { flex:1 1 160px; flex-wrap:wrap; overflow:visible; }
+.match-table .match-controls .match-board-selector button { flex:1; min-height:44px; padding:4px 6px; font-size:.875em; }
+.match-table .match-controls .journey-aids-drawer { position:static; width:auto; flex:none; margin:0 auto; }
+.match-table .match-controls .journey-aids-drawer[open] { width:100%; }
+.match-table .match-controls .journey-aids-drawer summary { min-height:44px; }
+.match-table .match-controls .journey-aids { display:grid; gap:6px; margin-top:8px; overflow:visible; max-width:none; }
+.match-table .match-controls .journey-aids button { display:grid; text-align:left; gap:3px; font-size:.95em; }
+.match-table .match-controls .journey-aids button span { font-size:.85em; }
+.journey .match-table .match-board-carousel .journey-live-board { transform:none; }
+.journey .match-table .duel-strip .duel-identity small { display:none; }
+.journey .match-table .match-board-carousel .journey-live-board h2 { font-size:.78rem; }
+
+.journey .match-special-card .printed-card {
+  border-color: #7637ae;
+  box-shadow: inset 0 0 10px #986ce9;
+}

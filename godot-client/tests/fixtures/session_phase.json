@@ -1,0 +1,265 @@
+{
+  "id": "57931c2a-6510-45c5-a115-3f7fc275b402",
+  "status": "phase",
+  "campaign_version": 3,
+  "can_control": true,
+  "server_time": 2686.4199999999887,
+  "current_card_id": 17,
+  "turns": 39,
+  "next_level": 9,
+  "pace": {
+    "mode": "normal",
+    "base_seconds": 2.9,
+    "agility_bonus_seconds": 0.31,
+    "comfort_bonus_seconds": 0.0,
+    "effective_seconds": 3.21
+  },
+  "opponent": {
+    "id": "candelaria",
+    "name": "Candelaria",
+    "species": "Garza guardiana",
+    "portrait_key": "candelaria-focused",
+    "total_boards": 8
+  },
+  "duel": {
+    "leader": "player",
+    "player": {
+      "board_id": 1,
+      "phase": 1,
+      "marks_needed": 2,
+      "future_calls_needed": 2,
+      "ready_to_mark": 0,
+      "target_cells": [
+        0,
+        3,
+        12,
+        15
+      ],
+      "equally_close_routes": 1
+    },
+    "enemy": {
+      "board_id": -3,
+      "phase": 1,
+      "marks_needed": 17,
+      "future_calls_needed": 17,
+      "ready_to_mark": 0,
+      "target_cells": [],
+      "equally_close_routes": 0
+    }
+  },
+  "enemy_boards": [
+    {
+      "id": -3,
+      "name": "Rival 3",
+      "card_ids": [
+        12,
+        46,
+        40,
+        1,
+        6,
+        44,
+        36,
+        16,
+        4,
+        17,
+        37,
+        20,
+        50,
+        18,
+        13,
+        39
+      ],
+      "marked_indices": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        8,
+        12,
+        13,
+        14,
+        15
+      ],
+      "phase": 1
+    }
+  ],
+  "enemy_board_summaries": [
+    {
+      "id": -1,
+      "name": "Rival 1",
+      "phase": 0,
+      "marked_count": 7
+    },
+    {
+      "id": -2,
+      "name": "Rival 2",
+      "phase": 0,
+      "marked_count": 9
+    },
+    {
+      "id": -3,
+      "name": "Rival 3",
+      "phase": 1,
+      "marked_count": 11
+    },
+    {
+      "id": -4,
+      "name": "Rival 4",
+      "phase": 1,
+      "marked_count": 11
+    },
+    {
+      "id": -5,
+      "name": "Rival 5",
+      "phase": 0,
+      "marked_count": 7
+    },
+    {
+      "id": -6,
+      "name": "Rival 6",
+      "phase": 1,
+      "marked_count": 7
+    },
+    {
+      "id": -7,
+      "name": "Rival 7",
+      "phase": 0,
+      "marked_count": 6
+    },
+    {
+      "id": -8,
+      "name": "Rival 8",
+      "phase": 1,
+      "marked_count": 10
+    }
+  ],
+  "mode": "campaign",
+  "level": {
+    "id": 9,
+    "region": "Jardín Nocturno",
+    "title": "Dos figuras",
+    "phases": [
+      "cuadrito",
+      "esquinas"
+    ],
+    "enemy_tables": 8,
+    "enemy_focus": 68,
+    "quick_turns": 38,
+    "boss": true,
+    "base_call_interval_seconds": 2.9,
+    "opponent_id": "candelaria",
+    "episode_id": "chapter1-level9",
+    "color_rule": {
+      "family": "red",
+      "threshold": 4,
+      "bonus": "radar",
+      "description": "Las cartas rojas conceden una carga de Radar al reunir cuatro."
+    }
+  },
+  "drawn_card_ids": [
+    2,
+    12,
+    22,
+    14,
+    46,
+    54,
+    10,
+    40,
+    34,
+    8,
+    23,
+    52,
+    1,
+    50,
+    41,
+    4,
+    13,
+    43,
+    39,
+    27,
+    36,
+    25,
+    26,
+    35,
+    44,
+    47,
+    24,
+    5,
+    51,
+    48,
+    3,
+    53,
+    18,
+    6,
+    28,
+    30,
+    38,
+    15,
+    17
+  ],
+  "player_boards": [
+    {
+      "id": 1,
+      "name": "Mi primera tabla",
+      "card_ids": [
+        1,
+        6,
+        11,
+        16,
+        21,
+        26,
+        31,
+        36,
+        41,
+        46,
+        51,
+        2,
+        7,
+        12,
+        17,
+        22
+      ],
+      "marked_indices": [
+        0,
+        1,
+        5,
+        7,
+        8,
+        9,
+        10,
+        11,
+        13,
+        14,
+        15
+      ],
+      "phase": 1
+    }
+  ],
+  "phase": 1,
+  "deadline": null,
+  "errors": 0,
+  "result": null,
+  "stars": 0,
+  "available_powerups": [],
+  "charges": {},
+  "stat_effects": {
+    "interval_seconds": 3.21,
+    "agility_bonus_seconds": 0.31,
+    "comfort_bonus_seconds": 0.0,
+    "highlight_seconds": 4.64,
+    "aid_charges": 2,
+    "luck_saves": 1
+  },
+  "notice": "¡Figura completa! Continúa con el siguiente patrón.",
+  "auto_mark_used": false,
+  "highlight_until": 0,
+  "radar_until": 0,
+  "assist": false,
+  "opening_until": 2564.429999999987,
+  "rewards": null,
+  "claim_ready": false,
+  "resolution_until": null,
+  "color_rule_activated": false
+}

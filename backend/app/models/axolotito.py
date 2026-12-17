@@ -1,4 +1,4 @@
-from sqlmodel import SQLModel, Field, JSON
+from sqlmodel import SQLModel, Field, JSON, Column
 from typing import Optional, List
 from datetime import datetime
 
@@ -6,6 +6,7 @@ class Axolotito(SQLModel, table=True):
     id: Optional[int] = Field(default=None, primary_key=True)
     user_id: str = Field(foreign_key="user.privy_did", index=True)
     name: str = Field(default="Axolotito Bebé")
+    campaign_sprite: Optional[dict] = Field(default=None, sa_column=Column(JSON, nullable=True))
     
     # --- Mapeo de Identificadores Visuales (Rápido) ---
     skin_color: str = Field(default="pink")        # pink, gray_light, gray_dark, gold, astral, etc.

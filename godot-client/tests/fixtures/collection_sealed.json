@@ -1,0 +1,962 @@
+{
+  "cards": [
+    {
+      "number": 1,
+      "catalog_item_id": 1,
+      "name": "El Axolotl",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "0aaf9368-be38-4288-b8df-7617c467c16a",
+          "edition_id": "base-01",
+          "edition_name": "El Axolotl · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "catalog_item_id": 2,
+      "name": "El Diablito",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "552981f4-9aa7-40c3-b6dc-dcdb4c0c4b82",
+          "edition_id": "base-02",
+          "edition_name": "El Diablito · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "catalog_item_id": 3,
+      "name": "La Jefa",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 4,
+      "catalog_item_id": 4,
+      "name": "El Godin",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 5,
+      "catalog_item_id": 5,
+      "name": "La Piñata",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 6,
+      "catalog_item_id": 6,
+      "name": "La Tlanchana",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "a694bde5-5d65-4b88-9768-dddc2275c6d2",
+          "edition_id": "base-06",
+          "edition_name": "La Tlanchana · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "catalog_item_id": 7,
+      "name": "El Trompo",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "18119472-1362-48c7-a861-4ee8a9825162",
+          "edition_id": "base-07",
+          "edition_name": "El Trompo · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "catalog_item_id": 8,
+      "name": "La Botella",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 9,
+      "catalog_item_id": 9,
+      "name": "El Molcajete",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 10,
+      "catalog_item_id": 10,
+      "name": "El Chilaquil",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 11,
+      "catalog_item_id": 11,
+      "name": "El Aguacate",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "f69e1594-eb37-45eb-ad7f-414b49b3e73c",
+          "edition_id": "base-11",
+          "edition_name": "El Aguacate · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "catalog_item_id": 12,
+      "name": "El Luchador",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "f2e2af4c-5bd7-4d04-ab99-c0530581e053",
+          "edition_id": "base-12",
+          "edition_name": "El Luchador · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "catalog_item_id": 13,
+      "name": "El Sombrero",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 14,
+      "catalog_item_id": 14,
+      "name": "La Catrina",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 15,
+      "catalog_item_id": 15,
+      "name": "El Maíz",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 16,
+      "catalog_item_id": 16,
+      "name": "La Bandera",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "dd8878a7-56e2-494a-9745-f7f41aa7a78c",
+          "edition_id": "base-16",
+          "edition_name": "La Bandera · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "catalog_item_id": 17,
+      "name": "El Acordeón",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "823d3578-e819-426d-a024-7c55343a3ec2",
+          "edition_id": "base-17",
+          "edition_name": "El Acordeón · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "catalog_item_id": 18,
+      "name": "La Chancla",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 19,
+      "catalog_item_id": 19,
+      "name": "El Firulais",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 20,
+      "catalog_item_id": 20,
+      "name": "El Michi",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 21,
+      "catalog_item_id": 21,
+      "name": "El Chacmool",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "fcec9d02-d819-4276-b9cf-6e0977de093a",
+          "edition_id": "base-21",
+          "edition_name": "El Chacmool · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "catalog_item_id": 22,
+      "name": "Los Tenis",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "84260861-4a3b-47cf-8889-e17041e95016",
+          "edition_id": "base-22",
+          "edition_name": "Los Tenis · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "catalog_item_id": 23,
+      "name": "La Luna",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 24,
+      "catalog_item_id": 24,
+      "name": "El Colibrí",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 25,
+      "catalog_item_id": 25,
+      "name": "La Caguama",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 26,
+      "catalog_item_id": 26,
+      "name": "El Café",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "aa6518c1-516c-4642-87c8-be8fdea0e0f3",
+          "edition_id": "base-26",
+          "edition_name": "El Café · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "catalog_item_id": 27,
+      "name": "El Corazón",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 28,
+      "catalog_item_id": 28,
+      "name": "La Salsa",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 29,
+      "catalog_item_id": 29,
+      "name": "El Chamoy",
+      "color_family": "red",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 30,
+      "catalog_item_id": 30,
+      "name": "El Aguachile",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 31,
+      "catalog_item_id": 31,
+      "name": "El Papel Picado",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "ecdffd8b-2ee9-4034-b2f4-d32a3f18df4f",
+          "edition_id": "base-31",
+          "edition_name": "El Papel Picado · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 32,
+      "catalog_item_id": 32,
+      "name": "El Músico",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 33,
+      "catalog_item_id": 33,
+      "name": "La Araña",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 34,
+      "catalog_item_id": 34,
+      "name": "El Alebrije",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 35,
+      "catalog_item_id": 35,
+      "name": "La Estrella",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 36,
+      "catalog_item_id": 36,
+      "name": "El Pan",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "633f2cc3-0b17-4024-b53b-6df3d136e4b3",
+          "edition_id": "base-36",
+          "edition_name": "El Pan · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 37,
+      "catalog_item_id": 37,
+      "name": "El Tlacuache",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 38,
+      "catalog_item_id": 38,
+      "name": "El Taco",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 39,
+      "catalog_item_id": 39,
+      "name": "El Nopal",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 40,
+      "catalog_item_id": 40,
+      "name": "El Alacrán",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 41,
+      "catalog_item_id": 41,
+      "name": "La Rosa",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "5bdb3e35-939b-4575-adab-e5ebb5368fa1",
+          "edition_id": "base-41",
+          "edition_name": "La Rosa · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 42,
+      "catalog_item_id": 42,
+      "name": "La Calavera",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 43,
+      "catalog_item_id": 43,
+      "name": "La Campana",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 44,
+      "catalog_item_id": 44,
+      "name": "El Cantarito",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 45,
+      "catalog_item_id": 45,
+      "name": "El Cacomixtle",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 46,
+      "catalog_item_id": 46,
+      "name": "El Sol",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "5cfcf0d1-3a99-4ffd-93dd-6b8a6775d7ad",
+          "edition_id": "base-46",
+          "edition_name": "El Sol · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 47,
+      "catalog_item_id": 47,
+      "name": "El Penacho",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 48,
+      "catalog_item_id": 48,
+      "name": "La Chalupa",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 49,
+      "catalog_item_id": 49,
+      "name": "El Vocho",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 50,
+      "catalog_item_id": 50,
+      "name": "El Pejelagarto",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 51,
+      "catalog_item_id": 51,
+      "name": "La Cobija",
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "total": 1,
+      "available": 0,
+      "locked": 1,
+      "discovered": true,
+      "copies": [
+        {
+          "id": "1425efba-8da0-4c57-9920-efeeb47b2fb2",
+          "edition_id": "base-51",
+          "edition_name": "La Cobija · Base",
+          "serial_number": 1,
+          "status": "locked",
+          "transfer_class": "playbound"
+        }
+      ]
+    },
+    {
+      "number": 52,
+      "catalog_item_id": 52,
+      "name": "La maceta",
+      "color_family": "green",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 53,
+      "catalog_item_id": 53,
+      "name": "El Elote",
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    },
+    {
+      "number": 54,
+      "catalog_item_id": 54,
+      "name": "La Botarga",
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "total": 0,
+      "available": 0,
+      "locked": 0,
+      "discovered": false,
+      "copies": []
+    }
+  ],
+  "discovered": 16,
+  "coins": {
+    "balance": 200,
+    "pack_cost": 100,
+    "purchasable": true,
+    "notice": "Las monedas se ganan jugando; no se compran ni se transfieren."
+  },
+  "packs": [
+    {
+      "id": "233e1fd5-54b5-47cc-a904-0ffa0596762e",
+      "title": "Sobrecito de construcción 1/4",
+      "status": "sealed",
+      "card_count": 5
+    },
+    {
+      "id": "c18e804c-7068-4a64-806f-dd0340a24c97",
+      "title": "Sobrecito de construcción 2/4",
+      "status": "sealed",
+      "card_count": 5
+    },
+    {
+      "id": "7ce91ac2-7cb8-48d3-806c-f9ddc73d8c28",
+      "title": "Sobrecito de construcción 3/4",
+      "status": "sealed",
+      "card_count": 5
+    },
+    {
+      "id": "0c98f457-62a7-44f9-8e2f-5da99fcf55e0",
+      "title": "Sobrecito de construcción 4/4",
+      "status": "sealed",
+      "card_count": 5
+    }
+  ],
+  "boards": [
+    {
+      "id": "f1e6dada-3361-4c3d-8210-bc9eaaf58f69",
+      "player_board_id": 1,
+      "name": "Mi primera tabla",
+      "status": "active",
+      "origin": "legacy_campaign_grant",
+      "copy_ids": [
+        "0aaf9368-be38-4288-b8df-7617c467c16a",
+        "a694bde5-5d65-4b88-9768-dddc2275c6d2",
+        "f69e1594-eb37-45eb-ad7f-414b49b3e73c",
+        "dd8878a7-56e2-494a-9745-f7f41aa7a78c",
+        "fcec9d02-d819-4276-b9cf-6e0977de093a",
+        "aa6518c1-516c-4642-87c8-be8fdea0e0f3",
+        "ecdffd8b-2ee9-4034-b2f4-d32a3f18df4f",
+        "633f2cc3-0b17-4024-b53b-6df3d136e4b3",
+        "5bdb3e35-939b-4575-adab-e5ebb5368fa1",
+        "5cfcf0d1-3a99-4ffd-93dd-6b8a6775d7ad",
+        "1425efba-8da0-4c57-9920-efeeb47b2fb2",
+        "552981f4-9aa7-40c3-b6dc-dcdb4c0c4b82",
+        "18119472-1362-48c7-a861-4ee8a9825162",
+        "f2e2af4c-5bd7-4d04-ab99-c0530581e053",
+        "823d3578-e819-426d-a024-7c55343a3ec2",
+        "84260861-4a3b-47cf-8889-e17041e95016"
+      ],
+      "identity_numbers": [
+        1,
+        6,
+        11,
+        16,
+        21,
+        26,
+        31,
+        36,
+        41,
+        46,
+        51,
+        2,
+        7,
+        12,
+        17,
+        22
+      ],
+      "games_played": 0,
+      "games_won": 0,
+      "transfer_eligible": false,
+      "created_at": "2026-10-13T00:16:24.369515"
+    }
+  ],
+  "loadout": [],
+  "seasons": [
+    {
+      "id": "base-evergreen",
+      "name": "Edición base",
+      "status": "evergreen",
+      "total_supply": 0,
+      "issued_supply": 0,
+      "remaining_supply": 0,
+      "starts_at": null,
+      "ends_at": null
+    },
+    {
+      "id": "season-0-sandbox",
+      "name": "Temporada 0 · Taller",
+      "status": "sandbox",
+      "total_supply": 5400,
+      "issued_supply": 0,
+      "remaining_supply": 5400,
+      "starts_at": null,
+      "ends_at": null
+    }
+  ],
+  "physical": {
+    "eligible": false,
+    "discovered": 16,
+    "required": 54,
+    "commerce_enabled": false,
+    "message": "Completa las 54 identidades para desbloquear el configurador. Las compras siguen desactivadas."
+  }
+}

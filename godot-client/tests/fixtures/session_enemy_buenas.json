@@ -1,0 +1,273 @@
+{
+  "id": "b4af7007-74a0-4538-b784-96308ee70aff",
+  "status": "enemy_buenas",
+  "campaign_version": 3,
+  "can_control": true,
+  "server_time": 2227.3399999999983,
+  "current_card_id": 21,
+  "turns": 47,
+  "next_level": 8,
+  "pace": {
+    "mode": "normal",
+    "base_seconds": 3.1,
+    "agility_bonus_seconds": 0.29,
+    "comfort_bonus_seconds": 0.0,
+    "effective_seconds": 3.39
+  },
+  "opponent": {
+    "id": "tacho",
+    "name": "Tacho",
+    "species": "Tlacuache cartonero",
+    "portrait_key": "tacho-focused",
+    "total_boards": 6
+  },
+  "duel": {
+    "leader": "enemy",
+    "player": {
+      "board_id": 1,
+      "phase": 0,
+      "marks_needed": 2,
+      "future_calls_needed": 2,
+      "ready_to_mark": 0,
+      "target_cells": [
+        0,
+        3,
+        5,
+        6,
+        9,
+        10,
+        12,
+        15
+      ],
+      "equally_close_routes": 1
+    },
+    "enemy": {
+      "board_id": -4,
+      "phase": 1,
+      "marks_needed": 0,
+      "future_calls_needed": 0,
+      "ready_to_mark": 0,
+      "target_cells": [],
+      "equally_close_routes": 1
+    }
+  },
+  "enemy_boards": [
+    {
+      "id": -4,
+      "name": "Rival 4",
+      "card_ids": [
+        23,
+        36,
+        38,
+        12,
+        8,
+        35,
+        3,
+        16,
+        40,
+        34,
+        21,
+        4,
+        9,
+        48,
+        49,
+        1
+      ],
+      "marked_indices": [
+        0,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        12,
+        13,
+        14,
+        15
+      ],
+      "phase": 1
+    }
+  ],
+  "enemy_board_summaries": [
+    {
+      "id": -1,
+      "name": "Rival 1",
+      "phase": 0,
+      "marked_count": 9
+    },
+    {
+      "id": -2,
+      "name": "Rival 2",
+      "phase": 0,
+      "marked_count": 5
+    },
+    {
+      "id": -3,
+      "name": "Rival 3",
+      "phase": 0,
+      "marked_count": 9
+    },
+    {
+      "id": -4,
+      "name": "Rival 4",
+      "phase": 1,
+      "marked_count": 13
+    },
+    {
+      "id": -5,
+      "name": "Rival 5",
+      "phase": 0,
+      "marked_count": 11
+    },
+    {
+      "id": -6,
+      "name": "Rival 6",
+      "phase": 0,
+      "marked_count": 8
+    }
+  ],
+  "mode": "campaign",
+  "level": {
+    "id": 8,
+    "region": "Jardín Nocturno",
+    "title": "La X nocturna",
+    "phases": [
+      "cruz_diagonal"
+    ],
+    "enemy_tables": 6,
+    "enemy_focus": 65,
+    "quick_turns": 34,
+    "boss": false,
+    "base_call_interval_seconds": 3.1,
+    "opponent_id": "tacho",
+    "episode_id": "chapter1-level8",
+    "color_rule": {
+      "family": "yellow",
+      "threshold": 4,
+      "bonus": "radar",
+      "description": "Las cartas amarillas conceden una carga de Radar al reunir cuatro."
+    }
+  },
+  "drawn_card_ids": [
+    45,
+    43,
+    14,
+    38,
+    6,
+    40,
+    39,
+    47,
+    31,
+    36,
+    20,
+    52,
+    54,
+    5,
+    48,
+    42,
+    3,
+    33,
+    11,
+    23,
+    49,
+    4,
+    35,
+    26,
+    10,
+    1,
+    24,
+    34,
+    8,
+    2,
+    22,
+    16,
+    32,
+    15,
+    9,
+    27,
+    18,
+    30,
+    7,
+    25,
+    41,
+    17,
+    13,
+    29,
+    44,
+    12,
+    21
+  ],
+  "player_boards": [
+    {
+      "id": 1,
+      "name": "Mi primera tabla",
+      "card_ids": [
+        1,
+        6,
+        11,
+        16,
+        21,
+        26,
+        31,
+        36,
+        41,
+        46,
+        51,
+        2,
+        7,
+        12,
+        17,
+        22
+      ],
+      "marked_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "phase": 0
+    }
+  ],
+  "phase": 0,
+  "deadline": null,
+  "errors": 0,
+  "result": null,
+  "stars": 0,
+  "available_powerups": [
+    "radar"
+  ],
+  "charges": {
+    "radar": 1
+  },
+  "stat_effects": {
+    "interval_seconds": 3.39,
+    "agility_bonus_seconds": 0.29,
+    "comfort_bonus_seconds": 0.0,
+    "highlight_seconds": 4.56,
+    "aid_charges": 2,
+    "luck_saves": 1
+  },
+  "notice": "¡Tacho cantó BUENAS!",
+  "auto_mark_used": false,
+  "highlight_until": 0,
+  "radar_until": 0,
+  "assist": false,
+  "opening_until": 2068.000000000004,
+  "rewards": null,
+  "claim_ready": false,
+  "resolution_until": 2230.3399999999983,
+  "color_rule_activated": true
+}

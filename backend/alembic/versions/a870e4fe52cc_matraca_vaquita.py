@@ -1,0 +1,38 @@
+"""Use La Matraca and shorten the name of La Vaquita."""
+from alembic import op
+import sqlalchemy as sa
+
+revision = "a870e4fe52cc"
+down_revision = "f6217afe5b33"
+branch_labels = None
+depends_on = None
+
+NAMES = {
+    31: ("El Papel Picado", "La Matraca"),
+    50: ("La Vaquita Marina", "La Vaquita"),
+}
+
+
+def _rename(index):
+    connection = op.get_bind()
+    for number, names in NAMES.items():
+        params = {"number": number, "name": names[index], "old": names[1 - index]}
+        connection.execute(sa.text("""
+            UPDATE itemcatalog SET name = :name
+            WHERE CAST(item_metadata ->> 'numero_loteria' AS TEXT) = CAST(:number AS TEXT)
+        """), params)
+        connection.execute(sa.text("""
+            UPDATE campaign_card_identity SET name = :name WHERE number = :number
+        """), params)
+        connection.execute(sa.text("""
+            UPDATE campaign_card_edition SET name = :name || substring(name FROM char_length(:old) + 1)
+            WHERE identity_number = :number AND left(name, char_length(:old)) = :old
+        """), params)
+
+
+def upgrade():
+    _rename(1)
+
+
+def downgrade():
+    _rename(0)

@@ -1,0 +1,7 @@
+{
+  "api_base_url": "https://api.axolot.to/api/v1",
+  "web_base_url": "https://axolot.to",
+  "supabase_url": "",
+  "supabase_public_key": "",
+  "allow_local_http": false
+}

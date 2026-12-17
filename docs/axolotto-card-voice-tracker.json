@@ -1,0 +1,2868 @@
+{
+  "voice": "Maria - Warm & Energetic",
+  "voiceId": "C96EBIpeVkPIxiJ0E16Y",
+  "model": "eleven_v4",
+  "cards": [
+    {
+      "number": 1,
+      "name": "El Axolotl",
+      "script": "Branquias de fiesta… ¡El Axolotl!",
+      "url": "https://elevenlabs.io/app/flows/Wt0FtYhW2tlzzijMS3FD",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/01.mp3",
+      "generationId": "E0z3NMuKhr9E8BVlpN6C",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/01.mp3?v=voice-options-1",
+      "previousScript": "Se esconde en el canal y asoma la sonrisa… ¡El Axolotl!",
+      "previousDurationSeconds": 4.4,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Branquias de fiesta… ¡El Axolotl!",
+          "generationId": "E0z3NMuKhr9E8BVlpN6C",
+          "durationSeconds": 2.331,
+          "url": "https://elevenlabs.io/app/flows/Wt0FtYhW2tlzzijMS3FD",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/01.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/01.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Axolotl!",
+          "generationId": "bPOFFCe6kP6ctsrNhO5c",
+          "durationSeconds": 0.905,
+          "url": "https://elevenlabs.io/app/flows/vBBk6QCOY1k9O1CXfo4j",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/01.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/01.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Branquias de fiesta… ¡El Axolotl!",
+          "generationId": "k151O3AwnctsVJk9cj8E",
+          "durationSeconds": 2.231,
+          "url": "https://elevenlabs.io/app/flows/x6RFu9Ho2HdgNcjpYOd3",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/01.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/01.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Axolotl!",
+          "generationId": "vmDiQnDGba00624aqDAZ",
+          "durationSeconds": 0.829,
+          "url": "https://elevenlabs.io/app/flows/Jj0mzm41Vn8eqnJW4VOR",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/01.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/01.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.331
+    },
+    {
+      "number": 2,
+      "name": "El Diablito",
+      "script": "Llegó haciendo travesuras… ¡El Diablito!",
+      "url": "https://elevenlabs.io/app/flows/p56QaqG0sb87YfUAhaTY?vs=viewstate_01ma1jwhqsfk8bjkdn3thtwtsm",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/02.mp3",
+      "generationId": "8RCQXbFZpEr0XokmgZ5r",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/02.mp3?v=voice-options-1",
+      "previousScript": "Llegó haciendo travesuras… ¡El Diablito!",
+      "previousDurationSeconds": 3.36,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Llegó haciendo travesuras… ¡El Diablito!",
+          "generationId": "8RCQXbFZpEr0XokmgZ5r",
+          "durationSeconds": 3.188,
+          "url": "https://elevenlabs.io/app/flows/p56QaqG0sb87YfUAhaTY?vs=viewstate_01ma1jwhqsfk8bjkdn3thtwtsm",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/02.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/02.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Diablito!",
+          "generationId": "zRkssg1HyoWqTzHU5pxr",
+          "durationSeconds": 0.85,
+          "url": "https://elevenlabs.io/app/flows/6dCqMAaXMuxviZG9yPKr",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/02.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/02.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Llegó haciendo travesuras… ¡El Diablito!",
+          "generationId": "tbKcDH0Ugp7wPuzVR5hu",
+          "durationSeconds": 2.632,
+          "url": "https://elevenlabs.io/app/flows/YO9UlncKBvQ8onX2DpFi",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/02.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/02.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Diablito!",
+          "generationId": "pi99USRB1V2KaDrvxsKA",
+          "durationSeconds": 0.835,
+          "url": "https://elevenlabs.io/app/flows/EGBKx9RfnDJm1SI9Z1gY",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/02.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/02.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.188
+    },
+    {
+      "number": 3,
+      "name": "La Jefa",
+      "script": "Tacón firme y voz de mando… ¡La Jefa!",
+      "url": "https://elevenlabs.io/app/flows/ozlrG67YTjShqry4wBEa?vs=viewstate_01ma1k1kyeefcax87vqdkkhqnj",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/03.mp3",
+      "generationId": "IGxIxt3xpYPQFlahfFV0",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/03.mp3?v=voice-options-1",
+      "previousScript": "Tacón firme y voz de mando… ¡La Jefa!",
+      "previousDurationSeconds": 3.28,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Tacón firme y voz de mando… ¡La Jefa!",
+          "generationId": "IGxIxt3xpYPQFlahfFV0",
+          "durationSeconds": 3.063,
+          "url": "https://elevenlabs.io/app/flows/ozlrG67YTjShqry4wBEa?vs=viewstate_01ma1k1kyeefcax87vqdkkhqnj",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/03.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/03.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Jefa!",
+          "generationId": "3m7c55Hf9VZ7UDRmlMws",
+          "durationSeconds": 0.904,
+          "url": "https://elevenlabs.io/app/flows/1dpROxUQ5PIv2FpostmY",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/03.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/03.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Tacón firme y voz de mando… ¡La Jefa!",
+          "generationId": "sxIz0pGqliTuEgk0yMny",
+          "durationSeconds": 2.557,
+          "url": "https://elevenlabs.io/app/flows/R8oTNfibpBkeEVXbEJjy",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/03.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/03.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Jefa!",
+          "generationId": "P3y9v5SA12S69jdPGjZz",
+          "durationSeconds": 0.718,
+          "url": "https://elevenlabs.io/app/flows/p3Wst60CYLjDDxPp1msz",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/03.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/03.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.063
+    },
+    {
+      "number": 4,
+      "name": "El Godín",
+      "script": "Checa y destapa el táper… ¡El Godín!",
+      "url": "https://elevenlabs.io/app/flows/d8R6nfATXs0hmoAlbnBm",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/04.mp3",
+      "generationId": "qaNTk4sFbjEagU9UV7gx",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/04.mp3?v=voice-options-1",
+      "previousScript": "Checa tarjeta y destapa el táper… ¡El Godín!",
+      "previousDurationSeconds": 3.76,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Checa y destapa el táper… ¡El Godín!",
+          "generationId": "qaNTk4sFbjEagU9UV7gx",
+          "durationSeconds": 2.27,
+          "url": "https://elevenlabs.io/app/flows/d8R6nfATXs0hmoAlbnBm",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/04.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/04.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Godín!",
+          "generationId": "ZW3cqqYRVL6ua93nodCd",
+          "durationSeconds": 0.706,
+          "url": "https://elevenlabs.io/app/flows/OxJxQLAE4QTsFcAhAUwe",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/04.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/04.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Checa y destapa el táper… ¡El Godín!",
+          "generationId": "my7wl91LxvYg2oZ9nOci",
+          "durationSeconds": 2.091,
+          "url": "https://elevenlabs.io/app/flows/UpW9erGVPStIryY4IqaD",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/04.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/04.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Godín!",
+          "generationId": "mH9wcpnAHClMI1SThK5F",
+          "durationSeconds": 0.686,
+          "url": "https://elevenlabs.io/app/flows/Bk1WrrVgA6D7nUO5hMbp",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/04.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/04.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.27
+    },
+    {
+      "number": 5,
+      "name": "La Piñata",
+      "script": "¡Golpe y lluvia de dulce!… ¡La Piñata!",
+      "url": "https://elevenlabs.io/app/flows/6DJLdcr3nxIy4siLH2Va",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/05.mp3",
+      "generationId": "JYtbfChbKGPHDcFjsQkq",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/05.mp3?v=voice-options-1",
+      "previousScript": "Dale un golpe y llueve dulce… ¡La Piñata!",
+      "previousDurationSeconds": 3.92,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡Golpe y lluvia de dulce!… ¡La Piñata!",
+          "generationId": "JYtbfChbKGPHDcFjsQkq",
+          "durationSeconds": 2.771,
+          "url": "https://elevenlabs.io/app/flows/6DJLdcr3nxIy4siLH2Va",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/05.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/05.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Piñata!",
+          "generationId": "aIoXlQxxi50nBYjGg8EE",
+          "durationSeconds": 0.892,
+          "url": "https://elevenlabs.io/app/flows/HHVWRSAl8vOhvwE2ewmr",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/05.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/05.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡Golpe y lluvia de dulce!… ¡La Piñata!",
+          "generationId": "43OJ3WNWnw2YHZG3rXis",
+          "durationSeconds": 2.589,
+          "url": "https://elevenlabs.io/app/flows/1orzeOFW7vXPZmIfeyo2",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/05.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/05.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Piñata!",
+          "generationId": "4p453ERg4eGOqaWors8d",
+          "durationSeconds": 0.849,
+          "url": "https://elevenlabs.io/app/flows/iiSuWikdgUzsVeD7JLV7",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/05.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/05.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.771
+    },
+    {
+      "number": 6,
+      "name": "La Tlanchana",
+      "script": "Canta entre juncos… ¡La Tlanchana!",
+      "url": "https://elevenlabs.io/app/flows/GdkQJpH68Xkegnr6FZQX",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/06.mp3",
+      "generationId": "ctwbUc7ZEj2Nu2uYvMo3",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/06.mp3?v=voice-options-1",
+      "previousScript": "Entre juncos se oye un canto… ¡La Tlanchana!",
+      "previousDurationSeconds": 3.84,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Canta entre juncos… ¡La Tlanchana!",
+          "generationId": "ctwbUc7ZEj2Nu2uYvMo3",
+          "durationSeconds": 2.184,
+          "url": "https://elevenlabs.io/app/flows/GdkQJpH68Xkegnr6FZQX",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/06.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/06.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Tlanchana!",
+          "generationId": "jMkj3aoQqKPrfG41nSiO",
+          "durationSeconds": 0.944,
+          "url": "https://elevenlabs.io/app/flows/xy57cSL4dIgkRRznSjoL",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/06.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/06.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Canta entre juncos… ¡La Tlanchana!",
+          "generationId": "LV7rZbWuaPf4Cji0139A",
+          "durationSeconds": 2.143,
+          "url": "https://elevenlabs.io/app/flows/erV3S0WihRFcuylVJvoK",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/06.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/06.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Tlanchana!",
+          "generationId": "jIbKsSc4ZMQadsuRhpLj",
+          "durationSeconds": 0.981,
+          "url": "https://elevenlabs.io/app/flows/dltQEGTMgg8eXxWASJXe",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/06.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/06.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.184
+    },
+    {
+      "number": 7,
+      "name": "El Trompo",
+      "script": "Da vuelta y sirve tacos… ¡El Trompo!",
+      "url": "https://elevenlabs.io/app/flows/s2dyksaFmLQnyY59ox7o",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/07.mp3",
+      "generationId": "rTNIm0KcXxMFCTmPNYIz",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/07.mp3?v=voice-options-1",
+      "previousScript": "Da la vuelta y salen tacos… ¡El Trompo!",
+      "previousDurationSeconds": 3.68,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Da vuelta y sirve tacos… ¡El Trompo!",
+          "generationId": "rTNIm0KcXxMFCTmPNYIz",
+          "durationSeconds": 2.64,
+          "url": "https://elevenlabs.io/app/flows/s2dyksaFmLQnyY59ox7o",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/07.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/07.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Trompo!",
+          "generationId": "5iYOuwES1FhYMKXm5jNL",
+          "durationSeconds": 0.761,
+          "url": "https://elevenlabs.io/app/flows/2evxixzsd2t613PbJpZD",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/07.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/07.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Da vuelta y sirve tacos… ¡El Trompo!",
+          "generationId": "LCI23PAPUx3bKJprjxZ1",
+          "durationSeconds": 2.338,
+          "url": "https://elevenlabs.io/app/flows/C7T14hT9mYwdmIsaeOo2",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/07.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/07.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Trompo!",
+          "generationId": "8lSK07cgtJqT6cA1Grf2",
+          "durationSeconds": 0.797,
+          "url": "https://elevenlabs.io/app/flows/mTXYaIGpdF3oEW0no0VA",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/07.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/07.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.64
+    },
+    {
+      "number": 8,
+      "name": "La Botella",
+      "script": "De vidrio y cuello largo… ¡La Botella!",
+      "url": "https://elevenlabs.io/app/flows/llrVCJgnJVZsLF6G6aq9?vs=viewstate_01ma1jwmmwf1qap7yvg7te26mr",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/08.mp3",
+      "generationId": "CVbw1jnBLSydaZEccw47",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/08.mp3?v=voice-options-1",
+      "previousScript": "De vidrio y cuello largo… ¡La Botella!",
+      "previousDurationSeconds": 3.28,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "De vidrio y cuello largo… ¡La Botella!",
+          "generationId": "CVbw1jnBLSydaZEccw47",
+          "durationSeconds": 3.108,
+          "url": "https://elevenlabs.io/app/flows/llrVCJgnJVZsLF6G6aq9?vs=viewstate_01ma1jwmmwf1qap7yvg7te26mr",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/08.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/08.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Botella!",
+          "generationId": "U3BK4xiEKPjrxc4VJi6P",
+          "durationSeconds": 0.801,
+          "url": "https://elevenlabs.io/app/flows/FdcD0WLUn7ll7XDgzgWV",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/08.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/08.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "De vidrio y cuello largo… ¡La Botella!",
+          "generationId": "3sSliPo1hB71jAGH90f1",
+          "durationSeconds": 2.415,
+          "url": "https://elevenlabs.io/app/flows/r4SAuAb0aycX1smZJNkd",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/08.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/08.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Botella!",
+          "generationId": "UzP1BDm6l2dGoCjb9cFQ",
+          "durationSeconds": 0.802,
+          "url": "https://elevenlabs.io/app/flows/IlXjTc5e7LoaM4nfx1sR",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/08.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/08.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.108
+    },
+    {
+      "number": 9,
+      "name": "El Molcajete",
+      "script": "Tres patas, puro sabor… ¡El Molcajete!",
+      "url": "https://elevenlabs.io/app/flows/2RcfDBf1xJGKUKZhLJJS",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/09.mp3",
+      "generationId": "LZlMRfd5gDaQyQRE7jbQ",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/09.mp3?v=voice-options-1",
+      "previousScript": "Tres patitas y puro sabor… ¡El Molcajete!",
+      "previousDurationSeconds": 3.84,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Tres patas, puro sabor… ¡El Molcajete!",
+          "generationId": "LZlMRfd5gDaQyQRE7jbQ",
+          "durationSeconds": 2.866,
+          "url": "https://elevenlabs.io/app/flows/2RcfDBf1xJGKUKZhLJJS",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/09.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/09.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Molcajete!",
+          "generationId": "yaoh8vsE5jvhwxtoUSGs",
+          "durationSeconds": 0.944,
+          "url": "https://elevenlabs.io/app/flows/geVQ2hNkXSIYaHoNOdck",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/09.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/09.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Tres patas, puro sabor… ¡El Molcajete!",
+          "generationId": "pIeMPDGdrMcPVhel367H",
+          "durationSeconds": 2.804,
+          "url": "https://elevenlabs.io/app/flows/gTVe8ZD577oh6MfQyuvl",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/09.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/09.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Molcajete!",
+          "generationId": "lsQIpUgZN4c0UhRNdIKL",
+          "durationSeconds": 0.924,
+          "url": "https://elevenlabs.io/app/flows/PvlLPjDJu2vKNRi4uLmk",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/09.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/09.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.866
+    },
+    {
+      "number": 10,
+      "name": "El Chilaquil",
+      "script": "Cruje antes de que se aguade… ¡El Chilaquil!",
+      "url": "https://elevenlabs.io/app/flows/MfZGd3z7ir8L2bGerFyz?vs=viewstate_01ma1jwkwpffd9hb7356ep1qr7",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/10.mp3",
+      "generationId": "63yjpBHqLllDrQEKTF34",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/10.mp3?v=voice-options-1",
+      "previousScript": "Cruje antes de que se aguade… ¡El Chilaquil!",
+      "previousDurationSeconds": 3.12,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Cruje antes de que se aguade… ¡El Chilaquil!",
+          "generationId": "63yjpBHqLllDrQEKTF34",
+          "durationSeconds": 2.901,
+          "url": "https://elevenlabs.io/app/flows/MfZGd3z7ir8L2bGerFyz?vs=viewstate_01ma1jwkwpffd9hb7356ep1qr7",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/10.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/10.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Chilaquil!",
+          "generationId": "1dYLq85zMciyHwSMt28j",
+          "durationSeconds": 0.838,
+          "url": "https://elevenlabs.io/app/flows/IKYrO9FJOtNPskkT89vC",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/10.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/10.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Cruje antes de que se aguade… ¡El Chilaquil!",
+          "generationId": "gHOKw26O5p7ZVXdET4br",
+          "durationSeconds": 2.479,
+          "url": "https://elevenlabs.io/app/flows/OmVxJtFQyI7aao2VDnGy",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/10.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/10.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Chilaquil!",
+          "generationId": "ReTLHrk9SoYG4ib4soPe",
+          "durationSeconds": 0.835,
+          "url": "https://elevenlabs.io/app/flows/a5NnnwXyWwsSi95W63pS",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/10.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/10.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.901
+    },
+    {
+      "number": 11,
+      "name": "El Aguacate",
+      "script": "¡Totopos pa’l guacamole!… ¡El Aguacate!",
+      "url": "https://elevenlabs.io/app/flows/UpSzxaMmtvM6SqkQ6Rbl",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/11.mp3",
+      "artworkCandidate": "frontend/public/concept-art/cards-v2/11-aguacate-mazo-nuevo-cascara-negra.png",
+      "generationId": "kbyLyWzw0aB0vfA28jqP",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/11.mp3?v=voice-options-1",
+      "productionArtwork": "https://play.axolot.to/cartas-edicion6/11-corregida.webp",
+      "artworkRelease": "Published with the production voices.",
+      "previousScript": "¡Saquen los totopos, que ya viene el guacamole!… ¡El Aguacate!",
+      "previousDurationSeconds": 4.56,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡Totopos pa’l guacamole!… ¡El Aguacate!",
+          "generationId": "kbyLyWzw0aB0vfA28jqP",
+          "durationSeconds": 2.382,
+          "url": "https://elevenlabs.io/app/flows/UpSzxaMmtvM6SqkQ6Rbl",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/11.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/11.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Aguacate!",
+          "generationId": "DE8zoRqkJg0okVLiOOTJ",
+          "durationSeconds": 0.865,
+          "url": "https://elevenlabs.io/app/flows/OP1auvyGYeo8Ghczl7De",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/11.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/11.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡Totopos pa’l guacamole!… ¡El Aguacate!",
+          "generationId": "BQYX3NpTzPDeXlmFcVGj",
+          "durationSeconds": 2.449,
+          "url": "https://elevenlabs.io/app/flows/PaoDBppZ03Gl8ArkmuAT",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/11.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/11.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Aguacate!",
+          "generationId": "CgoOcVQxrndESEkixcSp",
+          "durationSeconds": 0.874,
+          "url": "https://elevenlabs.io/app/flows/cQQnus4UonzzBN0A8b7p",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/11.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/11.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.382
+    },
+    {
+      "number": 12,
+      "name": "El Luchador",
+      "script": "Con máscara sube al ring… ¡El Luchador!",
+      "url": "https://elevenlabs.io/app/flows/qjfG6y1jtFSj8r6hd0oL?vs=viewstate_01ma1k6w3nek78zgja2j1s603g",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/12.mp3",
+      "generationId": "QhkWJJEpU5A1JOSyqTVE",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/12.mp3?v=voice-options-1",
+      "previousScript": "Con máscara sube al ring… ¡El Luchador!",
+      "previousDurationSeconds": 3.44,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Con máscara sube al ring… ¡El Luchador!",
+          "generationId": "QhkWJJEpU5A1JOSyqTVE",
+          "durationSeconds": 3.015,
+          "url": "https://elevenlabs.io/app/flows/qjfG6y1jtFSj8r6hd0oL?vs=viewstate_01ma1k6w3nek78zgja2j1s603g",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/12.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/12.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Luchador!",
+          "generationId": "KHThv0J6XM1rPmv3IyY8",
+          "durationSeconds": 0.791,
+          "url": "https://elevenlabs.io/app/flows/uTEp5Kq8d6K5vJj1dSDM",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/12.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/12.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Con máscara sube al ring… ¡El Luchador!",
+          "generationId": "r4xaWsmjG2zd6FLAS5QN",
+          "durationSeconds": 2.559,
+          "url": "https://elevenlabs.io/app/flows/Z11OYWvqrYy9FEeErFSw",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/12.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/12.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Luchador!",
+          "generationId": "Ipgg3psTRWKx9Qs0swi7",
+          "durationSeconds": 0.847,
+          "url": "https://elevenlabs.io/app/flows/DvuAd8ZgSulPzUai97YJ",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/12.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/12.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.015
+    },
+    {
+      "number": 13,
+      "name": "El Sombrero",
+      "script": "Para el sol del mediodía… ¡El Sombrero!",
+      "url": "https://elevenlabs.io/app/flows/QVS4HXPxTSfBiFZNr9Kc?vs=viewstate_01ma1k6v1beqzsy2395yr603wn",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/13.mp3",
+      "generationId": "I1FQNa87wAEjCyAP7AKi",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/13.mp3?v=voice-options-1",
+      "previousScript": "Para el sol del mediodía… ¡El Sombrero!",
+      "previousDurationSeconds": 2.88,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Para el sol del mediodía… ¡El Sombrero!",
+          "generationId": "I1FQNa87wAEjCyAP7AKi",
+          "durationSeconds": 2.592,
+          "url": "https://elevenlabs.io/app/flows/QVS4HXPxTSfBiFZNr9Kc?vs=viewstate_01ma1k6v1beqzsy2395yr603wn",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/13.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/13.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Sombrero!",
+          "generationId": "aD5hxZfHRTfQeK5fOK8U",
+          "durationSeconds": 0.811,
+          "url": "https://elevenlabs.io/app/flows/HPnRE6jLtgTwJreVhl80",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/13.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/13.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Para el sol del mediodía… ¡El Sombrero!",
+          "generationId": "opQCLxdx3fUQqerEXWa2",
+          "durationSeconds": 2.225,
+          "url": "https://elevenlabs.io/app/flows/7JhA7HyB6y7NCHZlDm9F",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/13.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/13.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Sombrero!",
+          "generationId": "V6wV6IOzlo5XfrUYn7jL",
+          "durationSeconds": 0.839,
+          "url": "https://elevenlabs.io/app/flows/pLrphML5rnbV8AhJg8as",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/13.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/13.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.592
+    },
+    {
+      "number": 14,
+      "name": "La Catrina",
+      "script": "De gala hasta los huesos… ¡La Catrina!",
+      "url": "https://elevenlabs.io/app/flows/s9mC0mUWj3U94lf7C64d?vs=viewstate_01ma1k6vj9fkcrsqn10tvq3d34",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/14.mp3",
+      "generationId": "POZt2xCRWZZVl8JYw9Xy",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/14.mp3?v=voice-options-1",
+      "previousScript": "De gala hasta los huesos… ¡La Catrina!",
+      "previousDurationSeconds": 3.6,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "De gala hasta los huesos… ¡La Catrina!",
+          "generationId": "POZt2xCRWZZVl8JYw9Xy",
+          "durationSeconds": 3.243,
+          "url": "https://elevenlabs.io/app/flows/s9mC0mUWj3U94lf7C64d?vs=viewstate_01ma1k6vj9fkcrsqn10tvq3d34",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/14.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/14.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Catrina!",
+          "generationId": "tMCu7BWNFPXNGqooW9KQ",
+          "durationSeconds": 0.862,
+          "url": "https://elevenlabs.io/app/flows/lBaAIWxV9V2w1puUdjak",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/14.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/14.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "De gala hasta los huesos… ¡La Catrina!",
+          "generationId": "WDWFTnC47w9jSaDcrO3g",
+          "durationSeconds": 2.673,
+          "url": "https://elevenlabs.io/app/flows/I47e3RpPODCqqBn86GGd",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/14.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/14.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Catrina!",
+          "generationId": "OcHVX56jcfFLSZqpLCEl",
+          "durationSeconds": 0.893,
+          "url": "https://elevenlabs.io/app/flows/AutBv6c55IWJoGSVMAwu",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/14.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/14.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.243
+    },
+    {
+      "number": 15,
+      "name": "La Milpa",
+      "script": "Tres cultivos, una tierra… ¡La Milpa!",
+      "url": "https://elevenlabs.io/app/flows/P7n3x2RcZldBmvPrlnTc?vs=viewstate_01ma1k6tgffczb4hhwcn6axeh5",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/15.mp3",
+      "generationId": "hV7f9cvbqrYabt22HgVX",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/15.mp3?v=voice-options-1",
+      "previousScript": "Tres cultivos, una tierra… ¡La Milpa!",
+      "previousDurationSeconds": 3.28,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Tres cultivos, una tierra… ¡La Milpa!",
+          "generationId": "hV7f9cvbqrYabt22HgVX",
+          "durationSeconds": 3.02,
+          "url": "https://elevenlabs.io/app/flows/P7n3x2RcZldBmvPrlnTc?vs=viewstate_01ma1k6tgffczb4hhwcn6axeh5",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/15.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/15.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Milpa!",
+          "generationId": "0m9kBEVTYeFLLg5Ix09t",
+          "durationSeconds": 0.932,
+          "url": "https://elevenlabs.io/app/flows/kPKj4DIhjf0PzO4D4zkd",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/15.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/15.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Tres cultivos, una tierra… ¡La Milpa!",
+          "generationId": "SF68Saq37jNckubTHgGx",
+          "durationSeconds": 2.561,
+          "url": "https://elevenlabs.io/app/flows/eyj7DDAUtBEqCjstPkwP",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/15.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/15.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Milpa!",
+          "generationId": "JEmp3cmrCt9soWjSVt9p",
+          "durationSeconds": 0.76,
+          "url": "https://elevenlabs.io/app/flows/EEz8uPeoSxMrh6r9fCjG",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/15.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/15.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.02
+    },
+    {
+      "number": 16,
+      "name": "La Bandera",
+      "script": "Tres colores al viento… ¡La Bandera!",
+      "url": "https://elevenlabs.io/app/flows/h0vOthYoPTR3caIrlqcv",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/16.mp3",
+      "generationId": "tVj7p6yDb3AfdhUTCPvk",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/16.mp3?v=voice-options-1",
+      "previousScript": "Tres colores y un águila al viento… ¡La Bandera!",
+      "previousDurationSeconds": 3.76,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Tres colores al viento… ¡La Bandera!",
+          "generationId": "tVj7p6yDb3AfdhUTCPvk",
+          "durationSeconds": 2.268,
+          "url": "https://elevenlabs.io/app/flows/h0vOthYoPTR3caIrlqcv",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/16.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/16.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Bandera!",
+          "generationId": "wapTvk0w6DLQZX6xNmbK",
+          "durationSeconds": 0.849,
+          "url": "https://elevenlabs.io/app/flows/WaA64JPo5fFu0rcaAh9J",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/16.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/16.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Tres colores al viento… ¡La Bandera!",
+          "generationId": "KTwwkTqpRwZ0PP9qfQHx",
+          "durationSeconds": 2.162,
+          "url": "https://elevenlabs.io/app/flows/AoTZ9LJHuWgE0vE6BaEK",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/16.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/16.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Bandera!",
+          "generationId": "eK3SvN2qj08dVS7pJY7Y",
+          "durationSeconds": 0.81,
+          "url": "https://elevenlabs.io/app/flows/xi5tzHAHPXzQNVjfiTHQ",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/16.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/16.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.268
+    },
+    {
+      "number": 17,
+      "name": "El Acordeón",
+      "script": "Estira y suena… ¡El Acordeón!",
+      "url": "https://elevenlabs.io/app/flows/YOxJQwnDAmBlSFSFMfSJ",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/17.mp3",
+      "generationId": "UxgdpYdDbSrJJ7NDpYbS",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/17.mp3?v=voice-options-1",
+      "previousScript": "Se estira y nace la música… ¡El Acordeón!",
+      "previousDurationSeconds": 4.32,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Estira y suena… ¡El Acordeón!",
+          "generationId": "UxgdpYdDbSrJJ7NDpYbS",
+          "durationSeconds": 2.198,
+          "url": "https://elevenlabs.io/app/flows/YOxJQwnDAmBlSFSFMfSJ",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/17.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/17.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Acordeón!",
+          "generationId": "3EKIKllMQc1pQM7WxXQS",
+          "durationSeconds": 0.822,
+          "url": "https://elevenlabs.io/app/flows/n7f0ZKFKGW4qMtpWfB8z",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/17.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/17.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Estira y suena… ¡El Acordeón!",
+          "generationId": "eAEW9kMt9b6ZdEA4A7Mw",
+          "durationSeconds": 2.141,
+          "url": "https://elevenlabs.io/app/flows/nUlnDNSQTIOpbMrmk3sU",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/17.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/17.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Acordeón!",
+          "generationId": "3WQ9V1LOr668TdenLDS2",
+          "durationSeconds": 0.803,
+          "url": "https://elevenlabs.io/app/flows/cOxDLIfuGlcCWneSfJaA",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/17.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/17.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.198
+    },
+    {
+      "number": 18,
+      "name": "La Chancla",
+      "script": "Mamá la manda volando… ¡La Chancla!",
+      "url": "https://elevenlabs.io/app/flows/GkTzfgdNNaCfvt58Ljjz",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/18.mp3",
+      "generationId": "UgQ4QYOoUEaA7uKiUrPS",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/18.mp3?v=voice-options-1",
+      "previousScript": "Mamá dijo «¡pórtate bien!»… y salió volando… ¡La Chancla!",
+      "previousDurationSeconds": 4.88,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Mamá la manda volando… ¡La Chancla!",
+          "generationId": "UgQ4QYOoUEaA7uKiUrPS",
+          "durationSeconds": 2.618,
+          "url": "https://elevenlabs.io/app/flows/GkTzfgdNNaCfvt58Ljjz",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/18.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/18.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Chancla!",
+          "generationId": "aaNSvxgv6kfNYgRol6iG",
+          "durationSeconds": 0.828,
+          "url": "https://elevenlabs.io/app/flows/VQTJo9F2ilGOnTqF9ZcW",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/18.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/18.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Mamá la manda volando… ¡La Chancla!",
+          "generationId": "LEy0ThFmCNGB4mzKrQ50",
+          "durationSeconds": 2.493,
+          "url": "https://elevenlabs.io/app/flows/YyhVnPudsDG2Sc3n2gb1",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/18.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/18.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Chancla!",
+          "generationId": "8R6PAilI8Zj1VanNvDcE",
+          "durationSeconds": 0.801,
+          "url": "https://elevenlabs.io/app/flows/2dBgp6Sx8DTq1NaD5UZx",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/18.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/18.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.618
+    },
+    {
+      "number": 19,
+      "name": "El Firulais",
+      "script": "Oyó la bolsa y llegó… ¡El Firulais!",
+      "url": "https://elevenlabs.io/app/flows/ksWuAIKSh3h1WpOcyS7S",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/19.mp3",
+      "generationId": "1Fc4ef0OENXAPzORKOF2",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/19.mp3?v=voice-options-1",
+      "previousScript": "Se hace el sordo hasta que oye la bolsa… ¡El Firulais!",
+      "previousDurationSeconds": 4.16,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Oyó la bolsa y llegó… ¡El Firulais!",
+          "generationId": "1Fc4ef0OENXAPzORKOF2",
+          "durationSeconds": 2.465,
+          "url": "https://elevenlabs.io/app/flows/ksWuAIKSh3h1WpOcyS7S",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/19.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/19.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Firulais!",
+          "generationId": "zJZWPkugxDZvpcAabZyA",
+          "durationSeconds": 0.916,
+          "url": "https://elevenlabs.io/app/flows/TfiVGWkUhfaLDb5spHuA",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/19.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/19.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Oyó la bolsa y llegó… ¡El Firulais!",
+          "generationId": "CyQTc2hQtCNqPCcpZziN",
+          "durationSeconds": 2.38,
+          "url": "https://elevenlabs.io/app/flows/hHI97oVCWCZ2T01RLpVy",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/19.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/19.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Firulais!",
+          "generationId": "yJ7khLa4bQ4JTdCW14DO",
+          "durationSeconds": 0.941,
+          "url": "https://elevenlabs.io/app/flows/1V6WWCYpE2gRHLw72r5o",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/19.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/19.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.465
+    },
+    {
+      "number": 20,
+      "name": "El Michi",
+      "script": "Bigotes y siete siestas… ¡El Michi!",
+      "url": "https://elevenlabs.io/app/flows/JffNRZRi1iMZA0FAZvKO",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/20.mp3",
+      "generationId": "Q09q0Fusij3QHqauUTdn",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/20.mp3?v=voice-options-1",
+      "previousScript": "Con bigotes y siete siestas… ¡El Michi!",
+      "previousDurationSeconds": 3.68,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Bigotes y siete siestas… ¡El Michi!",
+          "generationId": "Q09q0Fusij3QHqauUTdn",
+          "durationSeconds": 2.552,
+          "url": "https://elevenlabs.io/app/flows/JffNRZRi1iMZA0FAZvKO",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/20.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/20.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Michi!",
+          "generationId": "yKe0YbHm6clcvuTAHRJO",
+          "durationSeconds": 0.683,
+          "url": "https://elevenlabs.io/app/flows/GbvcMBYqg6nVt6ZdHd6R",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/20.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/20.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Bigotes y siete siestas… ¡El Michi!",
+          "generationId": "W8FPy9Iyd4IVn5kDaByu",
+          "durationSeconds": 2.493,
+          "url": "https://elevenlabs.io/app/flows/ucStrDfkXrM67PvbkAGq",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/20.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/20.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Michi!",
+          "generationId": "tP2ClVL0qkuDu0pKgUek",
+          "durationSeconds": 0.705,
+          "url": "https://elevenlabs.io/app/flows/8tpEJzyMh0UMxpxR8UWz",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/20.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/20.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.552
+    },
+    {
+      "number": 21,
+      "name": "El Chacmool",
+      "script": "Recostado espera la ofrenda… ¡El Chacmool!",
+      "url": "https://elevenlabs.io/app/flows/WQDTgTKWyVoFJIB99WPq?vs=viewstate_01ma1kgsy8edcb1wpg05bebkqb",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/21.mp3",
+      "generationId": "iJliujTLRVnyPJLHx1xh",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/21.mp3?v=voice-options-1",
+      "previousScript": "Recostado espera la ofrenda… ¡El Chacmool!",
+      "previousDurationSeconds": 3.2,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Recostado espera la ofrenda… ¡El Chacmool!",
+          "generationId": "iJliujTLRVnyPJLHx1xh",
+          "durationSeconds": 3.013,
+          "url": "https://elevenlabs.io/app/flows/WQDTgTKWyVoFJIB99WPq?vs=viewstate_01ma1kgsy8edcb1wpg05bebkqb",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/21.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/21.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Chacmool!",
+          "generationId": "pguW0zz63lDAWFlG7uYR",
+          "durationSeconds": 0.796,
+          "url": "https://elevenlabs.io/app/flows/AfSrMKK86rRLw0n4OUTM",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/21.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/21.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Recostado espera la ofrenda… ¡El Chacmool!",
+          "generationId": "XYLV8gpGDbOj7cQW1VmG",
+          "durationSeconds": 2.53,
+          "url": "https://elevenlabs.io/app/flows/2FbAQuW4GohPDKp0vfcf",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/21.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/21.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Chacmool!",
+          "generationId": "wSu4hyQgOwupsKS9ZF6O",
+          "durationSeconds": 0.863,
+          "url": "https://elevenlabs.io/app/flows/tq5PUsKC5KxVCRm0qDUW",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/21.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/21.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.013
+    },
+    {
+      "number": 22,
+      "name": "La Monarca",
+      "script": "Alas de fiesta… ¡La Monarca!",
+      "url": "https://elevenlabs.io/app/flows/aueiIjmIl99EhNGKMsuH",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/22.mp3",
+      "generationId": "NTmFGTlH7eeCQp6Pnj36",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/22.mp3?v=voice-options-1",
+      "previousScript": "Cruzó medio mapa con sus alas de fiesta… ¡La Monarca!",
+      "previousDurationSeconds": 4.32,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Alas de fiesta… ¡La Monarca!",
+          "generationId": "NTmFGTlH7eeCQp6Pnj36",
+          "durationSeconds": 2.135,
+          "url": "https://elevenlabs.io/app/flows/aueiIjmIl99EhNGKMsuH",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/22.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/22.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Monarca!",
+          "generationId": "Xp46dPJqmgVDLI7PbJWH",
+          "durationSeconds": 0.92,
+          "url": "https://elevenlabs.io/app/flows/0YwZHO2mGXV1MK5LvZNC",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/22.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/22.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Alas de fiesta… ¡La Monarca!",
+          "generationId": "ASkc0k4izafspF3CnO5D",
+          "durationSeconds": 2.071,
+          "url": "https://elevenlabs.io/app/flows/Ibzj4zBwcemfY50WGgdd",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/22.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/22.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Monarca!",
+          "generationId": "zsrIgqNXT1b8l8JPZj6m",
+          "durationSeconds": 0.917,
+          "url": "https://elevenlabs.io/app/flows/VKGPolKaoTelA3G6A2r1",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/22.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/22.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.135
+    },
+    {
+      "number": 23,
+      "name": "La Luna",
+      "script": "Prende el cielo… ¡La Luna!",
+      "url": "https://elevenlabs.io/app/flows/YNddLWHgLMHsSDpbDMb6",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/23.mp3",
+      "generationId": "PqcSJfFHo4Yihi4fQVEG",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/23.mp3?v=voice-options-1",
+      "previousScript": "Cuando el sol se va, ella prende el cielo… ¡La Luna!",
+      "previousDurationSeconds": 3.84,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Prende el cielo… ¡La Luna!",
+          "generationId": "PqcSJfFHo4Yihi4fQVEG",
+          "durationSeconds": 1.836,
+          "url": "https://elevenlabs.io/app/flows/YNddLWHgLMHsSDpbDMb6",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/23.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/23.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Luna!",
+          "generationId": "qLiQ3y0X4IFPYPCUV5wJ",
+          "durationSeconds": 0.74,
+          "url": "https://elevenlabs.io/app/flows/FsTe5vMwK0BwZ8iXpfQl",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/23.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/23.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Prende el cielo… ¡La Luna!",
+          "generationId": "nfZm3Pxv58NJzNOR0AyW",
+          "durationSeconds": 1.67,
+          "url": "https://elevenlabs.io/app/flows/yZ38sF2IchPZCnHvzyaY",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/23.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/23.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Luna!",
+          "generationId": "Ht5XkmoW7xcDCtjoVtFM",
+          "durationSeconds": 0.666,
+          "url": "https://elevenlabs.io/app/flows/jt7nvjK4bq0ZGf4XoIGo",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/23.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/23.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 1.836
+    },
+    {
+      "number": 24,
+      "name": "El Colibrí",
+      "script": "Entre flores va de prisa… ¡El Colibrí!",
+      "url": "https://elevenlabs.io/app/flows/tju6LXKJbTTDSXWDL5Sy?vs=viewstate_01ma1keje7e4xvktj8kh3bavd9",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/24.mp3",
+      "generationId": "5hUZ2qKCyo7Xim5xCBWZ",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/24.mp3?v=voice-options-1",
+      "previousScript": "Entre flores va de prisa… ¡El Colibrí!",
+      "previousDurationSeconds": 3.12,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Entre flores va de prisa… ¡El Colibrí!",
+          "generationId": "5hUZ2qKCyo7Xim5xCBWZ",
+          "durationSeconds": 2.918,
+          "url": "https://elevenlabs.io/app/flows/tju6LXKJbTTDSXWDL5Sy?vs=viewstate_01ma1keje7e4xvktj8kh3bavd9",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/24.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/24.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Colibrí!",
+          "generationId": "d3coz5cUtKEOSLxSaSHk",
+          "durationSeconds": 0.722,
+          "url": "https://elevenlabs.io/app/flows/wF0NNAAii3Wn66vanjxC",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/24.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/24.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Entre flores va de prisa… ¡El Colibrí!",
+          "generationId": "KqTxUzgv0v9Ie6lGJfAg",
+          "durationSeconds": 2.16,
+          "url": "https://elevenlabs.io/app/flows/4bs4ffUE4PPGlK0dr0M0",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/24.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/24.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Colibrí!",
+          "generationId": "LUEgyWtUQXPJP0mk8iQO",
+          "durationSeconds": 0.76,
+          "url": "https://elevenlabs.io/app/flows/eBxmAdFfomnPQ1QcnCAR",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/24.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/24.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.918
+    },
+    {
+      "number": 25,
+      "name": "La Caguama",
+      "script": "Con caparazón y botella… ¡La Caguama!",
+      "url": "https://elevenlabs.io/app/flows/bQNazQ8AafnubTkt8qEz?vs=viewstate_01ma1kejz6e7bsvc870s3b5h1n",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/25.mp3",
+      "generationId": "9BLMqQf3DiJYo58BOFQ6",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/25.mp3?v=voice-options-1",
+      "previousScript": "Con caparazón y botella… ¡La Caguama!",
+      "previousDurationSeconds": 3.2,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Con caparazón y botella… ¡La Caguama!",
+          "generationId": "9BLMqQf3DiJYo58BOFQ6",
+          "durationSeconds": 2.962,
+          "url": "https://elevenlabs.io/app/flows/bQNazQ8AafnubTkt8qEz?vs=viewstate_01ma1kejz6e7bsvc870s3b5h1n",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/25.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/25.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Caguama!",
+          "generationId": "6WkOVbyvwUAlQSIO1lhu",
+          "durationSeconds": 0.867,
+          "url": "https://elevenlabs.io/app/flows/pnG3Io84H7xxuTe5cnvM",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/25.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/25.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Con caparazón y botella… ¡La Caguama!",
+          "generationId": "7mNeGe3xbjSfRy5FzQNf",
+          "durationSeconds": 2.312,
+          "url": "https://elevenlabs.io/app/flows/PAVQN0cjFUXJHHhVJe4u",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/25.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/25.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Caguama!",
+          "generationId": "QgSr2qw4eAAYuVSx1C1o",
+          "durationSeconds": 0.857,
+          "url": "https://elevenlabs.io/app/flows/0IFGSbiggg26Uezn1X12",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/25.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/25.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.962
+    },
+    {
+      "number": 26,
+      "name": "El Café",
+      "script": "Primero el cafecito… ¡El Café!",
+      "url": "https://elevenlabs.io/app/flows/XdXneXJi6GWz2oZvdR6t",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/26.mp3",
+      "generationId": "9HzcmpgTSejJTJl0nN4x",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/26.mp3?v=voice-options-1",
+      "previousScript": "Primero el cafecito, luego me platicas… ¡El Café!",
+      "previousDurationSeconds": 4.24,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Primero el cafecito… ¡El Café!",
+          "generationId": "9HzcmpgTSejJTJl0nN4x",
+          "durationSeconds": 1.791,
+          "url": "https://elevenlabs.io/app/flows/XdXneXJi6GWz2oZvdR6t",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/26.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/26.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Café!",
+          "generationId": "z2E7wUYxFHaybiQTRQ5p",
+          "durationSeconds": 0.605,
+          "url": "https://elevenlabs.io/app/flows/EwhMI9tGRyszUoLnSkyV",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/26.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/26.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Primero el cafecito… ¡El Café!",
+          "generationId": "vHWpKQuilHqsNfpsMROV",
+          "durationSeconds": 1.816,
+          "url": "https://elevenlabs.io/app/flows/0h75ffo5wOckoqvUlwGS",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/26.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/26.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Café!",
+          "generationId": "b8AZw1m1LY1AgTsO48Bc",
+          "durationSeconds": 0.603,
+          "url": "https://elevenlabs.io/app/flows/Y8xfypEW1qX7LgBQtbft",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/26.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/26.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 1.791
+    },
+    {
+      "number": 27,
+      "name": "El Corazón",
+      "script": "Late más fuerte cuando te ve… ¡El Corazón!",
+      "url": "https://elevenlabs.io/app/flows/mP5a4g4EmAIc9U3UoHXs?vs=viewstate_01ma1kgrp8f4b8rdvkckz4y664",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/27.mp3",
+      "generationId": "LV8AL6MR1I1awjAPZZqr",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/27.mp3?v=voice-options-1",
+      "previousScript": "Late más fuerte cuando te ve… ¡El Corazón!",
+      "previousDurationSeconds": 3.28,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Late más fuerte cuando te ve… ¡El Corazón!",
+          "generationId": "LV8AL6MR1I1awjAPZZqr",
+          "durationSeconds": 3.033,
+          "url": "https://elevenlabs.io/app/flows/mP5a4g4EmAIc9U3UoHXs?vs=viewstate_01ma1kgrp8f4b8rdvkckz4y664",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/27.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/27.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Corazón!",
+          "generationId": "fvBvWpeNKCwaheC0QAJC",
+          "durationSeconds": 0.921,
+          "url": "https://elevenlabs.io/app/flows/OJis6YccA5x6KGpldzF9",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/27.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/27.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Late más fuerte cuando te ve… ¡El Corazón!",
+          "generationId": "1mUVU0BlXIrSZZHraDGq",
+          "durationSeconds": 2.474,
+          "url": "https://elevenlabs.io/app/flows/R36RgR8wxWVroqXPHC6g",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/27.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/27.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Corazón!",
+          "generationId": "awrcf3Zk48jFP6r5gsTm",
+          "durationSeconds": 0.804,
+          "url": "https://elevenlabs.io/app/flows/b04H5ERkSeZLYSWIPcbS",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/27.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/27.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.033
+    },
+    {
+      "number": 28,
+      "name": "El Pozole",
+      "script": "Rábanos y caldito… ¡El Pozole!",
+      "url": "https://elevenlabs.io/app/flows/tZ88FfEapx8SKezDzUJg",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/28.mp3",
+      "generationId": "MumxR6B1OU6zMNpV5KoL",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/28.mp3?v=voice-options-1",
+      "previousScript": "Con rábanos y su caldito… ¡El Pozole!",
+      "previousDurationSeconds": 3.28,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Rábanos y caldito… ¡El Pozole!",
+          "generationId": "MumxR6B1OU6zMNpV5KoL",
+          "durationSeconds": 2.348,
+          "url": "https://elevenlabs.io/app/flows/tZ88FfEapx8SKezDzUJg",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/28.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/28.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Pozole!",
+          "generationId": "yEw5oIwr97AEZsUuP2TT",
+          "durationSeconds": 0.773,
+          "url": "https://elevenlabs.io/app/flows/sZsvQeYJIfrYUwsOnIi6",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/28.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/28.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Rábanos y caldito… ¡El Pozole!",
+          "generationId": "Yz906sMqq5xv6uNYvyJV",
+          "durationSeconds": 2.261,
+          "url": "https://elevenlabs.io/app/flows/NxqZZUsfxMpvAxiAQit9",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/28.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/28.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Pozole!",
+          "generationId": "pGiCv9AVeAzN453E9JUq",
+          "durationSeconds": 0.814,
+          "url": "https://elevenlabs.io/app/flows/1ggOavtq6psqTNd7MfKp",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/28.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/28.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.348
+    },
+    {
+      "number": 29,
+      "name": "El Chamoy",
+      "script": "Dulce y picosito… ¡El Chamoy!",
+      "url": "https://elevenlabs.io/app/flows/uzGyEXZKRRt0KDJQcnDb",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/29.mp3",
+      "generationId": "xaEsSVxFFWPfkpIqBp50",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/29.mp3?v=voice-options-1",
+      "previousScript": "Dulce, picoso y pegajoso… ¡El Chamoy!",
+      "previousDurationSeconds": 3.76,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Dulce y picosito… ¡El Chamoy!",
+          "generationId": "xaEsSVxFFWPfkpIqBp50",
+          "durationSeconds": 2.317,
+          "url": "https://elevenlabs.io/app/flows/uzGyEXZKRRt0KDJQcnDb",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/29.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/29.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Chamoy!",
+          "generationId": "YSo3t0eJEHEO2dAaueXQ",
+          "durationSeconds": 0.714,
+          "url": "https://elevenlabs.io/app/flows/3LQAUXnoYgCHddavBPZn",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/29.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/29.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Dulce y picosito… ¡El Chamoy!",
+          "generationId": "gYSqaDXsdVJAhAE3F4WB",
+          "durationSeconds": 2.206,
+          "url": "https://elevenlabs.io/app/flows/5v3YFB7CshO7TV8coHEW",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/29.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/29.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Chamoy!",
+          "generationId": "KAQvDtHsghspdvgHEUGW",
+          "durationSeconds": 0.761,
+          "url": "https://elevenlabs.io/app/flows/VeZhYGLMzxtxXDSNnprk",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/29.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/29.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.317
+    },
+    {
+      "number": 30,
+      "name": "El Aguachile",
+      "script": "Limón y chile… ¡El Aguachile!",
+      "url": "https://elevenlabs.io/app/flows/4nwZMKvU6Sp4MFvzqdoK",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/30.mp3",
+      "generationId": "cmdWo4tDSAJ87SGoDSgf",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/30.mp3?v=voice-options-1",
+      "previousScript": "Limón y chile junto al mar… ¡El Aguachile!",
+      "previousDurationSeconds": 3.28,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Limón y chile… ¡El Aguachile!",
+          "generationId": "cmdWo4tDSAJ87SGoDSgf",
+          "durationSeconds": 2.034,
+          "url": "https://elevenlabs.io/app/flows/4nwZMKvU6Sp4MFvzqdoK",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/30.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/30.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Aguachile!",
+          "generationId": "LnhLs8SkqYyvU1x4VVKr",
+          "durationSeconds": 0.843,
+          "url": "https://elevenlabs.io/app/flows/xCj7syWxJKt5GawN35ne",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/30.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/30.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Limón y chile… ¡El Aguachile!",
+          "generationId": "cfeZZbXwCeVrc9LOomZR",
+          "durationSeconds": 2.125,
+          "url": "https://elevenlabs.io/app/flows/YZkEH44zA7IEyEPTDKAG",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/30.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/30.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Aguachile!",
+          "generationId": "vs8ny08NnqMYF3l8mxFq",
+          "durationSeconds": 0.889,
+          "url": "https://elevenlabs.io/app/flows/NRojhci81QfrfHU6vnYd",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/30.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/30.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.034
+    },
+    {
+      "number": 31,
+      "name": "La Matraca",
+      "script": "¡Dale manivela!… ¡La Matraca!",
+      "url": "https://elevenlabs.io/app/flows/52unjf7zTTdnva0qqUr5",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/31.mp3",
+      "generationId": "gFogengqdwhYtzwqjqce",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/31.mp3?v=voice-options-1",
+      "previousScript": "Si la fiesta está callada, dale manivela… ¡La Matraca!",
+      "previousDurationSeconds": 4.08,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡Dale manivela!… ¡La Matraca!",
+          "generationId": "gFogengqdwhYtzwqjqce",
+          "durationSeconds": 2.251,
+          "url": "https://elevenlabs.io/app/flows/52unjf7zTTdnva0qqUr5",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/31.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/31.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Matraca!",
+          "generationId": "aFYdY0JpbmMs377tLo4R",
+          "durationSeconds": 0.915,
+          "url": "https://elevenlabs.io/app/flows/2Oz1QAFb17GEhDJIcK5W",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/31.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/31.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡Dale manivela!… ¡La Matraca!",
+          "generationId": "IfvwozHoQED5ZmeMvvuS",
+          "durationSeconds": 2.149,
+          "url": "https://elevenlabs.io/app/flows/2t3BlkOxQ5WEt7lNxlmy",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/31.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/31.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Matraca!",
+          "generationId": "qN6ndNHUPdnlUgAO6e27",
+          "durationSeconds": 0.943,
+          "url": "https://elevenlabs.io/app/flows/lqMXYqdz3sMvZ0BGpBiT",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/31.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/31.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.251
+    },
+    {
+      "number": 32,
+      "name": "El Mariachi",
+      "script": "¡Afinen el guitarrón!… ¡El Mariachi!",
+      "url": "https://elevenlabs.io/app/flows/vIR1fCNngfh7Y5CdOZom",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/32.mp3",
+      "generationId": "Vd7qgANTyIMeF8tnjOAx",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/32.mp3?v=voice-options-1",
+      "previousScript": "Afine el guitarrón, que va la serenata… ¡El Mariachi!",
+      "previousDurationSeconds": 4.48,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡Afinen el guitarrón!… ¡El Mariachi!",
+          "generationId": "Vd7qgANTyIMeF8tnjOAx",
+          "durationSeconds": 2.381,
+          "url": "https://elevenlabs.io/app/flows/vIR1fCNngfh7Y5CdOZom",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/32.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/32.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Mariachi!",
+          "generationId": "rNU2JwAWkZV2edFttPa8",
+          "durationSeconds": 0.887,
+          "url": "https://elevenlabs.io/app/flows/zyZfd2VinVfSNhixXaR1",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/32.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/32.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡Afinen el guitarrón!… ¡El Mariachi!",
+          "generationId": "jse7jgY65boDK1MS5Z9d",
+          "durationSeconds": 2.243,
+          "url": "https://elevenlabs.io/app/flows/zLEz7p43dNcEIvrO1RO9",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/32.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/32.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Mariachi!",
+          "generationId": "lWd3o6ApJcqVYaNfXweW",
+          "durationSeconds": 0.852,
+          "url": "https://elevenlabs.io/app/flows/aFQ079guZdNQshQdO8BP",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/32.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/32.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.381
+    },
+    {
+      "number": 33,
+      "name": "La Araña",
+      "script": "Ocho patas, rodillas rojas… ¡La Araña!",
+      "url": "https://elevenlabs.io/app/flows/mcCRneOTR9Dpb6daKUXg",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/33.mp3",
+      "artworkCandidate": "frontend/public/concept-art/cards-v2/33-arana-ocho-patas.png",
+      "generationId": "1chD2rPmVIED2mZ0CShn",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/33.mp3?v=voice-options-1",
+      "productionArtwork": "https://play.axolot.to/cartas-edicion6/33-corregida.webp",
+      "artworkRelease": "Published with the production voices.",
+      "previousScript": "Ocho patas con rodillas rojas… ¡La Araña!",
+      "previousDurationSeconds": 3.44,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Ocho patas, rodillas rojas… ¡La Araña!",
+          "generationId": "1chD2rPmVIED2mZ0CShn",
+          "durationSeconds": 2.615,
+          "url": "https://elevenlabs.io/app/flows/mcCRneOTR9Dpb6daKUXg",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/33.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/33.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Araña!",
+          "generationId": "JjrHuRhQexegAsx1dk0V",
+          "durationSeconds": 0.833,
+          "url": "https://elevenlabs.io/app/flows/JRZvXtG5lOTameKz9U2U",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/33.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/33.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Ocho patas, rodillas rojas… ¡La Araña!",
+          "generationId": "uYwW6kUA6l9SvypWGp8z",
+          "durationSeconds": 2.48,
+          "url": "https://elevenlabs.io/app/flows/KYy9UdUJdBx0WPkSPwsh",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/33.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/33.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Araña!",
+          "generationId": "Va30koFW5bu4enwskzKc",
+          "durationSeconds": 0.792,
+          "url": "https://elevenlabs.io/app/flows/edx5hr9RhxYTukyMek4M",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/33.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/33.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.615
+    },
+    {
+      "number": 34,
+      "name": "El Alebrije",
+      "script": "Mil colores en un cuerpo… ¡El Alebrije!",
+      "url": "https://elevenlabs.io/app/flows/QqTHoaGhhPR60EU0kves?vs=viewstate_01ma1kmdxnfwg90v4gn5jbzyvv",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/34.mp3",
+      "generationId": "kMnjIf6ZnNCioytAaK2K",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/34.mp3?v=voice-options-1",
+      "previousScript": "Mil colores en un cuerpo… ¡El Alebrije!",
+      "previousDurationSeconds": 3.12,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Mil colores en un cuerpo… ¡El Alebrije!",
+          "generationId": "kMnjIf6ZnNCioytAaK2K",
+          "durationSeconds": 2.96,
+          "url": "https://elevenlabs.io/app/flows/QqTHoaGhhPR60EU0kves?vs=viewstate_01ma1kmdxnfwg90v4gn5jbzyvv",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/34.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/34.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Alebrije!",
+          "generationId": "nwBuLmZTaR7SHsjFcNsM",
+          "durationSeconds": 0.848,
+          "url": "https://elevenlabs.io/app/flows/xstv60cPbp4EecKDDvbx",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/34.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/34.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Mil colores en un cuerpo… ¡El Alebrije!",
+          "generationId": "zY0ELWvFNR4dL5EqY4tY",
+          "durationSeconds": 2.396,
+          "url": "https://elevenlabs.io/app/flows/UkeXkzQMxYuBJ36oVjTt",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/34.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/34.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Alebrije!",
+          "generationId": "FamnUAMsuZQTqnG1OFq5",
+          "durationSeconds": 0.807,
+          "url": "https://elevenlabs.io/app/flows/VZ1Fwz2uT87mI0cwKt83",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/34.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/34.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.96
+    },
+    {
+      "number": 35,
+      "name": "La Estrella",
+      "script": "Pide un deseo antes de que se vaya… ¡La Estrella!",
+      "url": "https://elevenlabs.io/app/flows/JfgHqwCA96AXbTJw5DKl?vs=viewstate_01ma1md8v1fx19nd8x56ejwk0p",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/35.mp3",
+      "generationId": "jzdmM0LH0QPytX9kBsnY",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/35.mp3?v=voice-options-1",
+      "previousScript": "Pide un deseo antes de que se vaya… ¡La Estrella!",
+      "previousDurationSeconds": 3.36,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Pide un deseo antes de que se vaya… ¡La Estrella!",
+          "generationId": "jzdmM0LH0QPytX9kBsnY",
+          "durationSeconds": 3.122,
+          "url": "https://elevenlabs.io/app/flows/JfgHqwCA96AXbTJw5DKl?vs=viewstate_01ma1md8v1fx19nd8x56ejwk0p",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/35.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/35.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Estrella!",
+          "generationId": "eI1MqGQ4kjRfnzxBNgyM",
+          "durationSeconds": 0.896,
+          "url": "https://elevenlabs.io/app/flows/KsD0vX8KwBusNO0Mun1m",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/35.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/35.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Pide un deseo antes de que se vaya… ¡La Estrella!",
+          "generationId": "1z7p3HDBtV2jf3TK4A9v",
+          "durationSeconds": 2.399,
+          "url": "https://elevenlabs.io/app/flows/1vcgEJKAdJhLVgLdvtE4",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/35.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/35.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Estrella!",
+          "generationId": "vHU0XZBGXtHD5zvn2F1s",
+          "durationSeconds": 0.856,
+          "url": "https://elevenlabs.io/app/flows/XqQ3B4sEgJJ8PBdrN2C7",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/35.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/35.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.122
+    },
+    {
+      "number": 36,
+      "name": "El Pan",
+      "script": "Pa’l frío y pa’l susto… ¡El Pan!",
+      "url": "https://elevenlabs.io/app/flows/blGIBlkIkrRgczFC8VQk",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/36.mp3",
+      "generationId": "s1zfmDJc3ZOhAlxFkfAJ",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/36.mp3?v=voice-options-1",
+      "previousScript": "Pa’l frío y pa’l susto, ya sabes qué… ¡El Pan!",
+      "previousDurationSeconds": 4.0,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Pa’l frío y pa’l susto… ¡El Pan!",
+          "generationId": "s1zfmDJc3ZOhAlxFkfAJ",
+          "durationSeconds": 2.028,
+          "url": "https://elevenlabs.io/app/flows/blGIBlkIkrRgczFC8VQk",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/36.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/36.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Pan!",
+          "generationId": "c90oarqwAA9Wxa6LzLwn",
+          "durationSeconds": 0.629,
+          "url": "https://elevenlabs.io/app/flows/mOIkXF1qY65xTeUs5YRQ",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/36.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/36.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Pa’l frío y pa’l susto… ¡El Pan!",
+          "generationId": "vnStUNZbcBrimuWekWKS",
+          "durationSeconds": 1.895,
+          "url": "https://elevenlabs.io/app/flows/GTpv7IGqGlzZoTVXeztN",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/36.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/36.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Pan!",
+          "generationId": "WFh2SVL52shhJFAtJ0qh",
+          "durationSeconds": 0.592,
+          "url": "https://elevenlabs.io/app/flows/kfsOkATO6C1l2cqdOLuA",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/36.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/36.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.028
+    },
+    {
+      "number": 37,
+      "name": "El Tlacuache",
+      "script": "Se hace el muertito… ¡El Tlacuache!",
+      "url": "https://elevenlabs.io/app/flows/IkO2hYqfFEjfpGohsCBw",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/37.mp3",
+      "generationId": "19NSFKFxWmTWjPRXp41f",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/37.mp3?v=voice-options-1",
+      "previousScript": "Si lo cachas de noche, se hace el muertito… ¡El Tlacuache!",
+      "previousDurationSeconds": 4.08,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Se hace el muertito… ¡El Tlacuache!",
+          "generationId": "19NSFKFxWmTWjPRXp41f",
+          "durationSeconds": 2.065,
+          "url": "https://elevenlabs.io/app/flows/IkO2hYqfFEjfpGohsCBw",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/37.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/37.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Tlacuache!",
+          "generationId": "0h5J3Sc2R1gnduNZNttH",
+          "durationSeconds": 0.901,
+          "url": "https://elevenlabs.io/app/flows/X7DrhrklB4qoPKZwuCOw",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/37.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/37.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Se hace el muertito… ¡El Tlacuache!",
+          "generationId": "PiGM1RCO6K3odwXdfhiL",
+          "durationSeconds": 2.112,
+          "url": "https://elevenlabs.io/app/flows/SbXPVgZgxHhYsNS2wGDq",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/37.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/37.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Tlacuache!",
+          "generationId": "D2AW4QghnVx4xmfO7kab",
+          "durationSeconds": 0.915,
+          "url": "https://elevenlabs.io/app/flows/lLfCNZyCyXbmWIs8Ox77",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/37.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/37.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.065
+    },
+    {
+      "number": 38,
+      "name": "El Taco",
+      "script": "¡Doble copia, con todo!… ¡El Taco!",
+      "url": "https://elevenlabs.io/app/flows/HrcF9NmY1BAFQjqp6hoD",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/38.mp3",
+      "generationId": "MyKqpDpkMUETwizyvukZ",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/38.mp3?v=voice-options-1",
+      "previousScript": "¡Doble copia y con todo, porfa!… ¡El Taco!",
+      "previousDurationSeconds": 3.28,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡Doble copia, con todo!… ¡El Taco!",
+          "generationId": "MyKqpDpkMUETwizyvukZ",
+          "durationSeconds": 2.63,
+          "url": "https://elevenlabs.io/app/flows/HrcF9NmY1BAFQjqp6hoD",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/38.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/38.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Taco!",
+          "generationId": "x7arrXMcu9EPTLskB94S",
+          "durationSeconds": 0.688,
+          "url": "https://elevenlabs.io/app/flows/hviksI2JGhD3YEKkfGio",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/38.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/38.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡Doble copia, con todo!… ¡El Taco!",
+          "generationId": "Yod1hxfGFeKEa5LLYVLl",
+          "durationSeconds": 2.599,
+          "url": "https://elevenlabs.io/app/flows/jwWQe2osNdHzsafeYqas",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/38.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/38.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Taco!",
+          "generationId": "6GDIbEcqRR3DPdFhCMD8",
+          "durationSeconds": 0.71,
+          "url": "https://elevenlabs.io/app/flows/9wYlX08NqHKAJq7sL3oL",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/38.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/38.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.63
+    },
+    {
+      "number": 39,
+      "name": "El Nopal",
+      "script": "Con espinas y tunas… ¡El Nopal!",
+      "url": "https://elevenlabs.io/app/flows/Is6TrBRHmSEcgRTe2jKa?vs=viewstate_01ma1kmejnfen9j0gr3x548yq4",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/39.mp3",
+      "generationId": "oMSHVIAbh7uGxu1NxQqY",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/39.mp3?v=voice-options-1",
+      "previousScript": "Con espinas y tunas… ¡El Nopal!",
+      "previousDurationSeconds": 2.96,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Con espinas y tunas… ¡El Nopal!",
+          "generationId": "oMSHVIAbh7uGxu1NxQqY",
+          "durationSeconds": 2.764,
+          "url": "https://elevenlabs.io/app/flows/Is6TrBRHmSEcgRTe2jKa?vs=viewstate_01ma1kmejnfen9j0gr3x548yq4",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/39.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/39.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Nopal!",
+          "generationId": "wko43gzW4dogqAkV18pq",
+          "durationSeconds": 0.743,
+          "url": "https://elevenlabs.io/app/flows/Of40Wuzi7RwkAVr515ol",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/39.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/39.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Con espinas y tunas… ¡El Nopal!",
+          "generationId": "FMMyuNb19o2ita6iHtyz",
+          "durationSeconds": 2.222,
+          "url": "https://elevenlabs.io/app/flows/dp0btvvrshWdASqh6VXK",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/39.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/39.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Nopal!",
+          "generationId": "di5ativh6WReVl3wmNsY",
+          "durationSeconds": 0.745,
+          "url": "https://elevenlabs.io/app/flows/blalMq3Kl1D0Arjgz7Ff",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/39.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/39.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.764
+    },
+    {
+      "number": 40,
+      "name": "El Alacrán",
+      "script": "Cola en alto… ¡El Alacrán!",
+      "url": "https://elevenlabs.io/app/flows/YigNLoJsYmv0Q3DuuRZ6",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/40.mp3",
+      "generationId": "vw4RXwgYjJfLGcl9tLZN",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/40.mp3?v=voice-options-1",
+      "previousScript": "Entre piedras se esconde con la cola levantada… ¡El Alacrán!",
+      "previousDurationSeconds": 3.84,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Cola en alto… ¡El Alacrán!",
+          "generationId": "vw4RXwgYjJfLGcl9tLZN",
+          "durationSeconds": 1.73,
+          "url": "https://elevenlabs.io/app/flows/YigNLoJsYmv0Q3DuuRZ6",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/40.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/40.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Alacrán!",
+          "generationId": "1vyxqgKHBPaXi5L8wuFZ",
+          "durationSeconds": 0.807,
+          "url": "https://elevenlabs.io/app/flows/A1jms1B0f78r2yojrcuQ",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/40.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/40.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Cola en alto… ¡El Alacrán!",
+          "generationId": "E4wfDkmf54oozpDjovXy",
+          "durationSeconds": 1.766,
+          "url": "https://elevenlabs.io/app/flows/1w95uxKO9MVBfJKqw5DH",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/40.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/40.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Alacrán!",
+          "generationId": "E6KDOq2lbDnXuTgfsKn5",
+          "durationSeconds": 0.799,
+          "url": "https://elevenlabs.io/app/flows/SWTUZdGlyyYm0ygT37LX",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/40.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/40.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 1.73
+    },
+    {
+      "number": 41,
+      "name": "La Rosa",
+      "script": "Entre pétalos y espinas… ¡La Rosa!",
+      "url": "https://elevenlabs.io/app/flows/GQYAbrnqhgBdjHae1YCY?vs=viewstate_01ma1mgyf9ffvben7k1cnzz2kv",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/41.mp3",
+      "generationId": "b0kQvRdidjRH1HvtzHLU",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/41.mp3?v=voice-options-1",
+      "previousScript": "Entre pétalos y espinas… ¡La Rosa!",
+      "previousDurationSeconds": 3.2,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Entre pétalos y espinas… ¡La Rosa!",
+          "generationId": "b0kQvRdidjRH1HvtzHLU",
+          "durationSeconds": 2.886,
+          "url": "https://elevenlabs.io/app/flows/GQYAbrnqhgBdjHae1YCY?vs=viewstate_01ma1mgyf9ffvben7k1cnzz2kv",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/41.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/41.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Rosa!",
+          "generationId": "VmZnsqGFQ2xNwAswQS2e",
+          "durationSeconds": 0.746,
+          "url": "https://elevenlabs.io/app/flows/Yci9R2hfRaPcMZBLm5Ne",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/41.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/41.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Entre pétalos y espinas… ¡La Rosa!",
+          "generationId": "RCuIwxWtSBCir0rhpB7u",
+          "durationSeconds": 2.394,
+          "url": "https://elevenlabs.io/app/flows/15I7uztAMfhUqKRFTWfY",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/41.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/41.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Rosa!",
+          "generationId": "e5SSuDXntRCfEQLZFV84",
+          "durationSeconds": 0.735,
+          "url": "https://elevenlabs.io/app/flows/DTjaWgjjk00HvX7wedMG",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/41.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/41.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.886
+    },
+    {
+      "number": 42,
+      "name": "La Calavera",
+      "script": "Sonríe con puro hueso… ¡La Calavera!",
+      "url": "https://elevenlabs.io/app/flows/VTaZFs31UzCRR8jIZSpv",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/42.mp3",
+      "generationId": "JXxikHfLpuhGsKXeHrPp",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/42.mp3?v=voice-options-1",
+      "previousScript": "Sonríe con puro huesito… ¡La Calavera!",
+      "previousDurationSeconds": 3.76,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Sonríe con puro hueso… ¡La Calavera!",
+          "generationId": "JXxikHfLpuhGsKXeHrPp",
+          "durationSeconds": 2.816,
+          "url": "https://elevenlabs.io/app/flows/VTaZFs31UzCRR8jIZSpv",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/42.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/42.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Calavera!",
+          "generationId": "XYfV9rZCD9tMZw1yYttf",
+          "durationSeconds": 0.913,
+          "url": "https://elevenlabs.io/app/flows/z9XFdw9GoczccqRmO5GN",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/42.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/42.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Sonríe con puro hueso… ¡La Calavera!",
+          "generationId": "5Zna6dytL9XCFTwba6rn",
+          "durationSeconds": 2.774,
+          "url": "https://elevenlabs.io/app/flows/Rv3znxbJ384gEazZO3sB",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/42.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/42.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Calavera!",
+          "generationId": "sxHlOl2m1V9bbwUbnhj0",
+          "durationSeconds": 0.931,
+          "url": "https://elevenlabs.io/app/flows/xe5B9QHbjSefxIO5aQ0E",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/42.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/42.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.816
+    },
+    {
+      "number": 43,
+      "name": "La Campana",
+      "script": "Repica en el pueblo… ¡La Campana!",
+      "url": "https://elevenlabs.io/app/flows/fhyGgNO44SQnrgSXW2Hj",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/43.mp3",
+      "generationId": "A3hNcxtmG4O3BqZNLQcY",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/43.mp3?v=voice-options-1",
+      "previousScript": "Que suene en todo el pueblo… ¡La Campana!",
+      "previousDurationSeconds": 3.52,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Repica en el pueblo… ¡La Campana!",
+          "generationId": "A3hNcxtmG4O3BqZNLQcY",
+          "durationSeconds": 2.196,
+          "url": "https://elevenlabs.io/app/flows/fhyGgNO44SQnrgSXW2Hj",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/43.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/43.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Campana!",
+          "generationId": "qZbpJwauJ8sabmq7sona",
+          "durationSeconds": 0.926,
+          "url": "https://elevenlabs.io/app/flows/qIpIdeePuaKRB1whFxOm",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/43.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/43.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Repica en el pueblo… ¡La Campana!",
+          "generationId": "OMsEFFLtvHFFUcN2bMv4",
+          "durationSeconds": 2.039,
+          "url": "https://elevenlabs.io/app/flows/f6dFySHce2b80LTqb2oD",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/43.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/43.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Campana!",
+          "generationId": "PiyPYBawnMaXNCvyIC7U",
+          "durationSeconds": 0.909,
+          "url": "https://elevenlabs.io/app/flows/fGC4ZU1k6Jt3NoTDsKRi",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/43.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/43.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.196
+    },
+    {
+      "number": 44,
+      "name": "El Cantarito",
+      "script": "En barro sabe mejor… ¡El Cantarito!",
+      "url": "https://elevenlabs.io/app/flows/hDx9qMPXHHR2kuyAI2ws",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/44.mp3",
+      "generationId": "tkysVqONyJOlFpmDwQzc",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/44.mp3?v=voice-options-1",
+      "previousScript": "En barro sabe mejor… ¡El Cantarito!",
+      "previousDurationSeconds": 3.12,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "En barro sabe mejor… ¡El Cantarito!",
+          "generationId": "tkysVqONyJOlFpmDwQzc",
+          "durationSeconds": 2.43,
+          "url": "https://elevenlabs.io/app/flows/hDx9qMPXHHR2kuyAI2ws",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/44.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/44.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Cantarito!",
+          "generationId": "t6gFcUSIbI2HoKiJOez9",
+          "durationSeconds": 0.933,
+          "url": "https://elevenlabs.io/app/flows/bYJyaSN4VtNNfHkqmJyl",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/44.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/44.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "En barro sabe mejor… ¡El Cantarito!",
+          "generationId": "v0XZOseGQmTE4oCiwVlD",
+          "durationSeconds": 2.492,
+          "url": "https://elevenlabs.io/app/flows/e6Aj5DVgwVnRGCRgeRqR",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/44.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/44.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Cantarito!",
+          "generationId": "9l9IcuqfM2TIHVCiltMc",
+          "durationSeconds": 0.951,
+          "url": "https://elevenlabs.io/app/flows/eHcXFxetSxplkWYygc8D",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/44.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/44.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.43
+    },
+    {
+      "number": 45,
+      "name": "El Cacomixtle",
+      "script": "Cola rayada… ¡El Cacomixtle!",
+      "url": "https://elevenlabs.io/app/flows/kh3naNH6lkz0lzNfIhan",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/45.mp3",
+      "generationId": "SPx1CJFTGyxeg8oxvmKV",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/45.mp3?v=voice-options-1",
+      "previousScript": "Cola rayada de medianoche… ¡El Cacomixtle!",
+      "previousDurationSeconds": 3.52,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Cola rayada… ¡El Cacomixtle!",
+          "generationId": "SPx1CJFTGyxeg8oxvmKV",
+          "durationSeconds": 1.888,
+          "url": "https://elevenlabs.io/app/flows/kh3naNH6lkz0lzNfIhan",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/45.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/45.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Cacomixtle!",
+          "generationId": "iGZD2BmAOEPfdhizP294",
+          "durationSeconds": 0.988,
+          "url": "https://elevenlabs.io/app/flows/6ccdzs8Mwx1ePYaVGNgF",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/45.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/45.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Cola rayada… ¡El Cacomixtle!",
+          "generationId": "aLtnyEz1nFpvRP7qhFI3",
+          "durationSeconds": 2.063,
+          "url": "https://elevenlabs.io/app/flows/EVXjHqyABvzdjzMzUzdO",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/45.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/45.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Cacomixtle!",
+          "generationId": "xJpCJEQ7DG20ACuQrK6J",
+          "durationSeconds": 0.928,
+          "url": "https://elevenlabs.io/app/flows/xwzscyJpbcHazYgd22ZB",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/45.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/45.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 1.888
+    },
+    {
+      "number": 46,
+      "name": "El Sol",
+      "script": "¡Saquen la ropa!… ¡El Sol!",
+      "url": "https://elevenlabs.io/app/flows/gyRH8uh0f58555xQ9SIM",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/46.mp3",
+      "generationId": "XzSUek0K2SYFfBU50Y26",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/46.mp3?v=voice-options-1",
+      "previousScript": "¡Ya salió, saquen la ropa al tendedero!… ¡El Sol!",
+      "previousDurationSeconds": 3.76,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡Saquen la ropa!… ¡El Sol!",
+          "generationId": "XzSUek0K2SYFfBU50Y26",
+          "durationSeconds": 1.833,
+          "url": "https://elevenlabs.io/app/flows/gyRH8uh0f58555xQ9SIM",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/46.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/46.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Sol!",
+          "generationId": "8zgVckbIgtmak2QD2O9A",
+          "durationSeconds": 0.714,
+          "url": "https://elevenlabs.io/app/flows/GVPfMJMUfi5T0axIDk9g",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/46.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/46.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡Saquen la ropa!… ¡El Sol!",
+          "generationId": "DTCt46UBmjdGnk40lV2X",
+          "durationSeconds": 1.663,
+          "url": "https://elevenlabs.io/app/flows/4iM9jv91Bj5arym25OmB",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/46.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/46.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Sol!",
+          "generationId": "DiJOBGGv4Ix6TUl4LLMC",
+          "durationSeconds": 0.615,
+          "url": "https://elevenlabs.io/app/flows/ZBBPZxSXZMiTQ50epotH",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/46.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/46.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 1.833
+    },
+    {
+      "number": 47,
+      "name": "El Penacho",
+      "script": "Plumas que miran al cielo… ¡El Penacho!",
+      "url": "https://elevenlabs.io/app/flows/yZYwxJf8mSTFpDpOMpHF?vs=viewstate_01ma1mhcx9ecsvm3b3t886pt9f",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/47.mp3",
+      "generationId": "htzGKadckI7Z2S5AnaIb",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/47.mp3?v=voice-options-1",
+      "previousScript": "Plumas que miran al cielo… ¡El Penacho!",
+      "previousDurationSeconds": 3.2,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Plumas que miran al cielo… ¡El Penacho!",
+          "generationId": "htzGKadckI7Z2S5AnaIb",
+          "durationSeconds": 2.814,
+          "url": "https://elevenlabs.io/app/flows/yZYwxJf8mSTFpDpOMpHF?vs=viewstate_01ma1mhcx9ecsvm3b3t886pt9f",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/47.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/47.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Penacho!",
+          "generationId": "0lcwS7wFdI1Tx5pv8FXR",
+          "durationSeconds": 0.813,
+          "url": "https://elevenlabs.io/app/flows/Q5da112rXQKxah1uBfYt",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/47.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/47.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Plumas que miran al cielo… ¡El Penacho!",
+          "generationId": "5OPLjzEOJ2swaFwJ5dks",
+          "durationSeconds": 2.382,
+          "url": "https://elevenlabs.io/app/flows/SIlZXjgp0fiNDFtAYkbv",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/47.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/47.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Penacho!",
+          "generationId": "O8WBqgUXnvuRlkU7ITDG",
+          "durationSeconds": 0.785,
+          "url": "https://elevenlabs.io/app/flows/nz56WQ1HYBG70ZzaBr2Q",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/47.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/47.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.814
+    },
+    {
+      "number": 48,
+      "name": "La Chalupa",
+      "script": "En el canal va remando… ¡La Chalupa!",
+      "url": "https://elevenlabs.io/app/flows/JXJ5A1tXdDJYX8B7YRJR?vs=viewstate_01ma1mh1rfe5qaaxhf7bv923xx",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/48.mp3",
+      "generationId": "Ng1Ed9tFiiGaVc0vv3c6",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/48.mp3?v=voice-options-1",
+      "previousScript": "En el canal va remando… ¡La Chalupa!",
+      "previousDurationSeconds": 3.36,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "En el canal va remando… ¡La Chalupa!",
+          "generationId": "Ng1Ed9tFiiGaVc0vv3c6",
+          "durationSeconds": 3.03,
+          "url": "https://elevenlabs.io/app/flows/JXJ5A1tXdDJYX8B7YRJR?vs=viewstate_01ma1mh1rfe5qaaxhf7bv923xx",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/48.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/48.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Chalupa!",
+          "generationId": "zBrzBUlzr8PRCoZMcLVD",
+          "durationSeconds": 0.898,
+          "url": "https://elevenlabs.io/app/flows/2lGMV7NXgm5Uf5HvmrCl",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/48.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/48.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "En el canal va remando… ¡La Chalupa!",
+          "generationId": "XPPkwMwNQN4XGGgnuuWL",
+          "durationSeconds": 2.337,
+          "url": "https://elevenlabs.io/app/flows/9jLp3qjswSDdjk97H1Et",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/48.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/48.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Chalupa!",
+          "generationId": "AZJgeRiexWIBN3J00qCu",
+          "durationSeconds": 0.817,
+          "url": "https://elevenlabs.io/app/flows/NNw1wmFNWsLJbsAMf4R6",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/48.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/48.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.03
+    },
+    {
+      "number": 49,
+      "name": "El Vocho",
+      "script": "Redondito y amarillito… ¡El Vocho!",
+      "url": "https://elevenlabs.io/app/flows/0e0Q5LGN7BCtPycIjYPH",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/49.mp3",
+      "generationId": "lG4GFW6iIDQPFPFkbSA2",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/49.mp3?v=voice-options-1",
+      "previousScript": "Amarillo y redondito, se estaciona en cualquier ladito… ¡El Vocho!",
+      "previousDurationSeconds": 4.64,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Redondito y amarillito… ¡El Vocho!",
+          "generationId": "lG4GFW6iIDQPFPFkbSA2",
+          "durationSeconds": 2.449,
+          "url": "https://elevenlabs.io/app/flows/0e0Q5LGN7BCtPycIjYPH",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/49.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/49.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Vocho!",
+          "generationId": "AYjfkxZkd9dlYH2eckXG",
+          "durationSeconds": 0.696,
+          "url": "https://elevenlabs.io/app/flows/PdQGu5HPAlR6jRXSmgyw",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/49.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/49.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Redondito y amarillito… ¡El Vocho!",
+          "generationId": "VKT1bp7T8WmpgtGHITdC",
+          "durationSeconds": 2.43,
+          "url": "https://elevenlabs.io/app/flows/RUfb1Q1evOwGxrMWOXUC",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/49.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/49.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Vocho!",
+          "generationId": "WYPH8FhvI6RrqobEKNBT",
+          "durationSeconds": 0.654,
+          "url": "https://elevenlabs.io/app/flows/MF865VFMvw3HyPdFPpPu",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/49.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/49.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.449
+    },
+    {
+      "number": 50,
+      "name": "La Vaquita",
+      "script": "Carita feliz del mar… ¡La Vaquita!",
+      "url": "https://elevenlabs.io/app/flows/NgI5N7Nxq2I9odqWwJqD?vs=viewstate_01ma1mhdh1ex3vr8d2rkjv07nm",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/50.mp3",
+      "generationId": "LAi0vx2svJkdWcxu8E7q",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/50.mp3?v=voice-options-1",
+      "previousScript": "Carita feliz del mar… ¡La Vaquita!",
+      "previousDurationSeconds": 3.28,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Carita feliz del mar… ¡La Vaquita!",
+          "generationId": "LAi0vx2svJkdWcxu8E7q",
+          "durationSeconds": 2.916,
+          "url": "https://elevenlabs.io/app/flows/NgI5N7Nxq2I9odqWwJqD?vs=viewstate_01ma1mhdh1ex3vr8d2rkjv07nm",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/50.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/50.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Vaquita!",
+          "generationId": "zEX1NhyprbOlGV6ETsdF",
+          "durationSeconds": 0.89,
+          "url": "https://elevenlabs.io/app/flows/q03yPRV2dpi0tF3Sj28a",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/50.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/50.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Carita feliz del mar… ¡La Vaquita!",
+          "generationId": "nZlyDkG0NYA0OyjgfH8o",
+          "durationSeconds": 2.169,
+          "url": "https://elevenlabs.io/app/flows/ZvPeg0Ft0J700vBTFPZ6",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/50.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/50.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Vaquita!",
+          "generationId": "QpLnlESMPVHSiI65sB4z",
+          "durationSeconds": 0.968,
+          "url": "https://elevenlabs.io/app/flows/luzovmmeHnX1wxHh7Swj",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/50.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/50.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.916
+    },
+    {
+      "number": 51,
+      "name": "La Cobija",
+      "script": "Cinco minutitos más… ¡La Cobija!",
+      "url": "https://elevenlabs.io/app/flows/t3V2zUPKacu08ErhRLcM",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/51.mp3",
+      "generationId": "PXI5qfVfwFr0UZbgEpdV",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/51.mp3?v=voice-options-1",
+      "previousScript": "Cinco minutitos más, que aquí está calientito… ¡La Cobija!",
+      "previousDurationSeconds": 4.64,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Cinco minutitos más… ¡La Cobija!",
+          "generationId": "PXI5qfVfwFr0UZbgEpdV",
+          "durationSeconds": 2.222,
+          "url": "https://elevenlabs.io/app/flows/t3V2zUPKacu08ErhRLcM",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/51.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/51.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Cobija!",
+          "generationId": "xPMvUDZ5DITlDlnrlh8O",
+          "durationSeconds": 0.899,
+          "url": "https://elevenlabs.io/app/flows/LSEkqeMJNbR4kRyHmBIu",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/51.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/51.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Cinco minutitos más… ¡La Cobija!",
+          "generationId": "QBzYsUNtntOpRA6ttJnQ",
+          "durationSeconds": 2.063,
+          "url": "https://elevenlabs.io/app/flows/xCzufsoEgzbCIH29ajQD",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/51.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/51.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Cobija!",
+          "generationId": "sqPNXz3j7FY1C2Ae9AFR",
+          "durationSeconds": 0.778,
+          "url": "https://elevenlabs.io/app/flows/nrFZc0sPHVkYOYDULtem",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/51.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/51.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 2.222
+    },
+    {
+      "number": 52,
+      "name": "La Maceta",
+      "script": "Échale agüita… ¡La Maceta!",
+      "url": "https://elevenlabs.io/app/flows/oIjDWZvDaT0jE7serSbQ",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/52.mp3",
+      "generationId": "B16QQUAVYHbVbvq0JW1U",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/52.mp3?v=voice-options-1",
+      "previousScript": "Échale agüita, que ya salió un brote… ¡La Maceta!",
+      "previousDurationSeconds": 3.92,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Échale agüita… ¡La Maceta!",
+          "generationId": "B16QQUAVYHbVbvq0JW1U",
+          "durationSeconds": 1.924,
+          "url": "https://elevenlabs.io/app/flows/oIjDWZvDaT0jE7serSbQ",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/52.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/52.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Maceta!",
+          "generationId": "wVAs9FfStLJyBF1UXjyW",
+          "durationSeconds": 0.996,
+          "url": "https://elevenlabs.io/app/flows/rp0CDucqKW5qtjioC8hT",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/52.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/52.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Échale agüita… ¡La Maceta!",
+          "generationId": "ODZ8Q0KNatfhotq3jADM",
+          "durationSeconds": 1.973,
+          "url": "https://elevenlabs.io/app/flows/MKis2F97W5CnFKNoobjl",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/52.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/52.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Maceta!",
+          "generationId": "puECOQG56zh6qb4aVnN1",
+          "durationSeconds": 0.822,
+          "url": "https://elevenlabs.io/app/flows/TyhvVrkoeLygVnaolr1Y",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/52.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/52.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 1.924
+    },
+    {
+      "number": 53,
+      "name": "El Elote",
+      "script": "Con crema, salsa y quesito… ¡El Elote!",
+      "url": "https://elevenlabs.io/app/flows/J1s29r5GLGNytEVj4hTi?vs=viewstate_01ma1mqt7xfvp9tvpbcp72dekd",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/53.mp3",
+      "generationId": "YPXNeRKCKvnMVJjBo8G1",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/53.mp3?v=voice-options-1",
+      "previousScript": "Con crema, salsa y quesito… ¡El Elote!",
+      "previousDurationSeconds": 3.44,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "Con crema, salsa y quesito… ¡El Elote!",
+          "generationId": "YPXNeRKCKvnMVJjBo8G1",
+          "durationSeconds": 3.186,
+          "url": "https://elevenlabs.io/app/flows/J1s29r5GLGNytEVj4hTi?vs=viewstate_01ma1mqt7xfvp9tvpbcp72dekd",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/53.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/53.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡El Elote!",
+          "generationId": "bhp9hgDqKhNDogAXGK2x",
+          "durationSeconds": 0.693,
+          "url": "https://elevenlabs.io/app/flows/nCktqhEGoNygPv1FicM9",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/53.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/53.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "Con crema, salsa y quesito… ¡El Elote!",
+          "generationId": "IyTGwRKIpi2CQ3Q6lBmC",
+          "durationSeconds": 2.668,
+          "url": "https://elevenlabs.io/app/flows/TQfnAwMatld3GoSEpCdm",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/53.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/53.mp3?v=voice-options-1"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡El Elote!",
+          "generationId": "5Nd1IVuHS82y61TQamKN",
+          "durationSeconds": 0.711,
+          "url": "https://elevenlabs.io/app/flows/kHmquZyyyH9tx0wLuyG7",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/53.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/53.mp3?v=voice-options-1"
+        }
+      },
+      "durationSeconds": 3.186
+    },
+    {
+      "number": 54,
+      "name": "La Botarga",
+      "script": "¡Baila el bigotón!… ¡La Botarga!",
+      "url": "https://elevenlabs.io/app/flows/QBvErByi0ZeEMWSuDHYQ",
+      "localAudio": "frontend/public/campaign-v3/pregones-mx/54.mp3",
+      "generationId": "6c2hOY4J1tEttGv8nBRG",
+      "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/54.mp3?v=voice-options-1",
+      "previousScript": "Con todo y bigote, se aventó el pasito… ¡La Botarga!",
+      "previousDurationSeconds": 4.24,
+      "voices": {
+        "pregon-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡Baila el bigotón!… ¡La Botarga!",
+          "generationId": "6c2hOY4J1tEttGv8nBRG",
+          "durationSeconds": 2.182,
+          "url": "https://elevenlabs.io/app/flows/QBvErByi0ZeEMWSuDHYQ",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/54.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/54.mp3?v=voice-options-1"
+        },
+        "nombre-mujer": {
+          "voice": "Maria - Warm & Energetic",
+          "script": "¡La Botarga!",
+          "generationId": "ktk4QmYiEQ4p6iYwfr1w",
+          "durationSeconds": 0.86,
+          "url": "https://elevenlabs.io/app/flows/mD6pJbl9nmSjfmD4XMwL",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-mujer/54.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-mujer/54.mp3?v=voice-options-1"
+        },
+        "pregon-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡Con todo y bigote se aventó el pasito! ¡La Botarga!",
+          "generationId": "I74SnIKbffiaFaRRbQMS",
+          "durationSeconds": 3.151,
+          "url": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/pregon-hombre/54.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/pregon-hombre/54.mp3?v=botarga-2"
+        },
+        "nombre-hombre": {
+          "voice": "Santiago - Friendly and Relaxed",
+          "script": "¡La Botarga!",
+          "generationId": "ZqBO41UenIKoTrFp1omh",
+          "durationSeconds": 0.995,
+          "url": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+          "localAudio": "frontend/public/campaign-v3/pregones-mx/nombre-hombre/54.mp3",
+          "productionAudio": "https://play.axolot.to/campaign-v3/pregones-mx/nombre-hombre/54.mp3?v=botarga-2"
+        }
+      },
+      "durationSeconds": 2.182
+    }
+  ],
+  "voiceOptions": [
+    "pregon-mujer",
+    "nombre-mujer",
+    "pregon-hombre",
+    "nombre-hombre"
+  ],
+  "gameSounds": [
+    {
+      "key": "buenas-maria",
+      "description": "¡Buenas!",
+      "generationId": "8puJcnbwiqVr6fNzRElA",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/buenas-maria.mp3?v=dynamic-2"
+    },
+    {
+      "key": "buenas-santiago",
+      "description": "¡Buenas!",
+      "generationId": "J4K8bOGvYjx8jRcb8nwK",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/buenas-santiago.mp3?v=dynamic-2"
+    },
+    {
+      "key": "button",
+      "description": "Single soft dry wooden button click, tight tactile transient, warm, very short.",
+      "generationId": "tqVrZgwDtKWyEE9Kx0h4",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/button.mp3?v=dynamic-2"
+    },
+    {
+      "key": "game",
+      "description": "Música instrumental de partida",
+      "generationId": "zJO0IxHtRR4794UTti7s",
+      "elevenLabs": "https://elevenlabs.io/app/flows/uIATrMTNsYBbqhn5H1hO",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/game.mp3"
+    },
+    {
+      "key": "game-both",
+      "description": "Mexican acoustic folk instrumental game underscore at 96 BPM, playful final face-off. Alternate bright ascending marimba and low tense guitarrón motifs within the same groove with jarana and brushed percussion. Even repeatable energy beneath spoken voice, no large ending and no vocals.",
+      "generationId": "qjTZehzB2r9FE1Cv5gND",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/game-both.mp3?v=dynamic-2"
+    },
+    {
+      "key": "game-danger",
+      "description": "Mexican acoustic folk instrumental game underscore, suspenseful and playful, alternating low guitarrón plucks, muted jarana and dry wooden percussion at 96 BPM. Keep midrange sparse for a spoken caller, no strong ending and no voices.",
+      "generationId": "l0iklf2CCsKzEsrLDYfE",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/game-danger.mp3?v=dynamic-2"
+    },
+    {
+      "key": "game-lead",
+      "description": "Mexican acoustic folk instrumental underscore, encouraging near-victory energy, bright jarana ostinato and buoyant wooden marimba over steady guitarrón and brushes, 96 BPM. Light, forward-moving, sparse beneath spoken voice, no large ending or vocals.",
+      "generationId": "HKKD7ClJYVTz9MPQ60GN",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/game-lead.mp3?v=dynamic-2"
+    },
+    {
+      "key": "inicio-maria",
+      "description": "¡Corre y se va corriendo con!",
+      "generationId": "IcejBsCmcCCeDtaz5A2d",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/inicio-maria.mp3?v=dynamic-2"
+    },
+    {
+      "key": "inicio-santiago",
+      "description": "¡Corre y se va corriendo con!",
+      "generationId": "kSpi4wEKoiiOpwSET6Ga",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/inicio-santiago.mp3?v=dynamic-2"
+    },
+    {
+      "key": "loss",
+      "description": "Unmistakable short game defeat jingle, clear three descending minor notes on muted wooden marimba with a soft final low bass pluck, expressive but playful, no voice.",
+      "generationId": "zUrapTBGNnqwpUmkb6Mw",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/loss.mp3?v=dynamic-2"
+    },
+    {
+      "key": "map",
+      "description": "Gentle Mexican acoustic folk instrumental, curious and inviting, fingerpicked jarana and soft guitarrón with occasional wooden flute, restrained brushed percussion, 76 BPM. Light exploration theme, even dynamics, repeatable without a strong ending, no voices.",
+      "generationId": "UHAHJwx6hdCJsowHztp2",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/map.mp3?v=dynamic-2"
+    },
+    {
+      "key": "mark",
+      "description": "One distinctly audible wooden lotería token clack landing on a hard table, a rounded bass knock and crisp high transient, no other sound, dry close mic.",
+      "generationId": "6riE6U2gky10muZuyV0P",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/mark.mp3?v=dynamic-2"
+    },
+    {
+      "key": "rival-candelaria",
+      "description": "Single delicate low heron chirp, cheerful cartoon game reaction, dry and short.",
+      "generationId": "IeWEVyug4BKsPh9w8tvg",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/rival-candelaria.mp3?v=dynamic-2"
+    },
+    {
+      "key": "rival-chispa",
+      "description": "One bright playful short xolo dog yip, close and rounded, cheerful and restrained.",
+      "generationId": "Sik6ykGosGazywDe11RQ",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/rival-chispa.mp3?v=dynamic-2"
+    },
+    {
+      "key": "rival-copal",
+      "description": "Single warm small owl hoot, surprised but dignified, close dry and short.",
+      "generationId": "UISDAgVl7peDZzMapMLq",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/rival-copal.mp3?v=dynamic-2"
+    },
+    {
+      "key": "rival-nube",
+      "description": "Tiny friendly cartoon rabbit squeak, soft short one-shot, close and dry.",
+      "generationId": "IAIopA8ZiO9kK3xjlnb2",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/rival-nube.mp3?v=dynamic-2"
+    },
+    {
+      "key": "rival-react",
+      "description": "One tiny friendly cartoon frog chirrup of surprise, soft close-mic rounded croak, very short, no words, no background.",
+      "generationId": "aUW5sOTPdkhqUt5RryKj",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/rival-react.mp3?v=dynamic-2"
+    },
+    {
+      "key": "rival-tacho",
+      "description": "One short curious opossum cartoon trill, soft woody chatter, close dry one-shot.",
+      "generationId": "vw2tjwVqT3HQAlKBIzPM",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/rival-tacho.mp3?v=dynamic-2"
+    },
+    {
+      "key": "rival-threat",
+      "description": "Single short confident cartoon frog trill, two quick ascending croaks, close and dry, no words, no background.",
+      "generationId": "07Hi53YtiP8prq9CFtC5",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/rival-threat.mp3?v=dynamic-2"
+    },
+    {
+      "key": "turn",
+      "description": "Carta nueva",
+      "generationId": "jjjtrPsMRovEKI4DMPTb",
+      "elevenLabs": "https://elevenlabs.io/app/flows/uIATrMTNsYBbqhn5H1hO",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/turn.mp3"
+    },
+    {
+      "key": "win",
+      "description": "Triumphant unmistakable short game victory jingle, four ascending bright Mexican marimba notes with final warm guitarrón chord and tiny bell accent, clean strong attack, no voice.",
+      "generationId": "OoimiWqnpdr8mL59E6TK",
+      "elevenLabs": "https://elevenlabs.io/app/flows/0iwTJzSZia7BO6qvRMp5",
+      "productionAudio": "https://play.axolot.to/campaign-v3/game-sound/win.mp3?v=dynamic-2"
+    }
+  ]
+}

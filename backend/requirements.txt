@@ -1,6 +1,6 @@
 fastapi
 uvicorn
-sqlmodel
+sqlmodel==0.0.37
 alembic
 psycopg2-binary
 python-dotenv
@@ -12,3 +12,4 @@ web3
 httpx
 slowapi
 mercadopago
+tzdata

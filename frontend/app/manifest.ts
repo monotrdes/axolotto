@@ -5,10 +5,10 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Axolotto',
     short_name: 'Axolotto',
     description: 'La lotería mexicana reinventada con Axolotitos coleccionables.',
-    start_url: '/play?source=pwa',
+    start_url: '/play/campaign?source=pwa',
     display: 'standalone',
     background_color: '#0a0a0f',
-    theme_color: '#E4007C',
+    theme_color: '#DF005D',
     orientation: 'portrait',
     icons: [
       {

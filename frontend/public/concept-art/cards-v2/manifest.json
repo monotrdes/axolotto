@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "status": "preproduction",
+  "region": "El Manantial",
+  "artDirection": "docs/ART_BIBLE_54_CARDS.md",
+  "pilot": "pilot-01-09-mural.png",
+  "qa": {
+    "masters": "qa-masters-01-09.png",
+    "posterVignettes": "qa-card-art-01-09.png",
+    "cardViews": "qa-card-view-01-09.png"
+  },
+  "cards": [
+    { "number": 1, "name": "El Axolotl", "master": "masters/01-el-axolotl-master.png", "cardView": "card-view/01-el-axolotl-view.png", "posterVignette": "card-art/01-el-axolotl-art.png" },
+    { "number": 2, "name": "El Diablito", "master": "masters/02-el-diablito-master.png", "cardView": "card-view/02-el-diablito-view.png", "posterVignette": "card-art/02-el-diablito-art.png" },
+    { "number": 3, "name": "La Jefa", "master": "masters/03-la-jefa-master.png", "cardView": "card-view/03-la-jefa-view.png", "posterVignette": "card-art/03-la-jefa-art.png" },
+    { "number": 4, "name": "El Godín", "master": "masters/04-el-godin-master.png", "cardView": "card-view/04-el-godin-view.png", "posterVignette": "card-art/04-el-godin-art.png" },
+    { "number": 5, "name": "La Piñata", "master": "masters/05-la-pinata-master.png", "cardView": "card-view/05-la-pinata-view.png", "posterVignette": "card-art/05-la-pinata-art.png" },
+    { "number": 6, "name": "La Tlanchana", "master": "masters/06-la-tlanchana-master.png", "cardView": "card-view/06-la-tlanchana-view.png", "posterVignette": "card-art/06-la-tlanchana-art.png" },
+    { "number": 7, "name": "El Trompo", "master": "masters/07-el-trompo-master.png", "cardView": "card-view/07-el-trompo-view.png", "posterVignette": "card-art/07-el-trompo-art.png" },
+    { "number": 8, "name": "La Botella", "master": "masters/08-la-botella-master.png", "cardView": "card-view/08-la-botella-view.png", "posterVignette": "card-art/08-la-botella-art.png" },
+    { "number": 9, "name": "El Molcajete", "master": "masters/09-el-molcajete-master.png", "cardView": "card-view/09-el-molcajete-view.png", "posterVignette": "card-art/09-el-molcajete-art.png" }
+  ]
+}

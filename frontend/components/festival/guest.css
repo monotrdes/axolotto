@@ -1,0 +1,35 @@
+@font-face{font-family:GGInter;src:url(/festival/inter.woff2)}
+@font-face{font-family:GGTitle;src:url(/festival/fraunces.woff2)}
+body{margin:0;background:#063831}
+.gg,.gg *{box-sizing:border-box}
+.gg{min-height:100svh;background:linear-gradient(#062c2c88,#053c36ed),url(/campaign-v3/region-manantial.webp) center/cover;color:#fff7df;text-align:center;font:500 15px/1.4 GGInter,Arial,sans-serif;padding:0 12px 12px}
+.gg header,.gg-score,.gg-controls,.gg-call{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gg header{margin:auto;max-width:800px;height:52px;font-size:13px}
+.gg header a{font:900 27px GGTitle,Georgia,serif;letter-spacing:-1px;color:#fff7df;text-decoration:none}
+.gg section{margin:auto;max-width:460px}
+.gg button{touch-action:manipulation;cursor:pointer;background:#ffd25a;color:#103f39;border:0;border-radius:24px;font:800 14px GGInter,Arial,sans-serif;padding:12px;min-height:44px;box-shadow:0 3px #cf8826}
+.gg button:focus-visible,.gg a:focus-visible{outline:3px solid #ff8acc;outline-offset:2px}
+.gg .gg-light{background:#fff7df;box-shadow:0 3px #c0b498}
+.gg .gg-intro{margin-top:clamp(10px,8svh,96px);padding:20px 24px 26px;background:#fff7df;color:#103f39;border-radius:32px;box-shadow:0 10px 40px #00292266}
+.gg-mascot{height:clamp(86px,20svh,172px);background:url(/festival/axo.webp) center/contain no-repeat}
+.gg h1,.gg h2{font:900 38px/1.05 GGTitle,Georgia,serif;letter-spacing:-1px;margin:6px 0}
+.gg small{color:#b02855;text-transform:uppercase;letter-spacing:1.3px;font-weight:800;font-size:11px}
+.gg-intro button{display:block;width:100%;margin:10px auto;font-size:16px}
+.gg-intro .gg-light{border:2px solid #103f39;box-shadow:none}
+.gg aside{margin-top:14px;font-size:12px}
+.gg .gg-match{width:min(100%,max(290px,53svh))}
+.gg-call{background:#fff7df;border-radius:18px;text-align:left;color:#103f39;padding:6px 14px;justify-content:flex-start;gap:14px;position:relative;overflow:hidden}
+.gg-call i{position:absolute;bottom:0;left:0;background:#eb4870;width:100%;height:4px;transform-origin:left;animation:gg-time 5s linear forwards}
+@keyframes gg-time{to{transform:scaleX(0)}}
+.gg h2{font-size:clamp(22px,6vw,31px);margin:2px 0}
+.gg-score{padding:9px 3px;font-size:13px}
+.gg-score b{color:#ffd25a}
+.gg-board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gg-board button{padding:0;background:#fff7df center 38%/cover no-repeat;position:relative;border-radius:9px;aspect-ratio:.81;overflow:hidden;width:100%;box-shadow:0 3px #002a21}
+.gg-board button span{position:absolute;bottom:0;left:0;width:100%;background:#fff7df;font-size:clamp(10px,2.75vw,13px);line-height:1.4}
+.gg-board button b{position:absolute;inset:0;display:grid;place-content:center;background:#073f39b8;color:#ffdf64;font-size:34px}
+.gg-board button:disabled{cursor:default;opacity:1}
+.gg [role=status]{font-size:13px;margin:10px 0}
+.gg-controls button{flex:1}
+@media(max-height:700px){.gg header{height:38px}.gg-score,.gg [role=status]{font-size:12px}.gg-intro p{font-size:14px}.gg h1{font-size:29px}}
+@media(prefers-reduced-motion:reduce){.gg-call i{display:none}}

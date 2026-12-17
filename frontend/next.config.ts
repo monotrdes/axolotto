@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["axolot.to", "play.axolot.to", "192.168.100.11"],
+  allowedDevOrigins: ["axolot.to", "play.axolot.to", "juego.axolot.to", "192.168.100.11"],
   compiler: {
     removeConsole: {
       exclude: ['error'],

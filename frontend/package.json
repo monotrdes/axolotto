@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@privy-io/react-auth": "^3.19.0",
+    "@supabase/supabase-js": "^2.117.1",
     "axios": "^1.13.6",
     "gsap": "^3.15.0",
     "lucide-react": "^0.554.0",

@@ -1,0 +1,84 @@
+@font-face{font-family:Festival;src:url(/festival/fraunces.woff2) format("woff2");font-weight:100 900;font-display:swap}
+.af{--ink:#103f39;--gold:#ffce58;--cream:#fff7e5;--rose:#bd2554;--title:Festival,Georgia,serif;color:var(--ink);background:var(--cream);font-size:16px;line-height:1.55;overflow:clip;font-family:Inter,Arial,sans-serif}
+.af *{box-sizing:border-box}
+.af :is(button,a,summary){cursor:pointer;touch-action:manipulation}
+.af :focus-visible{outline:4px solid #fa794b;outline-offset:5px}
+.af :is(header,footer){display:flex;align-items:center;gap:32px;padding:17px max(5%,(100% - 1190px)/2);font-weight:700;font-size:14px}
+.af-brand{font:900 36px/1 var(--title);letter-spacing:-2px;display:flex;align-items:center;gap:9px;margin-right:auto}
+.af-brand:before{content:"";height:42px;width:46px;background:url(/festival/axo.webp) center 21% / 48px auto no-repeat;clip-path:ellipse(50% 45%)}
+.af nav,.af-share,.af-btn,.af-game,.af-actions{display:flex;align-items:center;gap:28px}
+.af nav a:hover,.af-text:hover,.af footer a:hover{text-decoration:underline}
+.af-share{padding:10px 16px;border:1.6px solid;border-radius:30px;gap:8px}
+.af-share:hover{background:#e8ead3}
+.af-hero{position:relative;isolation:isolate;background:#073f39;color:var(--cream)}
+.af-hero:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:16px;background:radial-gradient(ellipse at 50% 100%,var(--cream) 67%,transparent 70%) 0 0 / 32px 16px}
+.af-scenery{position:absolute;inset:0 0 0 32%;z-index:-1;background:linear-gradient(90deg,#073f39 0%,#073f39a6 16%,transparent 48%),linear-gradient(0deg,#05342b44,transparent 36%),url(/campaign-v3/region-manantial.webp) center 20%/cover}
+.af-axolotl{position:absolute;inset:9% 8% 0 22%;background:url(/festival/axo.webp) center / contain no-repeat;filter:drop-shadow(3px 12px 8px #35142a55);transform:rotate(8deg)}
+.af-star{position:absolute;left:34%;top:15%;color:#fff6b4;font-size:68px;text-shadow:215px 300px 0 #ffda62,-37px 58px 0 #fff6b4}
+.af-intro{width:min(1190px,90%);margin:auto;padding:clamp(85px,8vw,135px) 0 clamp(100px,9vw,145px)}
+.af small{font-size:12px;text-transform:uppercase;font-weight:800;letter-spacing:.16em;color:var(--rose)}
+.af-intro small{color:var(--gold)}
+.af h1,.af h2{font-family:var(--title);font-weight:900;line-height:.99;letter-spacing:-.052em}
+.af h1{font-size:clamp(68px,7.2vw,108px);margin:22px 0}
+.af h1 em{font-style:normal;color:var(--gold)}
+.af-intro p{font-size:clamp(18px,1.48vw,21px);width:min(42%,480px);margin:0 0 32px;text-wrap:pretty}
+.af .af-btn{display:inline-flex;justify-content:center;gap:11px;border-radius:50px;background:var(--rose);color:#fff9ea;padding:16px 30px;font-size:18px;font-weight:800;box-shadow:0 5px #801834;transition:transform .16s}
+.af-intro .af-btn{background:#ffb2ba;box-shadow:0 5px #d25368;color:#4d1029}
+.af-btn:hover{transform:translateY(-3px)}
+.af-caption,.af-game{font-size:14px;margin-top:19px;font-weight:600;gap:8px}
+.af-game{color:var(--gold);width:fit-content}
+.af h2{font-size:clamp(35px,4vw,56px)}
+.af-round{width:min(880px,92%);margin:auto;padding:55px 0 75px;scroll-margin-top:12px}
+.af-call{display:flex;align-items:center;justify-content:center;gap:24px;margin-bottom:32px}
+.af-call h2{margin:6px 0 10px}
+.af-nube{width:120px;aspect-ratio:300/354;background:url(/campaign-v3/nube-expressions.webp) left center / 300% auto no-repeat;flex-shrink:0}
+.af-voice{border:2px solid #b1baa4;border-radius:50%;padding:12px;flex-shrink:0}
+.af-voice:hover{background:#fbe2ab}
+.af-hand{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.5vw,20px)}
+.af-hand button{position:relative;border:2px solid #13504b;border-radius:16px;background:#fffaf0;box-shadow:0 5px #13504b;padding:8px 2px 14px;display:flex;flex-direction:column;align-items:center;font-size:clamp(12px,2vw,19px);font-family:var(--title)}
+.af-hand button:enabled:hover{background:#fff0b4}
+.af-hand button:disabled{background:#d0e8c4;cursor:default}
+.af-hand i{position:absolute;top:6px;right:6px;background:#14694f;color:white;border-radius:50%;padding:4px}
+.af-actions{justify-content:center;margin-top:27px;min-height:62px;font-weight:600;flex-wrap:wrap}
+.af-trip{display:grid;grid-template-columns:1fr 1fr;gap:8%;padding:80px max(5%,(100% - 1100px)/2);align-items:center;background:#f6e5c6}
+.af-poster{height:500px;background-size:cover;background-position:center 36%;border-radius:48% 48% 12px 12px;border:6px solid var(--cream);outline:2px solid #9c6136}
+.af-trip h2{margin:12px 0 30px}
+.af-region{border-top:1px solid #baa888}
+.af-region button{display:flex;width:100%;align-items:center;gap:15px;font:750 21px var(--title);padding:15px 0}
+.af-region b{font:bold 14px Arial;color:var(--rose)}
+.af-region svg{margin-left:auto}
+.af-region [aria-expanded=true] svg{transform:rotate(90deg)}
+.af-region p{padding:0 12px 15px 32px}
+.af-soon,.af-trip .af-btn{margin-top:20px}
+.af-faq{max-width:800px;width:90%;margin:auto;padding:80px 0}
+.af-faq h2{margin-bottom:32px}
+.af details{border-top:1px solid #c5bca2;padding-bottom:12px}
+.af summary{font-weight:700;font-size:18px;padding:16px 0 6px}
+.af footer{background:var(--ink);color:var(--cream);padding-block:35px;flex-wrap:wrap}
+@media(max-width:790px){
+.af nav{display:none}
+.af :is(header,footer){gap:14px;padding-block:13px}
+.af-brand{font-size:27px;gap:2px}
+.af-brand:before{width:34px;background-size:36px;height:32px}
+.af-share{font-size:12px;padding:8px 11px}
+.af-scenery{inset:0 0 auto;height:clamp(230px,68vw,355px);background:linear-gradient(0deg,#073f39,transparent 35%),url(/campaign-v3/region-manantial.webp) center 21%/cover}
+.af-axolotl{inset:0 10% -10%}
+.af-star{left:25%;font-size:33px;text-shadow:155px 109px 0 #ffda62,-17px 30px 0 #fff6b4}
+.af-intro{padding:clamp(228px,67vw,353px) 0 55px;text-align:center}
+.af h1{font-size:clamp(48px,12.9vw,74px);margin:12px 0 14px}
+.af small{font-size:10px;letter-spacing:.11em}
+.af-intro p{font-size:16px;width:min(100%,460px);margin:0 auto 22px}
+.af-game{margin-inline:auto}
+.af-call{gap:9px;margin-bottom:20px}
+.af-call h2{font-size:clamp(24px,6.3vw,34px)}
+.af-call p{font-size:14px}
+.af-nube{width:19%}
+.af-voice{padding:9px}
+.af-hand button{border-radius:9px;padding-bottom:9px;line-height:1.12}
+.af-hand b{max-width:97%;overflow-wrap:anywhere}
+.af-trip{grid-template-columns:1fr;gap:32px;padding-block:44px}
+.af-poster{height:245px;border-radius:90px 90px 10px 10px}
+.af-round,.af-faq{padding-block:42px}
+.af footer .af-brand{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.af .af-btn{transition:none;transform:none}}

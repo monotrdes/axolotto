@@ -28,6 +28,38 @@ services:
       - ./backend:/app
     environment:
       - DATABASE_URL=postgresql://${AXO_DB_USER}:${AXO_DB_PASSWORD}@db_axolotto:5432/axolotto_app_db
+      # Local campaign profile is deliberately free and non-gambling. These
+      # container variables override any older values in backend/.env.
+      - PRODUCT_MODE=non_gambling
+      - ENABLE_FREE_GAMEPLAY=true
+      - ENABLE_FIAT_PAYMENTS=false
+      - ENABLE_CRYPTO_CHECKOUT=false
+      - ENABLE_PLAYER_MARKETPLACE=false
+      - ENABLE_CREATOR_PAYOUTS=false
+      - ENABLE_VIP_SALES=false
+      - ENABLE_PAID_GAMEPLAY=false
+      - ENABLE_GAMEPLAY_TOKEN_REWARDS=false
+      - ENABLE_JACKPOT=false
+      - ENABLE_PURCHASED_RANDOM_REWARDS=false
+      - ENABLE_TOKEN_CASHOUT=false
+      - ENABLE_PLAYER_TOKEN_TRANSFERS=false
+      - ENABLE_CLIENT_REPORTED_REWARDS=false
+      - ENABLE_PROMOTIONAL_TOKEN_REWARDS=false
+      - ENABLE_ADMIN_TOKEN_MINTS=false
+      - ENABLE_ADMIN_BALANCE_ADJUSTMENTS=false
+      - ENABLE_PASSIVE_TOKEN_REWARDS=false
+      - ENABLE_LEGACY_ASSET_CLAIMS=false
+      - ENABLE_FIXED_ITEM_SHOP=false
+      - ENABLE_FIXED_GAMEPLAY_SPENDING=false
+      - ENABLE_CARD_CRAFTING=false
+      - ENABLE_BOARD_ASSET_MUTATIONS=false
+      - ENABLE_HATCHING=false
+      - ENABLE_RECICLON=false
+      - ALLOW_DEV_PAYMENTS=false
+      - BLOCKCHAIN_MODE=local
+      - ALLOW_DEV_AUTH=true
+      - SUPABASE_URL=${SUPABASE_URL:-}
+      - SUPABASE_JWT_AUDIENCE=${SUPABASE_JWT_AUDIENCE:-authenticated}
       - PRIVY_APP_ID=${PRIVY_APP_ID}
       - PRIVY_APP_SECRET=${PRIVY_APP_SECRET}
       - TRIDY_API_KEY=${TRIDY_API_KEY}

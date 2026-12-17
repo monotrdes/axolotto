@@ -1,0 +1,8 @@
+{
+  "api_base_url": "http://127.0.0.1:8012/api/v1",
+  "web_base_url": "http://127.0.0.1:3000",
+  "supabase_url": "",
+  "supabase_public_key": "",
+  "allow_local_http": true,
+  "auth_mode": "local_development"
+}

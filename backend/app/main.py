@@ -6,9 +6,10 @@ from app.core.limiter import limiter
 from slowapi.errors import RateLimitExceeded
 from slowapi import _rate_limit_exceeded_handler
 
-from app.api.v1.endpoints import bank, user, axolotito, shop, incubation, metadata, legacy, board, game, ranking, multiplayer, checkout, market, market_escrow, payments, leonardo, admin, codes, f2p, tutorial, cave_expansion, cave_decor, admin_events, events, dev, rewards, staking, social, referrals, product, collection
+from app.api.v1.endpoints import bank, user, axolotito, shop, incubation, metadata, legacy, board, game, ranking, multiplayer, checkout, market, market_escrow, payments, leonardo, admin, codes, f2p, tutorial, cave_expansion, cave_decor, admin_events, events, dev, rewards, staking, social, referrals, product, collection, campaign
 from app.api.v1.ws import game_ws
 from app.core.config import settings
+from app.api.v1.endpoints import campaign_journey, campaign_auth
 from app.core.product_policy import commerce_routers_enabled, is_legacy_local
 
 app = FastAPI(title="Axolotto API")
@@ -323,6 +324,8 @@ def _run_legacy_startup_ddl():
     from app.models.promo import PromoCode, PendingReward  # noqa: F401
     from app.models.manual_mode_event import ManualModeEvent  # noqa: F401 — registra tabla
     from app.models.social import FriendRelation, SocialActionLog, ReferralCode, ReferralTracking  # noqa: F401 — registra tablas
+    from app.models.campaign import CampaignProgress, CampaignAttempt  # noqa: F401 — registra tablas
+    from app.models.campaign_collection import CampaignCardIdentity, CampaignSeason, CampaignCardEdition, CampaignCardCopy, CampaignCardDiscovery, CampaignBoardAsset, CampaignPackGrant, CampaignLoadout, CampaignCoinAccount, CampaignCoinEvent  # noqa: F401
     SQLModel.metadata.create_all(engine)
 
     # --- MIGRACIONES DINÁMICAS: CHECKOUT / USER ---
@@ -585,3 +588,6 @@ app.include_router(social.router, prefix="/api/v1/social", tags=["Social — Ami
 app.include_router(referrals.router, prefix="/api/v1/referrals", tags=["Social — Referidos"])
 app.include_router(axolotito.router, prefix="/api/v1/axolotito", tags=["Axolotito Accessories"])
 app.include_router(collection.router, prefix="/api/v1/collection", tags=["Colección Física — Fase 3"])
+app.include_router(campaign.router, prefix="/api/v1/campaign", tags=["Campaña gratuita de Lotería"])
+app.include_router(campaign_journey.router, prefix="/api/v1/campaign-journey", tags=["Aventura gratuita"])
+app.include_router(campaign_auth.router, prefix="/api/v1/campaign-auth", tags=["Acceso de campaña"])

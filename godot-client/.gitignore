@@ -1,0 +1,7 @@
+.godot/
+builds/
+config.local.json
+android/build/
+*.keystore
+*.jks
+export_credentials.cfg

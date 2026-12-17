@@ -1,0 +1,180 @@
+.journey-dialog.table-editor {
+  box-sizing: border-box;
+  width: min(100%, 52rem);
+  height: 100dvh;
+  max-width: 100%;
+  max-height: 100dvh;
+  margin: auto;
+  border-radius: 0;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  overflow: auto;
+}
+
+.table-editor .table-editor-screen {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(184px, 1fr) auto;
+  grid-auto-rows: auto;
+  gap: 6px;
+  height: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+}
+
+.table-editor .table-editor-screen[data-picker="true"] {
+  grid-template-rows: auto auto minmax(100px, 1fr) auto;
+}
+
+.table-editor .table-editor-header,
+.table-editor .table-editor-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.table-editor .table-editor-row > button { flex: 1; }
+.table-editor .table-editor-row > span { text-align: center; }
+.table-editor .table-editor-header h2 { margin: 0; font-size: clamp(1.15rem, 4vw, 1.5rem); }
+.table-editor .table-editor-hint,
+.table-editor .journey-error { margin: 0; }
+.table-editor button,
+.table-editor .table-editor-input {
+  box-sizing: border-box;
+  min-height: 44px;
+  font-size: 1rem;
+}
+
+.table-editor .table-editor-input {
+  width: 100%;
+  border: 2px solid #6e4358;
+  border-radius: 8px;
+  padding: 6px 10px;
+  color: #281821;
+  background: #fff;
+}
+
+.table-editor .table-editor-grid {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.table-editor .table-editor-board { grid-template-rows: repeat(4, minmax(44px, 1fr)); }
+.table-editor .table-editor-pool {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(44px, 1fr));
+}
+.table-editor .table-editor-pool > p { grid-column: 1 / -1; }
+
+.table-editor .table-editor-grid > button {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  padding: 2px;
+}
+
+.table-editor .table-editor-grid > button[aria-pressed="true"] {
+  outline: 3px solid #a60048;
+  outline-offset: -3px;
+  background: #ffe3ee;
+}
+
+.table-editor button:focus-visible,
+.table-editor input:focus-visible { outline: 3px solid #005b9a; outline-offset: -3px; }
+
+.journey .table-editor .table-editor-grid .printed-card {
+  width: 100%;
+  max-width: 10rem;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: hidden;
+}
+
+.journey .table-editor .table-editor-grid .printed-number { display: none; }
+.journey .table-editor .table-editor-grid .printed-picture { min-height: 0; padding: 0; }
+.journey .table-editor .table-editor-grid .printed-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: none;
+}
+
+.journey .table-editor .table-editor-grid .printed-name {
+  display: block;
+  position: static;
+  transform: none;
+  white-space: normal;
+  font-size: clamp(.68rem, 2vw, .92rem);
+  line-height: 1.05;
+}
+
+.table-editor .table-editor-board > button > span:not(.printed-card) { font-size: 1.5rem; }
+.table-editor .table-editor-save { width: 100%; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .table-editor .table-editor-screen:not([data-picker="true"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, auto) 1fr auto auto auto;
+    max-width: none;
+  }
+  .table-editor .table-editor-screen:not([data-picker="true"]) .table-editor-header { grid-column: 1 / -1; }
+  .table-editor .table-editor-board { grid-column: 1; grid-row: 2 / 7; }
+}
+.table-editor .table-editor-screen[data-confirm="true"] {
+  align-content: start;
+  grid-template-columns: 1fr;
+  grid-template-rows: auto;
+}
+.table-editor .table-editor-pool > button:has(.table-editor-variant) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.table-editor .table-editor-variant {
+  font-size: .75rem;
+  line-height: 1.1;
+  font-weight: 800;
+}
+.table-editor .table-editor-board > button { position: relative; }
+.table-editor .table-editor-board > button > .table-editor-foil {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 1.1rem;
+  line-height: 1;
+  background: #fff2b9;
+  color: #523044;
+  border-radius: 5px;
+}
+
+.table-editor .table-editor-row > button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: .25rem;
+  padding-inline: .35rem;
+}
+
+.table-editor .table-editor-row svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+
+.journey-dialog.table-editor button.table-editor-clear {
+  background: #fff0ee;
+  border-color: #9e322f;
+  color: #821e2b;
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .table-editor .table-editor-pool {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(44px, 1fr));
+  }
+}

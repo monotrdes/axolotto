@@ -1,0 +1,1 @@
+{"name":"axolotto-festival","compatibility_date":"2026-06-01","workers_dev":false,"preview_urls":false,"assets":{"directory":"../../output/axolotto-public/landing"},"routes":[{"pattern":"axolot.to/*","zone_name":"axolot.to"}]}

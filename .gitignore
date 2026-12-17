@@ -1,5 +1,6 @@
 # ─── Dependencias & build ───
 .venv/
+.local/
 .skills/
 __pycache__/
 *.pyc
@@ -68,3 +69,6 @@ docs/prototipos/_world3d_shot.png
 docs/prototipos/_world3d_harness.html
 frontend/_harness*.ts
 frontend/_shot.mjs
+
+# Reproducible Next.js install
+!frontend/package-lock.json

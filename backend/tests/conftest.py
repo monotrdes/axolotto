@@ -61,6 +61,14 @@ from app.models.market_escrow import (  # noqa: F401
 )
 from app.models.manual_mode_event import ManualModeEvent  # noqa: F401
 from app.models.board import PlayerBoard  # noqa: F401
+from app.models.campaign import CampaignProgress, CampaignAttempt  # noqa: F401
+from app.models.campaign_journey import CampaignJourney, CampaignActivity, CampaignReferral, CampaignSupport  # noqa: F401
+from app.models.campaign_collection import (  # noqa: F401
+    CampaignCardIdentity, CampaignSeason, CampaignCardEdition, CampaignCardCopy,
+    CampaignCardDiscovery, CampaignBoardAsset, CampaignPackGrant, CampaignLoadout,
+    CampaignCoinAccount, CampaignCoinEvent,
+)
+from app.models.auth_identity import AuthIdentity  # noqa: F401
 from app.models.lobby_models import (  # noqa: F401
     GameRoom, RoomRegistration, TreasuryVault,
     JackpotVault, JackpotWin, MultiplayerGameLog,

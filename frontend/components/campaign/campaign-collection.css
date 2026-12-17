@@ -1,0 +1,105 @@
+.collection-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 10px);
+  margin-block: .75rem;
+}
+
+.journey .collection-tabs button {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 4px 1px;
+  font-size: clamp(.72rem, 3.8vw, 1rem);
+}
+
+.collection-family-guide { margin-block: .65rem; }
+.collection-family-guide summary { min-height: 44px; align-content: center; cursor: pointer; font-weight: 750; }
+.collection-family-guide p { margin: .5rem 0; }
+.collection-family-list { display: flex; gap: .4rem .85rem; flex-wrap: wrap; margin: .65rem 0; padding: 0; list-style: none; }
+.collection-family-list li { display: inline-flex; gap: .3rem; align-items: center; }
+.collection-family-list li span { border: 1px solid currentColor; border-radius: 5px; padding: 2px 5px; background: #fff; }
+.collection-card-search { display: grid; gap: 4px; max-width: 24rem; margin: .5rem 0; font-weight: 750; }
+.collection-card-search input { width: 100%; min-height: 44px; }
+.collection-album-start { scroll-margin-top: 70px; }
+
+.journey .collection-back-top {
+  position: fixed;
+  z-index: 10;
+  right: max(.7rem, env(safe-area-inset-right));
+  bottom: max(5.4rem, calc(env(safe-area-inset-bottom) + 4.7rem));
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  min-height: 44px;
+  color: #fff;
+  background: #63204c;
+  border: 2px solid #fff;
+  box-shadow: 0 3px 10px #24142770;
+}
+
+.collection-board-heading, .collection-board-tools { display: flex; align-items: start; gap: 4px; }
+.collection-board-heading { justify-content: space-between; }
+.collection-board-heading h2 { margin: 0; overflow-wrap: anywhere; }
+.collection-board-tools { flex: none; }
+.journey .collection-board-tools button { display: grid; place-items: center; width: 44px; min-height: 44px; padding: 0; }
+.journey .collection-board-star[aria-pressed="true"] { color: #754200; background: #ffe49d; border-color: #805000; }
+.collection-board-equipped { display: inline-block; margin-top: .2rem; font-weight: 750; }
+.collection-board-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; margin: .55rem 0; }
+.collection-board-stats > div { text-align: center; padding: .3rem .1rem; border: 1px solid #c7a1b6; border-radius: 8px; background: #fff4f7; color: #432333; }
+.collection-board-stats dt { font-size: .8rem; }
+.collection-board-stats dd { margin: 0; font-weight: 850; font-size: 1.15rem; }
+.journey button.collection-board-archive, .journey-dialog button.collection-board-archive { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; color: #9b1230; border-color: #9b1230; background: #fff2f4; }
+@media (prefers-reduced-motion: no-preference) {
+  .journey:not(.reduce-motion) .campaign-collection-v2 .journey-album .holo-card::after {
+    animation: collection-foil-loop 4.8s ease-in-out infinite;
+  }
+}
+
+.journey.reduce-motion .campaign-collection-v2 .journey-album .holo-card::after { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .journey .campaign-collection-v2 .journey-album .holo-card::after { animation: none; }
+}
+
+@keyframes collection-foil-loop {
+  0%, 18% { background-position: 0 0, 0 0, 0 0, 100% 50%; opacity: .45; }
+  45% { opacity: .87; }
+  75%, 100% { background-position: 0 0, 0 0, 0 0, 0% 50%; opacity: .45; }
+}
+
+.collection-board-stats > div:nth-child(2) {
+  background: #e8f6ea;
+  color: #21553a;
+  border-color: #91c5a0;
+}
+.collection-board-stats > div:nth-child(3) {
+  background: #fff0ee;
+  color: #7d2733;
+  border-color: #e3a7aa;
+}
+.collection-salinity, .collection-board-results li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.collection-salinity {
+  padding: .5rem .65rem;
+  border-radius: .5rem;
+  background: #ebebff;
+  color: #392557;
+}
+.collection-board-results {
+  list-style: none;
+  padding: 0;
+  margin: .45rem 0;
+}
+.collection-board-results li { padding: .45rem 0; border-bottom: 1px solid #e1cdd9; }
+.collection-board-results [data-outcome="victory"] { color: #21553a; }
+.collection-board-results [data-outcome="defeat"] { color: #7d2733; }

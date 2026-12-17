@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
-import PrivyProviderWrapper from "@/components/PrivyProviderWrapper";
+import AppProviders from "@/components/AppProviders";
 
-const inter = Inter({ subsets: ["latin"] });
+const inter = localFont({ src: "../public/festival/inter.woff2", weight: "100 900" });
 
 export const metadata: Metadata = {
   title: "Axolotto",
-  description: "Tu mascota digital en la vida real",
+  description: "Adopta un Axolotito, domina tus tablas y conquista una aventura de Lotería.",
   icons: {
     icon: "/icon.svg",
     shortcut: "/icon.svg",
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#E4007C',
+  themeColor: '#DF005D',
 };
 
 export default function RootLayout({
@@ -30,9 +30,11 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body className={inter.className}>
-        <PrivyProviderWrapper>
+        <link rel="stylesheet" href="/brand/identity-carta01.css" />
+        <link rel="stylesheet" href="/brand/coleccion-lunar.css" />
+        <AppProviders>
           {children}
-        </PrivyProviderWrapper>
+        </AppProviders>
       </body>
     </html>
   );

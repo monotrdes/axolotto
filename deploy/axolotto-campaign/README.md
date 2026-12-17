@@ -1,0 +1,47 @@
+# Producción · 15 de diciembre de 2026
+
+Este apartado sustituye al plan inicial que sigue. La portada y la partida de invitado están publicadas. El nombre oficial para el juego es play.axolot.to. No aplicar la configuración Nginx antigua ni desplegar el árbol de desarrollo sobre el servidor.
+
+- La ruta axolot.to/* pertenece al Worker axolotto-festival, versión 8399d8a2-9c01-4ac1-9f71-246308879c3f. No se cambió el DNS ni el túnel. Para ocultar inmediatamente el enlace al juego, restaurar la versión bd62875d-62ee-4ce6-91cc-87237985a9cd de la demo desde Cloudflare.
+- En Tridyland, ~/axolotto-public/dec15 contiene guest-server.cjs y play/. PM2 mantiene axolotto-guest en 127.0.0.1 puerto 3000. El túnel conserva el host de la petición. www redirige a la portada y juega al juego. Se retiró del arranque el frontend roto y se guardó la lista previa en ~/axolotto-public/pm2-before-dec15. No restaurarla en bloque porque incluye otro servicio. No publicar el respaldo. Se preservaron el repositorio remoto y los volúmenes.
+- Para reconstruir desde la raíz usar Node con esbuild disponible, dependencias de frontend instaladas y robots/sitemap de la compilación Next. Usar carpetas de salida limpias. Ejecutar node deploy/axolotto-campaign/static.cjs play output/axolotto-public/play y después node deploy/axolotto-campaign/static.cjs landing output/axolotto-public/landing con GUEST_OPEN=true solo si el juego responde. Empaquetar únicamente play/ junto al servidor para Tridyland. El proceso carga los archivos al iniciar. La configuración de Wrangler de esta carpeta apunta únicamente a landing/.
+- Verificación pública en Chromium a 390 × 844. Demo, enlace al tablero, avance automático, modo manual, derrota, victoria y repetición. Pendiente validar teléfonos físicos. API sigue en 502. Campaña bloqueada hasta configurar y validar autenticación, PostgreSQL, migraciones, respaldo y políticas de datos. La demo y el invitado no usan la API.
+
+---
+# Axolotto · Salida por etapas en axolot.to
+
+Corte local del 15 de diciembre de 2026. Se propone una instalación Next.js detrás de Nginx, con Cloudflare para DNS y HTTPS. El ejemplo presupone un host Linux con Next en 127.0.0.1 puerto 3000 y FastAPI en 127.0.0.1 puerto 8001. Confirmar esos puertos antes de usarlo. No se inspeccionó el servidor ni se modificó la zona DNS.
+
+## 1. Qué existe y qué falta
+
+- La consulta NS para axolot.to devolvió dalary.ns.cloudflare.com y rajeev.ns.cloudflare.com. La portada devolvió HTTP 502 y juego.axolot.to no resolvió desde el entorno de trabajo. Confirmar desde otra red. El 502 no identifica la causa.
+- Se necesita acceso de administración a la zona axolot.to, al alojamiento que atiende la raíz, al despliegue y a los registros de errores. Confirmar la IP o el nombre del destino real, certificado, facturación y administrador. No compartir secretos en el chat.
+- En Cloudflare, revisar los registros existentes y guardar la configuración anterior. Comparar los errores del origen y de Cloudflare con la hora de la solicitud. Revisar que el servicio Next responda localmente, el proxy use el puerto correcto y el certificado cubra los dos nombres. No sustituir registros de correo ni otros servicios. Ver la [guía para HTTP 502](https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-502-504/).
+- Para el mismo servidor, mantener el registro de la raíz si su destino ya es correcto. Crear CNAME de juego hacia axolot.to, con proxy de Cloudflare, una vez que el servidor reconozca el nombre. Si son servidores distintos, usar el destino proporcionado por el alojamiento. Ver [subdominios](https://developers.cloudflare.com/dns/manage-dns-records/how-to/create-subdomain/) y [TLS Full (strict)](https://developers.cloudflare.com/ssl/origin-configuration/ssl-modes/full-strict/). El certificado del origen debe cubrir axolot.to y juego.axolot.to. No modificar el modo de toda la zona sin verificar sus otros servicios.
+- Evitar caché de Cloudflare para juego.axolot.to, en particular API y retorno de autenticación. Verificar que las reglas de redirección antiguas no creen bucles. Si existían alias como play, conservarlos solo con certificado y redirección probada.
+
+## 2. Portada y demostración · 22 de diciembre
+
+1. Preparar un commit revisado de todos los cambios requeridos. Hoy hay código, arte, pruebas y cinco migraciones fuera del último commit. Incluir el archivo frontend/package-lock.json, revisar sus dependencias y ensayar npm ci en un clon limpio. No incluir .env, bases locales, claves, archivos de usuario ni builds de prueba.
+2. En frontend, instalar con npm ci y compilar con npm run build. Fijar NEXT_PUBLIC_CAMPAIGN_OPEN=false, NEXT_PUBLIC_CAMPAIGN_DEV_AUTH=false y NEXT_PUBLIC_API_URL=/api/v1. Omitir NEXT_PUBLIC_PRIVY_APP_ID y NEXT_PUBLIC_AXO_REFERRALS en este lanzamiento. Los valores NEXT_PUBLIC se incorporan al compilar. Reiniciar sin reconstruir no los sustituye.
+3. Configurar el servicio persistente de Next para escuchar únicamente en loopback. Adaptar axolotto.conf.example y validar con nginx -t en ensayo antes de recargar. El ejemplo redirige toda petición del juego a la práctica hasta retirar expresamente el return 302. No exponer directamente los puertos de Next, API, PostgreSQL ni herramientas locales.
+4. Los enlaces antiguos de campaña pasan a juego.axolot.to. Activar esa redirección de la raíz solo cuando el DNS y TLS del subdominio ya funcionen. Si se publica la raíz primero, usar temporalmente la misma redirección a /#ronda para /play y /play/campaign.
+5. Aprobar aviso, condiciones, datos de contacto, registro del alojamiento, arte, marca y tratamiento de menores. Las páginas actuales de condiciones y privacidad son borradores de prueba cerrada. Comprobar que 8 de 10 personas marquen la fila y pulsen ¡Buenas! sin explicación. La demo no guarda ni genera recompensas. La vista HTML local sirve para revisar la experiencia y no sustituye a Next.
+6. Comprobar en teléfono y computadora la raíz, /#ronda, /festival/portada.jpg, enlaces legales, robots.txt, sitemap.xml y la vista al compartir. En modo demo, ningún inicio de sesión ni solicitud a la API de partidas. Una demo aprobada puede salir antes que las cuentas.
+
+## 3. Campaña · ensayos del 12 y 19 de enero, beta prevista el 26
+
+- Aislar una base de ensayo PostgreSQL. Validar instalación, migraciones, catálogo de 54, respaldo y restauración. Comprobar concurrencia con dos pestañas, reintentos, reclamo final y equipo restaurado. Mantener PRODUCT_MODE=non_gambling, ENABLE_FREE_GAMEPLAY=true, ALLOW_DEV_AUTH=false, sin pagos, transferencias ni rutas heredadas. No publicar el Compose de desarrollo.
+- Crear o verificar proyecto Supabase, configurar JWT asimétrico y SUPABASE_URL en servidor. En frontend usar NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. Nunca exponer claves privadas. Configurar Google con el callback del proyecto Supabase. Definir la URL del sitio y permitir el retorno exacto https://juego.axolot.to/play/campaign. Dar de alta el dominio de envío y SMTP para códigos. Probar con correos externos. Fuentes [retornos](https://supabase.com/docs/guides/auth/redirect-urls) y [SMTP](https://supabase.com/docs/guides/auth/auth-smtp).
+- El almacenamiento web cambia al pasar de la raíz al subdominio. Pedir iniciar sesión de nuevo con el mismo proveedor y probar que se conserva la partida. No fusionar por correo. La migración Privy y los referidos están fuera del ejemplo público. Si hay cuentas antiguas, preparar una prueba específica antes de prometer recuperación.
+- Si se sigue la propuesta de beta de adultos, aplicar elegibilidad antes del alta y en API. Actualmente hay una opción para 13–17 años. No iniciar la beta hasta resolver edad y consentimiento, soporte, atención de derechos y eliminación de cuenta.
+- Con acceso limitado en ensayo, quitar el retorno temporal de Nginx, comprobar que la raíz del juego dirige a /play/campaign, los parámetros sobreviven, la API responde en el mismo dominio y las rutas ajenas no se publican. Verificar solicitudes autenticadas y denegación sin sesión. El ejemplo excluye reset de desarrollo, administración y migración legacy. La autorización del servidor sigue siendo necesaria.
+- Objetivo de ensayo de 100 sesiones durante 30 minutos, p95 de acción menor a 350 ms, menos de 1% de errores 5xx y cero progreso perdido. La plantilla no implementa por sí sola el control de 25 sesiones, alertas, límites de uso ni cola. Implementarlos o limitar la apertura a invitaciones.
+- Solo con acta favorable, retirar la redirección de mantenimiento en producción, validar el acceso y recompilar la portada con NEXT_PUBLIC_CAMPAIGN_OPEN=true. Controlar que aparezca «Entrar a la campaña». La variable solo controla el enlace. El acceso se protege en el servidor.
+- Si hay pérdida de datos, cruces de identidad o fallos críticos, pausar altas y promoción, volver a la portada anterior con la redirección de mantenimiento, guardar registros, restaurar la versión compatible y revisar antes de abrir de nuevo. No revertir migraciones destructivamente sobre datos de usuarios.
+
+## Comprobaciones repetibles
+
+Desde frontend, ejecutar npm run build, node --test tests/festival-routing.test.cjs y, con el entorno local de prueba ya disponible en localhost puerto 3000, npx playwright test tests/festival.spec.ts. Validar la plantilla en el servidor de ensayo con su certificado real antes de activarla.
+
+

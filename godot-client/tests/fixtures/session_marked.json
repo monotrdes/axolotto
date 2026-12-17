@@ -1,0 +1,161 @@
+{
+  "id": "1095fefd-3047-44e3-a024-a990f1e14f81",
+  "status": "active",
+  "campaign_version": 3,
+  "can_control": true,
+  "server_time": 1003.01,
+  "current_card_id": 36,
+  "turns": 1,
+  "next_level": 1,
+  "pace": {
+    "mode": "normal",
+    "base_seconds": 4.5,
+    "agility_bonus_seconds": 0.19,
+    "comfort_bonus_seconds": 0.0,
+    "effective_seconds": 4.69
+  },
+  "opponent": {
+    "id": "nube",
+    "name": "Nube",
+    "species": "Coneja zacatuche",
+    "portrait_key": "nube-focused",
+    "total_boards": 1
+  },
+  "duel": {
+    "leader": "player",
+    "player": {
+      "board_id": 1,
+      "phase": 0,
+      "marks_needed": 3,
+      "future_calls_needed": 3,
+      "ready_to_mark": 0,
+      "target_cells": [
+        3,
+        7,
+        11,
+        15
+      ],
+      "equally_close_routes": 2
+    },
+    "enemy": {
+      "board_id": -1,
+      "phase": 0,
+      "marks_needed": 4,
+      "future_calls_needed": 4,
+      "ready_to_mark": 0,
+      "target_cells": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "equally_close_routes": 10
+    }
+  },
+  "enemy_boards": [
+    {
+      "id": -1,
+      "name": "Rival 1",
+      "card_ids": [
+        44,
+        39,
+        42,
+        27,
+        7,
+        12,
+        38,
+        41,
+        33,
+        11,
+        9,
+        30,
+        31,
+        51,
+        25,
+        21
+      ],
+      "marked_indices": [],
+      "phase": 0
+    }
+  ],
+  "enemy_board_summaries": [
+    {
+      "id": -1,
+      "name": "Rival 1",
+      "phase": 0,
+      "marked_count": 0
+    }
+  ],
+  "mode": "campaign",
+  "level": {
+    "id": 1,
+    "region": "El Manantial",
+    "title": "La primera llamada",
+    "phases": [
+      "line"
+    ],
+    "enemy_tables": 1,
+    "enemy_focus": 45,
+    "quick_turns": 24,
+    "boss": false,
+    "base_call_interval_seconds": 4.5,
+    "opponent_id": "nube",
+    "episode_id": "chapter1-level1"
+  },
+  "drawn_card_ids": [
+    36
+  ],
+  "player_boards": [
+    {
+      "id": 1,
+      "name": "Mi primera tabla",
+      "card_ids": [
+        1,
+        6,
+        11,
+        16,
+        21,
+        26,
+        31,
+        36,
+        41,
+        46,
+        51,
+        2,
+        7,
+        12,
+        17,
+        22
+      ],
+      "marked_indices": [
+        7
+      ],
+      "phase": 0
+    }
+  ],
+  "phase": 0,
+  "deadline": 1007.69,
+  "errors": 0,
+  "result": null,
+  "stars": 0,
+  "available_powerups": [],
+  "charges": {},
+  "stat_effects": {
+    "interval_seconds": 4.69,
+    "agility_bonus_seconds": 0.19,
+    "comfort_bonus_seconds": 0.0,
+    "highlight_seconds": 4.0,
+    "aid_charges": 2,
+    "luck_saves": 1
+  },
+  "notice": null,
+  "auto_mark_used": false,
+  "highlight_until": 0,
+  "radar_until": 0,
+  "assist": false,
+  "opening_until": 1003.0,
+  "rewards": null,
+  "claim_ready": false,
+  "resolution_until": null,
+  "color_rule_activated": false
+}

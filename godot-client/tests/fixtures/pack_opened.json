@@ -1,0 +1,61 @@
+{
+  "id": "233e1fd5-54b5-47cc-a904-0ffa0596762e",
+  "status": "opened",
+  "copies": [
+    {
+      "id": "04a5effe-2109-4463-bb64-a3701a4f1274",
+      "identity_number": 13,
+      "name": "El Sombrero",
+      "edition_id": "base-13",
+      "serial_number": 1,
+      "color_family": "yellow",
+      "color_hex": "#D8A52F",
+      "color_icon": "★",
+      "transfer_class": "playbound"
+    },
+    {
+      "id": "e7a39b25-3431-408d-ae90-ef449c387031",
+      "identity_number": 26,
+      "name": "El Café",
+      "edition_id": "base-26",
+      "serial_number": 2,
+      "color_family": "blue",
+      "color_hex": "#3F7194",
+      "color_icon": "●",
+      "transfer_class": "playbound"
+    },
+    {
+      "id": "057b22cf-a883-4945-8377-0404c2ad650e",
+      "identity_number": 46,
+      "name": "El Sol",
+      "edition_id": "base-46",
+      "serial_number": 2,
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "transfer_class": "playbound"
+    },
+    {
+      "id": "6a6ae195-8390-4f23-b8cd-6fb2bef3b4ff",
+      "identity_number": 35,
+      "name": "La Estrella",
+      "edition_id": "base-35",
+      "serial_number": 1,
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "transfer_class": "playbound"
+    },
+    {
+      "id": "27404801-ba1e-4093-a6f4-3cd6356b656d",
+      "identity_number": 51,
+      "name": "La Cobija",
+      "edition_id": "base-51",
+      "serial_number": 2,
+      "color_family": "purple",
+      "color_hex": "#76528B",
+      "color_icon": "☾",
+      "transfer_class": "playbound"
+    }
+  ]
+}

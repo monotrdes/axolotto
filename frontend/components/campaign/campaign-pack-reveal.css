@@ -1,0 +1,31 @@
+.booster-reveal .pack-reveal-cards {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(4px, 1.5vw, 10px);
+  width: min(100%, 34rem);
+  padding: 3px;
+  margin: 0;
+  list-style: none;
+}
+
+.pack-reveal-cards li { min-width: 0; perspective: 500px; }
+
+.pack-reveal-cards :is(.pack-card-back, .pack-face) {
+  width: 100%;
+  aspect-ratio: 500 / 745;
+  border-radius: 5px;
+}
+
+.booster-reveal .pack-reveal-progress {
+  display: grid;
+  gap: 4px;
+  min-height: 3.5em;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.reduce-motion .pack-reveal-cards .pack-face { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pack-reveal-cards .pack-face { animation: none; }
+}

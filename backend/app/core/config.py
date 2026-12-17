@@ -146,6 +146,8 @@ class Settings(BaseSettings):
     ENABLE_CREATOR_PAYOUTS: bool = False
     ENABLE_VIP_SALES: bool = False
     ENABLE_FREE_GAMEPLAY: bool = True
+    ENABLE_CAMPAIGN_LEADERBOARD: bool = False
+    CAMPAIGN_OWNER_ID: str = ""
     ENABLE_PAID_GAMEPLAY: bool = False
     ENABLE_GAMEPLAY_TOKEN_REWARDS: bool = False
     ENABLE_JACKPOT: bool = False
@@ -237,8 +239,11 @@ class Settings(BaseSettings):
     # ── Auth & Admin ──────────────────────────────────────────────────────────
     # Privy App ID for JWT Verification
     PRIVY_APP_ID: Optional[str] = None
+    SUPABASE_URL: str = ""
+    SUPABASE_JWT_AUDIENCE: str = "authenticated"
+    CAMPAIGN_BETA_INVITE: str = ""
 
-    # Dev-only auth bypass — gates X-Dev-User header and unverified JWT decoding.
+    # Dev-only auth bypass — gates the explicit X-Dev-User header only.
     # NEVER set to True in production.
     ALLOW_DEV_AUTH: bool = False
 
@@ -454,10 +459,9 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _enforce_auth(self) -> 'Settings':
-        if self.BLOCKCHAIN_MODE != "local" and not self.PRIVY_APP_ID:
+        if self.BLOCKCHAIN_MODE != "local" and not (self.PRIVY_APP_ID or self.SUPABASE_URL):
             raise ValueError(
-                "PRIVY_APP_ID es obligatorio cuando BLOCKCHAIN_MODE != 'local'. "
-                "Configura PRIVY_APP_ID en el .env antes de arrancar."
+                "Configura SUPABASE_URL o PRIVY_APP_ID antes de arrancar fuera de local."
             )
         if self.ALLOW_DEV_AUTH and self.BLOCKCHAIN_MODE != "local":
             raise ValueError(

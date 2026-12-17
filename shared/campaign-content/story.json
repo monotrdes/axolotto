@@ -1,0 +1,339 @@
+{
+  "schema_version": 1,
+  "source": "frontend/components/campaign/story.ts",
+  "source_sha256": "7aca0da8bd9edd4e18a39dbc0ae7db4b08692152c81dee35db90dc4658e67ce5",
+  "guardians": {
+    "nube": {
+      "id": "nube",
+      "shortName": "Nube",
+      "name": "Nube",
+      "species": "Coneja zacatuche pregonera",
+      "total_boards": 1,
+      "emoji": "🐇"
+    },
+    "tacho": {
+      "id": "tacho",
+      "shortName": "Tacho",
+      "name": "Tacho",
+      "species": "Tlacuache cartonero",
+      "total_boards": 1,
+      "emoji": "🦡"
+    },
+    "candelaria": {
+      "id": "candelaria",
+      "shortName": "Candelaria",
+      "name": "Candelaria",
+      "species": "Garza guardiana",
+      "total_boards": 2,
+      "emoji": "🪿"
+    },
+    "chispa": {
+      "id": "chispa",
+      "shortName": "Chispa",
+      "name": "Chispa",
+      "species": "Xolo remero",
+      "total_boards": 2,
+      "emoji": "🐕"
+    },
+    "lola": {
+      "id": "lola",
+      "shortName": "Lola",
+      "name": "Lola",
+      "species": "Rana cantora",
+      "total_boards": 3,
+      "emoji": "🐸"
+    },
+    "copal": {
+      "id": "copal",
+      "shortName": "Copal",
+      "name": "Maestro Copal",
+      "species": "Tecolote enmascarado",
+      "total_boards": 5,
+      "emoji": "🦉"
+    }
+  },
+  "episodes": [
+    {
+      "guardian": {
+        "id": "nube",
+        "shortName": "Nube",
+        "name": "Nube",
+        "species": "Coneja zacatuche pregonera",
+        "total_boards": 1,
+        "emoji": "🐇"
+      },
+      "prelude": [
+        "El Festival Lunar ha quedado en silencio.",
+        "Nube conserva la primera llamada. Demuéstrale que sabes escuchar el mazo."
+      ],
+      "victory": "La primera voz vuelve a cruzar el Manantial.",
+      "defeat": "Nube te recuerda: una tabla atenta vale más que muchas olvidadas.",
+      "id": "chapter1-level1",
+      "level_id": 1,
+      "guardian_id": "nube"
+    },
+    {
+      "guardian": {
+        "id": "tacho",
+        "shortName": "Tacho",
+        "name": "Tacho",
+        "species": "Tlacuache cartonero",
+        "total_boards": 1,
+        "emoji": "🦡"
+      },
+      "prelude": [
+        "El marco del Gran Libro se deshizo bajo la lluvia.",
+        "Tacho guarda las piezas entre sus recortes de cartón."
+      ],
+      "victory": "El marco vuelve a sostener una página del Gran Canto.",
+      "defeat": "Tacho sugiere mirar la figura antes de buscar cada carta.",
+      "id": "chapter1-level2",
+      "level_id": 2,
+      "guardian_id": "tacho"
+    },
+    {
+      "guardian": {
+        "id": "candelaria",
+        "shortName": "Candelaria",
+        "name": "Candelaria",
+        "species": "Garza guardiana",
+        "total_boards": 2,
+        "emoji": "🪿"
+      },
+      "prelude": [
+        "El Sello del Agua duerme entre los juncos.",
+        "Candelaria abrirá el paso si completas sus esquinas."
+      ],
+      "victory": "El Sello del Agua despierta y el Manantial vuelve a cantar.",
+      "defeat": "Candelaria señala las cuatro orillas: vigila las esquinas.",
+      "seal": {
+        "name": "Agua",
+        "icon": "💧"
+      },
+      "id": "chapter1-level3",
+      "level_id": 3,
+      "guardian_id": "candelaria"
+    },
+    {
+      "guardian": {
+        "id": "chispa",
+        "shortName": "Chispa",
+        "name": "Chispa",
+        "species": "Xolo remero",
+        "total_boards": 2,
+        "emoji": "🐕"
+      },
+      "prelude": [
+        "Los canales cambian de rumbo con cada canto.",
+        "Chispa quiere verte navegar entre más de una tabla."
+      ],
+      "victory": "Tu equipo cruza el primer canal sin perder el compás.",
+      "defeat": "Chispa aconseja cambiar de tabla antes de que el canto se aleje.",
+      "id": "chapter1-level4",
+      "level_id": 4,
+      "guardian_id": "chispa"
+    },
+    {
+      "guardian": {
+        "id": "lola",
+        "shortName": "Lola",
+        "name": "Lola",
+        "species": "Rana cantora",
+        "total_boards": 3,
+        "emoji": "🐸"
+      },
+      "prelude": [
+        "Una melodía se esconde en el centro del canal.",
+        "Lola conoce el pocito, pero sólo canta para quien lo encuentra."
+      ],
+      "victory": "La canción del pocito se une al Gran Libro.",
+      "defeat": "Lola tararea desde el centro: ahí comienza la figura.",
+      "id": "chapter1-level5",
+      "level_id": 5,
+      "guardian_id": "lola"
+    },
+    {
+      "guardian": {
+        "id": "copal",
+        "shortName": "Copal",
+        "name": "Maestro Copal",
+        "species": "Tecolote enmascarado",
+        "total_boards": 5,
+        "emoji": "🦉"
+      },
+      "prelude": [
+        "El camino termina ante una máscara de amate.",
+        "Maestro Copal combina todo lo aprendido para proteger el segundo sello."
+      ],
+      "victory": "El Sello del Camino ilumina nuevas rutas.",
+      "defeat": "Copal pide paciencia: cada fase conserva las marcas que ya reuniste.",
+      "seal": {
+        "name": "Camino",
+        "icon": "🛶"
+      },
+      "id": "chapter1-level6",
+      "level_id": 6,
+      "guardian_id": "copal"
+    },
+    {
+      "guardian": {
+        "id": "nube",
+        "shortName": "Nube",
+        "name": "Nube",
+        "species": "Coneja zacatuche pregonera",
+        "total_boards": 1,
+        "emoji": "🐇"
+      },
+      "prelude": [
+        "Nube te espera bajo las flores nocturnas.",
+        "Esta vez su llamada corre más rápido entre las hojas."
+      ],
+      "victory": "Nube inclina las orejas: ya escuchas como un auténtico gritón.",
+      "defeat": "Nube recomienda usar Respiro antes del siguiente canto.",
+      "id": "chapter1-level7",
+      "level_id": 7,
+      "guardian_id": "nube"
+    },
+    {
+      "guardian": {
+        "id": "tacho",
+        "shortName": "Tacho",
+        "name": "Tacho",
+        "species": "Tlacuache cartonero",
+        "total_boards": 1,
+        "emoji": "🦡"
+      },
+      "prelude": [
+        "Tacho pinta señales con bugambilia y cempasúchil.",
+        "Aprende a leer su amenaza sin perder de vista tu propia tabla."
+      ],
+      "victory": "Ahora puedes reconocer cuándo un rival está por cerrar su figura.",
+      "defeat": "Tacho dice: la ventaja orienta, pero tu figura decide.",
+      "id": "chapter1-level8",
+      "level_id": 8,
+      "guardian_id": "tacho"
+    },
+    {
+      "guardian": {
+        "id": "candelaria",
+        "shortName": "Candelaria",
+        "name": "Candelaria",
+        "species": "Garza guardiana",
+        "total_boards": 2,
+        "emoji": "🪿"
+      },
+      "prelude": [
+        "Dos figuras custodian el jardín y una sola luna las alumbra.",
+        "Candelaria espera que conserves la calma entre fases."
+      ],
+      "victory": "El Sello de la Noche cubre el Libro con tinta índigo.",
+      "defeat": "Candelaria recuerda que una fase terminada ya es terreno ganado.",
+      "seal": {
+        "name": "Noche",
+        "icon": "🌙"
+      },
+      "id": "chapter1-level9",
+      "level_id": 9,
+      "guardian_id": "candelaria"
+    },
+    {
+      "guardian": {
+        "id": "chispa",
+        "shortName": "Chispa",
+        "name": "Chispa",
+        "species": "Xolo remero",
+        "total_boards": 2,
+        "emoji": "🐕"
+      },
+      "prelude": [
+        "El eclipse dibuja un sendero en Z hacia el templo.",
+        "Chispa rema deprisa; elige bien dónde mirar."
+      ],
+      "victory": "El sendero del eclipse queda trazado sobre papel de maíz.",
+      "defeat": "Chispa señala los extremos de la Z: recórrela antes de marcar.",
+      "id": "chapter1-level10",
+      "level_id": 10,
+      "guardian_id": "chispa"
+    },
+    {
+      "guardian": {
+        "id": "lola",
+        "shortName": "Lola",
+        "name": "Lola",
+        "species": "Rana cantora",
+        "total_boards": 3,
+        "emoji": "🐸"
+      },
+      "prelude": [
+        "Falta una página entera del Gran Libro.",
+        "Lola conoce la canción completa y no dejará una casilla en silencio."
+      ],
+      "victory": "La tabla completa revela una puerta de obsidiana.",
+      "defeat": "Lola aconseja repartir la atención: toda casilla cuenta esta vez.",
+      "id": "chapter1-level11",
+      "level_id": 11,
+      "guardian_id": "lola"
+    },
+    {
+      "guardian": {
+        "id": "copal",
+        "shortName": "Copal",
+        "name": "Maestro Copal",
+        "species": "Tecolote enmascarado",
+        "total_boards": 5,
+        "emoji": "🦉"
+      },
+      "prelude": [
+        "Tras la máscara aparece el Gran Gritón.",
+        "Copal guardó el último sello para quien pudiera reunir todos los cantos."
+      ],
+      "victory": "Los cuatro sellos se unen. El Festival Lunar vuelve a cantar contigo.",
+      "defeat": "Copal te espera: cambia de equipo o vuelve con una ayuda de revancha.",
+      "seal": {
+        "name": "Gran Canto",
+        "icon": "☀"
+      },
+      "id": "chapter1-level12",
+      "level_id": 12,
+      "guardian_id": "copal"
+    }
+  ],
+  "regions": [
+    {
+      "name": "El Manantial",
+      "asset_key": "region-manantial",
+      "levels": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "name": "Los Canales",
+      "asset_key": "region-canales",
+      "levels": [
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "name": "Jardín Nocturno",
+      "asset_key": "region-jardin-nocturno",
+      "levels": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "name": "Templo Lunar",
+      "asset_key": "region-templo-lunar",
+      "levels": [
+        10,
+        11,
+        12
+      ]
+    }
+  ]
+}

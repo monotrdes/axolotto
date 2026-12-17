@@ -1,0 +1,991 @@
+{
+  "starter": {
+    "axo_id": 1,
+    "board_id": 1,
+    "appearance": "gray_light"
+  },
+  "axolotitos": [
+    {
+      "id": 1,
+      "name": "Mi Axolotito",
+      "appearance": "gray_light",
+      "level": 1,
+      "experience": 0,
+      "stat_effects": {
+        "interval_seconds": 4.69,
+        "agility_bonus_seconds": 0.19,
+        "comfort_bonus_seconds": 0.0,
+        "highlight_seconds": 4.0,
+        "aid_charges": 2,
+        "luck_saves": 1
+      }
+    }
+  ],
+  "boards": [
+    {
+      "id": 1,
+      "name": "Mi primera tabla",
+      "card_ids": [
+        1,
+        6,
+        11,
+        16,
+        21,
+        26,
+        31,
+        36,
+        41,
+        46,
+        51,
+        2,
+        7,
+        12,
+        17,
+        22
+      ],
+      "editable": true
+    }
+  ],
+  "catalog": [
+    {
+      "id": 1,
+      "name": "El Axolotl",
+      "number": 1,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 2,
+      "name": "El Diablito",
+      "number": 2,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 3,
+      "name": "La Jefa",
+      "number": 3,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 4,
+      "name": "El Godin",
+      "number": 4,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 5,
+      "name": "La Piñata",
+      "number": 5,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 6,
+      "name": "La Tlanchana",
+      "number": 6,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 7,
+      "name": "El Trompo",
+      "number": 7,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 8,
+      "name": "La Botella",
+      "number": 8,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 9,
+      "name": "El Molcajete",
+      "number": 9,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 10,
+      "name": "El Chilaquil",
+      "number": 10,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 11,
+      "name": "El Aguacate",
+      "number": 11,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 12,
+      "name": "El Luchador",
+      "number": 12,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 13,
+      "name": "El Sombrero",
+      "number": 13,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 14,
+      "name": "La Catrina",
+      "number": 14,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 15,
+      "name": "El Maíz",
+      "number": 15,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 16,
+      "name": "La Bandera",
+      "number": 16,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 17,
+      "name": "El Acordeón",
+      "number": 17,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 18,
+      "name": "La Chancla",
+      "number": 18,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 19,
+      "name": "El Firulais",
+      "number": 19,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 20,
+      "name": "El Michi",
+      "number": 20,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 21,
+      "name": "El Chacmool",
+      "number": 21,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 22,
+      "name": "Los Tenis",
+      "number": 22,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 23,
+      "name": "La Luna",
+      "number": 23,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 24,
+      "name": "El Colibrí",
+      "number": 24,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 25,
+      "name": "La Caguama",
+      "number": 25,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 26,
+      "name": "El Café",
+      "number": 26,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 27,
+      "name": "El Corazón",
+      "number": 27,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 28,
+      "name": "La Salsa",
+      "number": 28,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 29,
+      "name": "El Chamoy",
+      "number": 29,
+      "image_url": null,
+      "color_family": "red",
+      "color_label": "Rojo",
+      "color_hex": "#B84A3A",
+      "color_icon": "☀"
+    },
+    {
+      "id": 30,
+      "name": "El Aguachile",
+      "number": 30,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 31,
+      "name": "El Papel Picado",
+      "number": 31,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 32,
+      "name": "El Músico",
+      "number": 32,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 33,
+      "name": "La Araña",
+      "number": 33,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 34,
+      "name": "El Alebrije",
+      "number": 34,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 35,
+      "name": "La Estrella",
+      "number": 35,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 36,
+      "name": "El Pan",
+      "number": 36,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 37,
+      "name": "El Tlacuache",
+      "number": 37,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 38,
+      "name": "El Taco",
+      "number": 38,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 39,
+      "name": "El Nopal",
+      "number": 39,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 40,
+      "name": "El Alacrán",
+      "number": 40,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 41,
+      "name": "La Rosa",
+      "number": 41,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 42,
+      "name": "La Calavera",
+      "number": 42,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 43,
+      "name": "La Campana",
+      "number": 43,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 44,
+      "name": "El Cantarito",
+      "number": 44,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 45,
+      "name": "El Cacomixtle",
+      "number": 45,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 46,
+      "name": "El Sol",
+      "number": 46,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 47,
+      "name": "El Penacho",
+      "number": 47,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 48,
+      "name": "La Chalupa",
+      "number": 48,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    },
+    {
+      "id": 49,
+      "name": "El Vocho",
+      "number": 49,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 50,
+      "name": "El Pejelagarto",
+      "number": 50,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 51,
+      "name": "La Cobija",
+      "number": 51,
+      "image_url": null,
+      "color_family": "purple",
+      "color_label": "Morado",
+      "color_hex": "#76528B",
+      "color_icon": "☾"
+    },
+    {
+      "id": 52,
+      "name": "La maceta",
+      "number": 52,
+      "image_url": null,
+      "color_family": "green",
+      "color_label": "Verde",
+      "color_hex": "#3F7F55",
+      "color_icon": "❧"
+    },
+    {
+      "id": 53,
+      "name": "El Elote",
+      "number": 53,
+      "image_url": null,
+      "color_family": "yellow",
+      "color_label": "Amarillo",
+      "color_hex": "#D8A52F",
+      "color_icon": "★"
+    },
+    {
+      "id": 54,
+      "name": "La Botarga",
+      "number": 54,
+      "image_url": null,
+      "color_family": "blue",
+      "color_label": "Azul",
+      "color_hex": "#3F7194",
+      "color_icon": "●"
+    }
+  ],
+  "unlocked_card_ids": [
+    1,
+    2,
+    6,
+    7,
+    11,
+    12,
+    16,
+    17,
+    21,
+    22,
+    26,
+    31,
+    36,
+    41,
+    46,
+    51
+  ],
+  "cosmetics": [],
+  "equipped_cosmetic": null,
+  "seen_story_scenes": [],
+  "profile": {
+    "nickname": "Explorador",
+    "age_band": "adult_18_plus",
+    "profile_complete": false,
+    "onboarding_step": "complete"
+  },
+  "campaign": {
+    "campaign_version": 3,
+    "current_level": 1,
+    "highest_completed_level": 0,
+    "last_won_level": null,
+    "total_stars": 0,
+    "unlocked_powerups": [
+      "flash",
+      "luck"
+    ],
+    "player_board_slots": 1,
+    "levels": [
+      {
+        "id": 1,
+        "region": "El Manantial",
+        "title": "La primera llamada",
+        "phases": [
+          "line"
+        ],
+        "enemy_tables": 1,
+        "enemy_focus": 45,
+        "quick_turns": 24,
+        "boss": false,
+        "base_call_interval_seconds": 4.5,
+        "opponent_id": "nube",
+        "episode_id": "chapter1-level1",
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 24 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": false,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 2,
+        "region": "El Manantial",
+        "title": "El cuadrito",
+        "phases": [
+          "cuadrito"
+        ],
+        "enemy_tables": 1,
+        "enemy_focus": 48,
+        "quick_turns": 22,
+        "boss": false,
+        "base_call_interval_seconds": 4.3,
+        "opponent_id": "tacho",
+        "episode_id": "chapter1-level2",
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 22 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 3,
+        "region": "El Manantial",
+        "title": "Las cuatro esquinas",
+        "phases": [
+          "esquinas"
+        ],
+        "enemy_tables": 2,
+        "enemy_focus": 50,
+        "quick_turns": 24,
+        "boss": true,
+        "base_call_interval_seconds": 4.1,
+        "opponent_id": "candelaria",
+        "episode_id": "chapter1-level3",
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 24 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 4,
+        "region": "Los Canales",
+        "title": "Dos tablas, una línea",
+        "phases": [
+          "line"
+        ],
+        "enemy_tables": 2,
+        "enemy_focus": 53,
+        "quick_turns": 26,
+        "boss": false,
+        "base_call_interval_seconds": 3.9,
+        "opponent_id": "chispa",
+        "episode_id": "chapter1-level4",
+        "color_rule": {
+          "family": "red",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas rojas conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 26 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 5,
+        "region": "Los Canales",
+        "title": "El pocito",
+        "phases": [
+          "pocito"
+        ],
+        "enemy_tables": 3,
+        "enemy_focus": 56,
+        "quick_turns": 28,
+        "boss": false,
+        "base_call_interval_seconds": 3.7,
+        "opponent_id": "lola",
+        "episode_id": "chapter1-level5",
+        "color_rule": {
+          "family": "blue",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas azules conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 28 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 6,
+        "region": "Los Canales",
+        "title": "La cruz del canal",
+        "phases": [
+          "cruz"
+        ],
+        "enemy_tables": 5,
+        "enemy_focus": 58,
+        "quick_turns": 30,
+        "boss": true,
+        "base_call_interval_seconds": 3.5,
+        "opponent_id": "copal",
+        "episode_id": "chapter1-level6",
+        "color_rule": {
+          "family": "green",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas verdes conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 30 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 7,
+        "region": "Jardín Nocturno",
+        "title": "La L del jardín",
+        "phases": [
+          "l_shape"
+        ],
+        "enemy_tables": 5,
+        "enemy_focus": 62,
+        "quick_turns": 32,
+        "boss": false,
+        "base_call_interval_seconds": 3.3,
+        "opponent_id": "nube",
+        "episode_id": "chapter1-level7",
+        "color_rule": {
+          "family": "purple",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas moradas conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 32 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 8,
+        "region": "Jardín Nocturno",
+        "title": "La X nocturna",
+        "phases": [
+          "cruz_diagonal"
+        ],
+        "enemy_tables": 6,
+        "enemy_focus": 65,
+        "quick_turns": 34,
+        "boss": false,
+        "base_call_interval_seconds": 3.1,
+        "opponent_id": "tacho",
+        "episode_id": "chapter1-level8",
+        "color_rule": {
+          "family": "yellow",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas amarillas conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 34 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 9,
+        "region": "Jardín Nocturno",
+        "title": "Dos figuras",
+        "phases": [
+          "cuadrito",
+          "esquinas"
+        ],
+        "enemy_tables": 8,
+        "enemy_focus": 68,
+        "quick_turns": 38,
+        "boss": true,
+        "base_call_interval_seconds": 2.9,
+        "opponent_id": "candelaria",
+        "episode_id": "chapter1-level9",
+        "color_rule": {
+          "family": "red",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas rojas conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 38 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 10,
+        "region": "Templo Lunar",
+        "title": "La Z lunar",
+        "phases": [
+          "z_shape"
+        ],
+        "enemy_tables": 8,
+        "enemy_focus": 70,
+        "quick_turns": 40,
+        "boss": false,
+        "base_call_interval_seconds": 2.65,
+        "opponent_id": "chispa",
+        "episode_id": "chapter1-level10",
+        "color_rule": {
+          "family": "blue",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas azules conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 40 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 11,
+        "region": "Templo Lunar",
+        "title": "Lotería completa",
+        "phases": [
+          "full_board"
+        ],
+        "enemy_tables": 10,
+        "enemy_focus": 73,
+        "quick_turns": 46,
+        "boss": false,
+        "base_call_interval_seconds": 2.45,
+        "opponent_id": "lola",
+        "episode_id": "chapter1-level11",
+        "color_rule": {
+          "family": "purple",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas moradas conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 46 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      },
+      {
+        "id": 12,
+        "region": "Templo Lunar",
+        "title": "El gran Gritón",
+        "phases": [
+          "pocito",
+          "cruz_diagonal",
+          "full_board"
+        ],
+        "enemy_tables": 12,
+        "enemy_focus": 76,
+        "quick_turns": 52,
+        "boss": true,
+        "base_call_interval_seconds": 2.25,
+        "opponent_id": "copal",
+        "episode_id": "chapter1-level12",
+        "color_rule": {
+          "family": "yellow",
+          "threshold": 4,
+          "bonus": "radar",
+          "description": "Las cartas amarillas conceden una carga de Radar al reunir cuatro."
+        },
+        "adaptive_assistance": 0,
+        "adaptive_message": null,
+        "star_objectives": [
+          "Completa el patrón",
+          "Gana en 52 cantos o menos",
+          "Gana sin errores ni automarcado"
+        ],
+        "locked": true,
+        "completed": false,
+        "best_stars": 0
+      }
+    ]
+  },
+  "campaign_coins": 200,
+  "active_session_id": null
+}

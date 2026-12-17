@@ -1,0 +1,44 @@
+# Incluir dentro de http {}. Plantilla para ensayo con certificados ya emitidos.
+# Ambos upstream deben escuchar solo en loopback. El puerto de Next es configurable.
+upstream axo_web { server 127.0.0.1:3000; }
+upstream axo_api { server 127.0.0.1:8001; }
+
+server {
+    listen 80;
+    server_name axolot.to juego.axolot.to;
+    return 308 https://$host$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name axolot.to;
+    ssl_certificate /etc/nginx/ssl/axolotto-fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/axolotto-key.pem;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    location = / { proxy_pass http://axo_web; }
+    location ~ ^/(?:privacy|terms|robots\.txt|sitemap\.xml|manifest\.webmanifest|favicon\.ico|icon\.svg|icon-(?:maskable-)?[0-9]+\.png)$ { proxy_pass http://axo_web; }
+    location ~ ^/(?:_next/static|festival|campaign-v3)/ { proxy_pass http://axo_web; }
+    location ~ ^/play(?:/campaign)?/?$ { return 307 https://juego.axolot.to/play/campaign$is_args$args; }
+    location / { return 404; }
+}
+server {
+    listen 443 ssl;
+    server_name juego.axolot.to;
+    ssl_certificate /etc/nginx/ssl/axolotto-fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/axolotto-key.pem;
+    # Mantener hasta completar el acta de apertura. Quitar solo en el entorno aprobado.
+    return 302 "https://axolot.to/#ronda";
+
+    add_header X-Robots-Tag "noindex" always;
+    add_header Cache-Control "private, no-store" always;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Dev-User "";
+    location = / { return 307 https://juego.axolot.to/play/campaign$is_args$args; }
+    location = /play { return 307 https://juego.axolot.to/play/campaign$is_args$args; }
+    location ~ ^/(?:play/campaign|privacy|terms|manifest\.webmanifest|favicon\.ico|icon\.svg|icon-(?:maskable-)?[0-9]+\.png)$ { proxy_pass http://axo_web; }
+    location ~ ^/(?:_next/static|festival|campaign-v3|cartas_loteria)/ { proxy_pass http://axo_web; }
+    location ~ ^/api/v1/campaign/sessions(?:/[a-zA-Z0-9_-]+(?:/(?:rival|actions|discard))?)?$ { proxy_pass http://axo_api; }
+    location ~ ^/api/v1/campaign-journey/(?:bootstrap|profile|onboarding|collection-v2|loadout|today|recover-streak|support|cosmetic|packs/buy/base|packs/[a-zA-Z0-9_-]+/open|sealed-boards(?:/[a-zA-Z0-9_-]+/(?:dismantle|stats))?|story-scenes/[a-zA-Z0-9_-]+/seen)$ { proxy_pass http://axo_api; }
+    location / { return 404; }
+}

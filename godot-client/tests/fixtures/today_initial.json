@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-12",
+  "missions": [
+    {
+      "id": "play",
+      "title": "Completa un nivel",
+      "progress": 0,
+      "target": 1,
+      "reward": "Un día de racha"
+    },
+    {
+      "id": "precision",
+      "title": "Gana sin errores de marcado",
+      "progress": 0,
+      "target": 1,
+      "reward": "Progreso semanal"
+    },
+    {
+      "id": "daily",
+      "title": "Completa el reto diario",
+      "progress": 0,
+      "target": 1,
+      "reward": "Apariencia Explorador diario (una vez)"
+    }
+  ],
+  "streak": 0,
+  "can_recover": false,
+  "weekly": {
+    "progress": 0,
+    "target": 5,
+    "reward": "Marco semanal",
+    "claimed": false
+  },
+  "lunar": {
+    "theme": "Luna del Manantial",
+    "days": [
+      {
+        "date": "2026-10-12",
+        "completed": false
+      },
+      {
+        "date": "2026-10-13",
+        "completed": false
+      },
+      {
+        "date": "2026-10-14",
+        "completed": false
+      },
+      {
+        "date": "2026-10-15",
+        "completed": false
+      },
+      {
+        "date": "2026-10-16",
+        "completed": false
+      },
+      {
+        "date": "2026-10-17",
+        "completed": false
+      },
+      {
+        "date": "2026-10-18",
+        "completed": false
+      }
+    ]
+  },
+  "echoes": {
+    "progress": 0,
+    "target": 100,
+    "phase": 1,
+    "description": "Ecos narrativos; sin pozo ni bienes transferibles"
+  },
+  "referrals": {
+    "code": "2dcdd4f348ef48a0",
+    "pending": 0,
+    "completed": 0,
+    "reward": "Apariencia Amigo del cenote",
+    "applied": false,
+    "eligibility": null
+  },
+  "cosmetics": []
+}

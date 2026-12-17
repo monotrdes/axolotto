@@ -12,6 +12,68 @@ security = HTTPBearer(auto_error=False)
 
 # Cache for the JWK client to avoid recreating it on every request
 _jwks_client: Optional[PyJWKClient] = None
+_supabase_jwks: dict[str, PyJWKClient] = {}
+
+
+def verify_supabase_token(token: str) -> dict:
+    """Only trust the configured issuer and its asymmetric signing keys."""
+    issuer = settings.SUPABASE_URL.rstrip("/") + "/auth/v1"
+    if not settings.SUPABASE_URL:
+        raise HTTPException(503, "El acceso de campaña todavía no está configurado.")
+    try:
+        client = _supabase_jwks.setdefault(issuer, PyJWKClient(issuer + "/.well-known/jwks.json"))
+        key = client.get_signing_key_from_jwt(token)
+        payload = jwt.decode(token, key.key, algorithms=["ES256", "RS256"],
+                             audience=settings.SUPABASE_JWT_AUDIENCE, issuer=issuer,
+                             options={"require": ["sub", "exp", "iat", "iss", "aud"]})
+        if not isinstance(payload.get("sub"), str) or not payload["sub"] or payload.get("role") != "authenticated" or payload.get("is_anonymous"):
+            raise jwt.InvalidTokenError("Account required")
+        return payload
+    except Exception:
+        raise HTTPException(401, "La sesión no es válida o ha caducado. Vuelve a entrar.")
+
+
+def verify_privy_token(token: str) -> dict:
+    try:
+        client = get_jwks_client()
+        if not client:
+            raise jwt.InvalidTokenError("Legacy access not configured")
+        key = client.get_signing_key_from_jwt(token)
+        return jwt.decode(token, key.key, algorithms=["ES256"], audience=settings.PRIVY_APP_ID,
+                          issuer="privy.io", options={"require": ["sub", "exp", "iss", "aud"]})
+    except Exception:
+        raise HTTPException(401, "No fue posible verificar tu acceso anterior.")
+
+
+def resolve_supabase_account(payload: dict, session) -> str:
+    import uuid
+    from datetime import datetime, timezone
+    from sqlalchemy.exc import IntegrityError
+    from sqlmodel import select
+    from app.models.auth_identity import AuthIdentity
+    from app.models.user import User
+    query = select(AuthIdentity).where(AuthIdentity.provider == "supabase", AuthIdentity.subject == payload["sub"])
+    identity = session.exec(query).first()
+    if identity:
+        user = session.get(User, identity.user_id)
+        if not user:
+            raise HTTPException(401, "Cuenta no disponible.")
+        return user.privy_did
+    account_id = uuid.uuid4()
+    user = User(id=account_id, privy_did=f"account:{account_id}", email=payload.get("email"), created_at=datetime.now(timezone.utc))
+    session.add(user)
+    session.flush()
+    session.add(AuthIdentity(provider="supabase", subject=payload["sub"], user_id=account_id))
+    try:
+        session.commit()
+        return user.privy_did
+    except IntegrityError:
+        # Concurrent first requests race on the identity's unique constraint.
+        session.rollback()
+        identity = session.exec(query).first()
+        if not identity:
+            raise
+        return session.get(User, identity.user_id).privy_did
 
 def get_jwks_client() -> Optional[PyJWKClient]:
     global _jwks_client
@@ -29,8 +91,8 @@ def get_verified_user_id(
     credentials: Optional[HTTPAuthorizationCredentials] = Security(security)
 ) -> str:
     """
-    Extrae y verifica el token de Privy de la cabecera Authorization.
-    Devuelve el privy_did (el claim 'sub' del JWT).
+    Verify the configured provider and resolve the stable application account key.
+    Legacy Privy subjects stay unchanged; Supabase subjects never become foreign keys.
     """
     user_id = None
     if not credentials:
@@ -38,54 +100,42 @@ def get_verified_user_id(
             user_id = request.headers.get("X-Dev-User")
             if not user_id:
                 raise HTTPException(status_code=401, detail="Token de autorización ausente.")
+            if user_id != "local:campaign-player":
+                raise HTTPException(status_code=401, detail="Cuenta local no reconocida.")
+            from sqlmodel import Session, select
+            from app.database import engine
+            from app.models.user import User
+            with Session(engine) as session:
+                if not session.exec(select(User).where(User.privy_did == user_id)).first():
+                    session.add(User(privy_did=user_id, email=None))
+                    try:
+                        session.commit()
+                    except Exception:
+                        session.rollback()
+                        if not session.exec(select(User).where(User.privy_did == user_id)).first():
+                            raise
         else:
             raise HTTPException(status_code=401, detail="Token de autorización ausente.")
     else:
         token = credentials.credentials
-
-        # Sin PRIVY_APP_ID solo se acepta token si ALLOW_DEV_AUTH está activo en modo local.
-        # En producción el startup validator garantiza que PRIVY_APP_ID esté configurado.
-        if not settings.PRIVY_APP_ID:
-            if settings.ALLOW_DEV_AUTH and settings.BLOCKCHAIN_MODE == "local":
-                try:
-                    payload = jwt.decode(token, options={"verify_signature": False})
-                    user_id = payload.get("sub")
-                    if not user_id:
-                        raise HTTPException(status_code=401, detail="El token decodificado no contiene el campo 'sub'.")
-                except jwt.DecodeError as e:
-                    raise HTTPException(status_code=401, detail=f"Token inválido: {str(e)}")
-            else:
-                raise HTTPException(status_code=401, detail="Token de autorización inválido.")
+        # The unverified issuer is used ONLY to select a verifier, never as proof.
+        # Unknown issuers fail closed; no token can fall back to local dev auth.
+        try:
+            issuer = ("campaign-beta" if token.startswith("axo_beta_")
+                      else jwt.decode(token, options={"verify_signature": False}).get("iss"))
+        except jwt.InvalidTokenError:
+            raise HTTPException(status_code=401, detail="Token inválido.")
+        if issuer == "campaign-beta":
+            user_id = verify_campaign_guest(token, request)
+        elif settings.SUPABASE_URL and issuer == settings.SUPABASE_URL.rstrip("/") + "/auth/v1":
+            from sqlmodel import Session
+            from app.database import engine
+            with Session(engine) as session:
+                user_id = resolve_supabase_account(verify_supabase_token(token), session)
+        elif issuer == "privy.io":
+            user_id = verify_privy_token(token)["sub"]
         else:
-            # Caso 2: PRIVY_APP_ID configurado (Modo Producción Seguro)
-            try:
-                jwks_client = get_jwks_client()
-                if not jwks_client:
-                    raise HTTPException(status_code=500, detail="Error configurando el cliente JWKS de Privy.")
-
-                # Obtener la llave pública correspondiente al 'kid' del token
-                signing_key = jwks_client.get_signing_key_from_jwt(token)
-                
-                # Verificar y decodificar el token con la firma de Privy
-                payload = jwt.decode(
-                    token,
-                    signing_key.key,
-                    algorithms=["ES256"],
-                    audience=settings.PRIVY_APP_ID,
-                    issuer="privy.io"
-                )
-                
-                user_id = payload.get("sub")
-                if not user_id:
-                    raise HTTPException(status_code=401, detail="Sujeto (sub) ausente en el token de Privy.")
-
-            except jwt.ExpiredSignatureError:
-                raise HTTPException(status_code=401, detail="El token de Privy ha expirado.")
-            except jwt.InvalidTokenError as e:
-                raise HTTPException(status_code=401, detail=f"Token de Privy inválido: {str(e)}")
-            except Exception as e:
-                logger.error(f"Error durante la verificación de token: {str(e)}")
-                raise HTTPException(status_code=401, detail=f"Error de autenticación: {str(e)}")
+            raise HTTPException(status_code=401, detail="Proveedor de acceso no reconocido.")
 
     if user_id:
         import os
@@ -104,6 +154,29 @@ def get_verified_user_id(
         return user_id
 
     raise HTTPException(status_code=401, detail="Token de autorización inválido.")
+
+
+def verify_campaign_guest(token: str, request: Request) -> str:
+    from hashlib import sha256
+    from sqlmodel import Session, select
+    from app.database import engine
+    from app.models.auth_identity import AuthIdentity
+    from app.models.user import User
+
+    path = request.url.path
+    if not (path.startswith("/api/v1/campaign/") or path.startswith("/api/v1/campaign-journey/")):
+        raise HTTPException(403, "Este acceso solo sirve para la campaña.")
+    if len(token) != 52:
+        raise HTTPException(401, "Tu acceso de beta no es válido.")
+    digest = sha256(token.encode()).hexdigest()
+    with Session(engine) as session:
+        identity = session.exec(select(AuthIdentity).where(
+            AuthIdentity.provider == "campaign-beta", AuthIdentity.subject == digest,
+        )).first()
+        user = session.get(User, identity.user_id) if identity else None
+        if not user:
+            raise HTTPException(401, "Tu acceso de beta no es válido.")
+        return user.privy_did
 
 
 def require_admin(user_id: str = Depends(get_verified_user_id)) -> str:
