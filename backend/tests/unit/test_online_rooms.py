@@ -200,3 +200,23 @@ def test_public_queue_prioritizes_people_and_labels_bots(online_api, session, mo
     assert len(started["players"]) == 4
     assert sum(player["bot"] for player in started["players"]) == 2
     assert started["public"] is True
+
+    now[0] += 240_000
+    finished = payload(online_api.get(room, headers=first_auth))
+    assert finished["status"] == "finished"
+    replay = payload(online_api.post(f"{room}/actions", headers=first_auth, json={
+        "action": "rematch", "round": finished["round"], "request_id": "public-rematch",
+    }))
+    assert replay["round"] == 2
+    assert replay["pattern"] == "cuadrito"
+    assert replay["waiting_ms"] == 8_000
+
+    now[0] += 7_999
+    waiting = payload(online_api.get(room, headers=first_auth))
+    assert waiting["status"] == "waiting"
+    assert waiting["waiting_ms"] == 1
+
+    now[0] += 1
+    replay_started = payload(online_api.get(room, headers=first_auth))
+    assert replay_started["status"] == "playing"
+    assert replay_started["waiting_ms"] == 0

@@ -223,6 +223,8 @@ export default function FamilyTable() {
 
   const host = room?.host === room?.me;
   const player = room?.players.find(item => item.id === room.me);
+  const betweenRounds = room?.status === "finished" || (room?.status === "waiting" && room.round > 1);
+  const nextRoundSeconds = Math.ceil((room?.waiting_ms ?? 0) / 1000);
   const playing = room?.status === "playing" || room?.status === "claiming";
   return (
     <main className="family-table">
@@ -292,7 +294,17 @@ export default function FamilyTable() {
             <li key={item.id}>{item.name}{item.bot && " · IA"}{item.id === room.host ? " · anfitrión" : ""} · {item.wins} puntos{item.board_count > 0 ? ` · ${item.board_count} tablas` : ""} {room.status === "waiting" && (item.ready ? "· listo" : "")}</li>
           ))}</ul>
         </section>
+        {betweenRounds && <aside className="family-ad-preview" aria-label="Anuncio simulado">
+          <small>Publicidad · Simulación</small>
+          <strong>Un nuevo estilo para tu Axolotito</strong>
+        </aside>}
         {room.status === "waiting" && <section className="family-panel">
+          {room.round > 1 && <h2>Preparar la siguiente ronda</h2>}
+          {room.public && room.round > 1 && <div className="family-round-countdown">
+            <p role="status">{nextRoundSeconds > 0 ? "La siguiente ronda empieza en" : "Iniciando ronda…"}</p>
+            <strong role="timer" aria-label="Segundos para la siguiente ronda">{nextRoundSeconds} s</strong>
+            <progress aria-label="Espera para la siguiente ronda" value={Math.min(8, nextRoundSeconds)} max={8} />
+          </div>}
           {!room.public && host && !seat?.guestToken && friends && friends.friends.length > 0 && <details>
             <summary>Invitar amigos</summary>
             <ul>{friends.friends.map(item => <li key={item.id}>{item.name} <button onClick={() => friendAction(`/online/rooms/${room.code}/invite`, { friend_id: item.id })}>Invitar</button></li>)}</ul>
@@ -307,7 +319,7 @@ export default function FamilyTable() {
           </fieldset>}
           <button disabled={busy || (signedIn && !seat?.guestToken && !selected.length)} onClick={() => act("ready", seat?.guestToken || !signedIn
             ? { guest_table_count: guestCount } : { board_ids: selected })}>{player?.ready ? "Actualizar mis tablas" : "Estoy listo"}</button>
-          {room.public && <p role="status">Buscando jugadores… {Math.ceil((room.waiting_ms ?? 0) / 1000)} s</p>}
+          {room.public && room.round === 1 && <p role="status">Buscando jugadores… {nextRoundSeconds} s</p>}
           {host && !room.public && <button disabled={busy || room.players.length < 2 || room.players.some(item => !item.ready)} onClick={() => act("start")}>Empezar ronda</button>}
         </section>}
         {playing && <>
@@ -328,7 +340,7 @@ export default function FamilyTable() {
           </section>)}</div>
         </>}
         {room.status === "finished" && <section className="family-panel">
-          <h2>Resultados</h2>
+          <h2>Resultados de la ronda</h2>
           {room.winning_boards?.length ? <ul>{room.winning_boards.map(board => (
             <li key={`${board.player_id}:${board.board_id}`}>{room.players.find(item => item.id === board.player_id)?.name} · {board.name}</li>
           ))}</ul> : <p>{room.winners.length ? [...new Set(room.winners)].map(id => room.players.find(item => item.id === id)?.name).filter(Boolean).join(", ") : "Ronda sin ganadores."}</p>}

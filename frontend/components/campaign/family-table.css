@@ -33,3 +33,27 @@
 .family-cells button img { display: block; margin: auto; width: 100%; height: auto; max-width: 82px; }
 .family-cells button[aria-pressed="true"] { opacity: 1; background: #88dcb3; }
 .family-cells button span { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: #ec7299; text-shadow: 0 0 3px #100e13; font-size: 2rem; }
+
+.family-ad-preview {
+  display: grid;
+  align-content: center;
+  gap: .15rem;
+  box-sizing: border-box;
+  width: min(100%, 30rem);
+  min-height: 4rem;
+  margin: .8rem auto;
+  padding: .45rem .85rem;
+  border: 1px dashed #83aaa8;
+  border-radius: .65rem;
+  background: #18353b;
+  text-align: center;
+}
+.family-ad-preview small { color: #bed9d3; }
+.family-round-countdown {
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  margin-block: .65rem;
+}
+.family-round-countdown strong { color: #ffca63; font-size: 2rem; font-variant-numeric: tabular-nums; }
+.family-round-countdown progress { width: min(100%, 14rem); accent-color: #ffca63; }
