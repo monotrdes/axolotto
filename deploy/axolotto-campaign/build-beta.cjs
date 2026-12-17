@@ -12,14 +12,16 @@ const entry=`
 import {createRoot} from 'react-dom/client'
 import {CampaignAuthProvider} from './components/campaign/CampaignAuthProvider'
 import CampaignApp from './components/campaign/CampaignApp'
+import FamilyTable from './components/campaign/FamilyTable'
 import CampaignAdmin from './components/campaign/CampaignAdmin'
 import Terms from './app/terms/page'
 import Privacy from './app/privacy/page'
 const route=location.pathname
+const online = route === '/play/campaign/online' || route === '/play/campaign/online/'
 const dashboard = route === '/play/admin/beta' || route === '/play/admin/beta/'
-createRoot(document.getElementById('root')).render(route==='/terms'?<Terms/>:route==='/privacy'?<Privacy/>:<CampaignAuthProvider>{dashboard?<CampaignAdmin/>:<CampaignApp/>}</CampaignAuthProvider>)
+createRoot(document.getElementById('root')).render(route==='/terms'?<Terms/>:route==='/privacy'?<Privacy/>:<CampaignAuthProvider>{dashboard?<CampaignAdmin/>:online?<FamilyTable/>:<CampaignApp/>}</CampaignAuthProvider>)
 `
-const css='@font-face{font-family:Inter;src:url(/festival/inter.woff2);font-weight:100 900}*{box-sizing:border-box}body{margin:0;background:#fff7df;color:#183d3b;font:16px/1.45 Inter,sans-serif;--font-geist-sans:Inter}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}img,svg{max-width:100%}'+['campaign','campaign-v3','campaign-match','board-workshop','campaign-collection','campaign-pack-reveal'].map(n=>fs.readFileSync(root+'/components/campaign/'+n+'.css','utf8')).join('\n')
+const css='@font-face{font-family:Inter;src:url(/festival/inter.woff2);font-weight:100 900}*{box-sizing:border-box}body{margin:0;background:#fff7df;color:#183d3b;font:16px/1.45 Inter,sans-serif;--font-geist-sans:Inter}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit}img,svg{max-width:100%}'+['campaign','campaign-v3','campaign-match','board-workshop','campaign-collection','campaign-pack-reveal','family-table'].map(n=>fs.readFileSync(root+'/components/campaign/'+n+'.css','utf8')).join('\n')
 async function main(){
  for(let number=1;number<=54;number++){
   const filename=String(number).padStart(2,'0')+'.webp'

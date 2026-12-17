@@ -62,6 +62,16 @@ function CampaignSession() {
   const [collectionTab, setCollectionTab] = useState("Cartas");
   const [tab, setTab] = useState("Mapa");
   const [error, setError] = useState("");
+  const [onlineEnabled, setOnlineEnabled] = useState(false);
+  useEffect(() => {
+    if (tab !== "Hoy") return;
+    const request = new AbortController();
+    fetch(`${API_BASE}/online/capability`, { signal: request.signal, cache: "no-store" })
+      .then(response => response.ok ? response.json() : null)
+      .then(policy => { if (!request.signal.aborted) setOnlineEnabled(policy?.enabled === true); })
+      .catch(() => { if (!request.signal.aborted) setOnlineEnabled(false); });
+    return () => request.abort();
+  }, [tab]);
   const [busy, setBusy] = useState(false);
   const [modal, setModal] = useState("");
   const [selected, setSelected] = useState<Level | null>(null);
@@ -849,6 +859,9 @@ function CampaignSession() {
                 onReturnToMap={() => { setPackFocus(undefined); setTab("Mapa"); }} />
             )}
             {tab === "Hoy" && (<>
+              {onlineEnabled && <div className="journey-section campaign-ranking-entry">
+                <a href="/play/campaign/online">Jugar en una mesa familiar</a>
+              </div>}
               {data.leaderboard_enabled && <div className="journey-section campaign-ranking-entry">
                 <button type="button" onClick={() => setModal("leaderboard")}>Ver ranking de campaña</button>
               </div>}

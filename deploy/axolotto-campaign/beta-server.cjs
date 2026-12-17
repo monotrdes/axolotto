@@ -23,14 +23,16 @@ async function campaign(req,res){
  res.setHeader('Cache-Control','private, no-store')
  const fail=(code,detail)=>res.writeHead(code,{'Content-Type':'application/json'}).end(JSON.stringify({detail}))
  const route=req.url.split('?')[0].slice('/api/v1/'.length)
- if(!rules[req.method]?.test(route))return fail(404,'Ruta no disponible.')
+ const online = settings.AXO_FREE_ONLINE==='true' && (req.method==='GET' && /^online\/(?:capability|friends|rooms\/[A-Z0-9]+)$/.test(route)
+   || req.method==='POST' && /^online\/(?:queue|friends\/(?:request|[\w-]+\/accept)|rooms(?:\/[A-Z0-9]+\/(?:join|actions|invite))?)$/.test(route))
+ if(!online && !rules[req.method]?.test(route))return fail(404,'Ruta no disponible.')
  const authorization=req.headers.authorization
- if(!authorization?.startsWith('Bearer '))return fail(401,'Inicia sesión para continuar.')
+ if(!online && !authorization?.startsWith('Bearer '))return fail(401,'Inicia sesión para continuar.')
  if(req.headers.origin && req.headers.origin!=='https://play.axolot.to')return fail(403,'Origen no permitido.')
  try{
   const digest=value=>crypto.createHash('sha256').update(value).digest('hex')
-  const fingerprint=digest(authorization)
-  if(verified!==fingerprint||Date.now()>=expires){
+  const fingerprint=authorization && digest(authorization)
+  if(authorization && (verified!==fingerprint||Date.now()>=expires)){
    const auth=await fetch('https://tgunltbvbhfwkyujxcyj.supabase.co/auth/v1/user',{headers:{authorization,apikey:settings.AXO_PUBLIC_KEY},redirect:'error',signal:AbortSignal.timeout(7000)})
    if(!auth.ok)return fail(401,'Vuelve a iniciar sesión.')
    const user=await auth.json()
@@ -43,7 +45,7 @@ async function campaign(req,res){
    for await(const chunk of req){size+=chunk.length;if(size>65536)return fail(413,'Solicitud demasiado grande.');chunks.push(chunk)}
    body=Buffer.concat(chunks)
   }
-  const response=await fetch('http://172.31.247.6:8000'+req.url,{method:req.method,headers:{authorization,'content-type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(16000)})
+  const response=await fetch('http://172.31.247.6:8000'+req.url,{method:req.method,headers:{...(authorization?{authorization}:{}),...(online && req.headers['x-online-guest']?{'x-online-guest':req.headers['x-online-guest']}:{}),'content-type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(16000)})
   if(response.status>=500)return fail(502,'No se pudo guardar. Vuelve a intentar.')
   const data=await response.text()
   res.writeHead(response.status,{'Content-Type':'application/json','X-Content-Type-Options':'nosniff'}).end(data)
@@ -58,7 +60,7 @@ http.createServer((req,res)=>{
   if(host!=='play.axolot.to')return res.writeHead(404).end()
   let key
   try {key=decodeURIComponent(req.url.split('?')[0])} catch {return res.writeHead(400).end()}
-  if(['/play/campaign','/play/campaign/','/play/admin/beta','/play/admin/beta/','/privacy','/terms'].includes(key))key='/campaign.html'
+  if(['/play/campaign','/play/campaign/','/play/campaign/online','/play/campaign/online/','/play/admin/beta','/play/admin/beta/','/privacy','/terms'].includes(key))key='/campaign.html'
   const file=files.get(key==='/'?'/index.html':key)
   if(!file)return res.writeHead(404).end()
   res.writeHead(200,{'Content-Type':file.type,'Cache-Control':key==='/campaign.html'?'private, no-store':'public, max-age=0, must-revalidate','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' data:; connect-src 'self' https://tgunltbvbhfwkyujxcyj.supabase.co; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"})

@@ -28,6 +28,7 @@ const OUTCOME_LABELS: Record<string, string> = {
   victory: "Victoria", defeat: "Derrota", participation: "Participación", abandoned: "Abandono",
 };
 type BoardStats = SealedBoard & {
+  online?: { games_played: number; games_won: number; games_lost: number; games_participated: number };
   games_lost: number;
   games_abandoned: number;
   games_participated: number;
@@ -353,6 +354,15 @@ export default function CampaignCollection({ data, api, refresh, initialTab = "C
         <div><dt>Derrotas</dt><dd>{stats.games_lost}</dd></div>
       </dl>
       <p>{stats.games_participated} participaciones en victorias de otra tabla · {stats.games_abandoned} abandonos</p>
+      {stats.online && <>
+        <h3>Mesas online</h3>
+        <dl className="collection-board-stats">
+          <div><dt>Rondas</dt><dd>{stats.online.games_played}</dd></div>
+          <div><dt>Victorias</dt><dd>{stats.online.games_won}</dd></div>
+          <div><dt>Derrotas</dt><dd>{stats.online.games_lost}</dd></div>
+        </dl>
+        <p>{stats.online.games_participated} rondas ganadas con otra tabla propia</p>
+      </>}
       <p className="collection-salinity"><strong>Salinidad</strong><span>{stats.salinity}</span></p>
       {stats.historical_games > 0 && <p>{stats.historical_games} partidas antiguas con resultado por tabla sin confirmar.</p>}
       {stats.recent_results.length > 0 && <>

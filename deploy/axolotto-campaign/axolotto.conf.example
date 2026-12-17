@@ -36,8 +36,9 @@ server {
     proxy_set_header X-Dev-User "";
     location = / { return 307 https://juego.axolot.to/play/campaign$is_args$args; }
     location = /play { return 307 https://juego.axolot.to/play/campaign$is_args$args; }
-    location ~ ^/(?:play/campaign|privacy|terms|manifest\.webmanifest|favicon\.ico|icon\.svg|icon-(?:maskable-)?[0-9]+\.png)$ { proxy_pass http://axo_web; }
-    location ~ ^/(?:_next/static|festival|campaign-v3|cartas_loteria)/ { proxy_pass http://axo_web; }
+    location ~ ^/(?:play/campaign(?:/online)?|privacy|terms|manifest\.webmanifest|favicon\.ico|icon\.svg|icon-(?:maskable-)?[0-9]+\.png)$ { proxy_pass http://axo_web; }
+    location ~ ^/(?:_next/static|festival|campaign-v3|cartas_loteria|cartas-edicion6|card-voice-v1)/ { proxy_pass http://axo_web; }
+    location ~ ^/api/v1/online/(?:capability|queue|friends(?:/(?:request|[A-Za-z0-9_-]+/accept))?|rooms(?:/[A-Za-z0-9]+(?:/(?:join|actions|invite))?)?)$ { proxy_pass http://axo_api; }
     location ~ ^/api/v1/campaign/sessions(?:/[a-zA-Z0-9_-]+(?:/(?:rival|actions|discard))?)?$ { proxy_pass http://axo_api; }
     location ~ ^/api/v1/campaign-journey/(?:bootstrap|profile|onboarding|collection-v2|loadout|today|recover-streak|support|cosmetic|packs/buy/base|packs/[a-zA-Z0-9_-]+/open|sealed-boards(?:/[a-zA-Z0-9_-]+/(?:dismantle|stats))?|story-scenes/[a-zA-Z0-9_-]+/seen)$ { proxy_pass http://axo_api; }
     location / { return 404; }

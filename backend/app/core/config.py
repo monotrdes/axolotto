@@ -145,6 +145,7 @@ class Settings(BaseSettings):
     ENABLE_PLAYER_MARKETPLACE: bool = False
     ENABLE_CREATOR_PAYOUTS: bool = False
     ENABLE_VIP_SALES: bool = False
+    ENABLE_FREE_ONLINE: bool = False
     ENABLE_FREE_GAMEPLAY: bool = True
     ENABLE_CAMPAIGN_LEADERBOARD: bool = False
     CAMPAIGN_OWNER_ID: str = ""

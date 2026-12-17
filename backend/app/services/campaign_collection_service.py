@@ -423,6 +423,18 @@ def board_stats(db: Session, user_id: str, board_id: str) -> dict:
     board = db.exec(select(CampaignBoardAsset).where(CampaignBoardAsset.id == board_id,
         CampaignBoardAsset.user_id == user_id)).first()
     if not board: raise HTTPException(404, "Tabla no encontrada.")
+    from app.models.online import OnlineBoardResult
+    from app.core.config import settings
+
+    online = {}
+    if settings.ENABLE_FREE_ONLINE and settings.ENABLE_FREE_GAMEPLAY and settings.PRODUCT_MODE == "non_gambling":
+        counts_by_result = dict(db.exec(select(OnlineBoardResult.outcome, func.count())
+            .where(OnlineBoardResult.board_id == board.id).group_by(OnlineBoardResult.outcome)).all())
+        online["online"] = {"games_played": sum(counts_by_result.values()) - counts_by_result.get("abandoned", 0),
+                            "games_abandoned": counts_by_result.get("abandoned", 0),
+                            "games_won": counts_by_result.get("victory", 0),
+                            "games_lost": counts_by_result.get("defeat", 0),
+                            "games_participated": counts_by_result.get("participation", 0)}
     numbers = json.loads(board.identity_numbers_json)
     identities = {row.number: row for row in db.exec(select(CampaignCardIdentity)).all()}
     colors = Counter(identities[number].color_family for number in numbers)
@@ -439,7 +451,7 @@ def board_stats(db: Session, user_id: str, board_id: str) -> dict:
     salinity = ("Aún sin historial" if len(decided) < 3
                 else "Anda salada" if decided[:3] == ["defeat"] * 3
                 else "En buena racha" if decided[:3] == ["victory"] * 3 else "Racha variada")
-    return {**_board_payload(board, counts), "win_rate": win_rate, "adjusted_performance": win_rate,
+    return {**_board_payload(board, counts), **online, "win_rate": win_rate, "adjusted_performance": win_rate,
         "confidence": confidence, "color_distribution": dict(colors), "specialty": max(colors, key=colors.get),
         "recent_results": [{"outcome": row.outcome, "level_id": row.level_id,
                             "finished_at": row.finished_at.isoformat()} for row in recent[:5]],
