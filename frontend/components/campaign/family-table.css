@@ -57,3 +57,46 @@
 }
 .family-round-countdown strong { color: #ffca63; font-size: 2rem; font-variant-numeric: tabular-nums; }
 .family-round-countdown progress { width: min(100%, 14rem); accent-color: #ffca63; }
+
+/* Festival Lunar palette and artwork, shared by the lobby and invite links. */
+.family-table {
+  --online-ink: #193d3b;
+  --online-paper: #fff8e3;
+  --online-gold: #f4c46b;
+  --online-rose: #9f3158;
+  max-width: 64rem;
+  color: var(--online-ink);
+  background: #f6ebd2;
+}
+.family-table--embedded { min-height: auto; border-radius: 1.25rem; margin-bottom: 1rem; }
+.family-table > .family-header { justify-content: flex-end; }
+.family-table > .family-header a { margin-right: auto; }
+.family-title { padding: 1rem 1.2rem; border-radius: .9rem; color: #fff6d9; background: #183c3c; }
+.family-title--lobby {
+  padding-block: clamp(1.6rem, 7vw, 3.2rem);
+  background:
+    linear-gradient(90deg, #102d29 6%, #102d29e0 48%, #102d2940),
+    #183c3c url("/campaign-v3/region-canales.webp") center 55% / cover;
+}
+.family-title > p { margin: .32rem 0; }
+.family-title .family-title-brand { color: #f8d68e; font-size: .75rem; font-weight: 750; letter-spacing: .095em; text-transform: uppercase; }
+.family-title #online-title { font-size: clamp(1.7rem, 6vw, 2.6rem); line-height: 1.15; margin: .2rem 0; font-weight: 800; }
+.family-panel { color: var(--online-ink); background: var(--online-paper); border: 1px solid #d6c296; }
+.family-table .family-panel legend { color: #843152; font-weight: 800; padding-inline: .25rem; }
+.family-table .family-panel fieldset { border-color: #ceb487; border-radius: .55rem; }
+.family-table input, .family-table select { background: #fffdf3; border: 1px solid #a69a76; max-width: 100%; }
+.family-table button { background: #204e46; color: #fff8e3; border: 1px solid transparent; }
+.family-table button[type="submit"][value="create"], .family-table button[type="submit"][value="queue"], .family-pregon button {
+  color: #322309; background: var(--online-gold); border-color: #ad7432;
+}
+.family-table [role="alert"] { color: #8e2447; }
+.family-pregon { color: #fff6db; border-radius: .65rem; }
+.family-table .family-cells button { background: #f4e6c7; border-color: #cbb485; }
+.family-table .family-cells button[aria-pressed="true"] { background: #a5d2af; }
+.family-ad-preview { color: #fff6db; }
+.family-round-countdown strong { color: #843152; }
+
+@media (max-width: 390px) {
+  .family-table { padding: .7rem; }
+  .family-title { padding-inline: .85rem; }
+}

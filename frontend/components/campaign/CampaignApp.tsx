@@ -17,6 +17,7 @@ import { useDuelMusic } from "./useDuelMusic";
 import CampaignTeam from "./CampaignTeam";
 import CampaignToday from "./CampaignToday";
 import CampaignAccount from "./CampaignAccount";
+import FamilyTable from "./FamilyTable";
 import { BOARD_MARKERS, BoardGrid, CardArt, Dialog, Pattern, type BoardMarker } from "./CampaignPrimitives";
 import { GuardianPortrait, JourneyBook, StoryCard } from "./CampaignStory";
 import { episodeForLevel } from "./story";
@@ -64,14 +65,13 @@ function CampaignSession() {
   const [error, setError] = useState("");
   const [onlineEnabled, setOnlineEnabled] = useState(false);
   useEffect(() => {
-    if (tab !== "Hoy") return;
     const request = new AbortController();
     fetch(`${API_BASE}/online/capability`, { signal: request.signal, cache: "no-store" })
       .then(response => response.ok ? response.json() : null)
       .then(policy => { if (!request.signal.aborted) setOnlineEnabled(policy?.enabled === true); })
       .catch(() => { if (!request.signal.aborted) setOnlineEnabled(false); });
     return () => request.abort();
-  }, [tab]);
+  }, []);
   const [busy, setBusy] = useState(false);
   const [modal, setModal] = useState("");
   const [selected, setSelected] = useState<Level | null>(null);
@@ -858,10 +858,8 @@ function CampaignSession() {
               <CampaignCollection key={packFocus ?? collectionTab} initialTab={collectionTab} focusPack={packFocus} data={data} api={api} refresh={refresh} companion={companion} effects={effects} marker={marker} onMarker={equipMarker}
                 onReturnToMap={() => { setPackFocus(undefined); setTab("Mapa"); }} />
             )}
+            {onlineEnabled && tab === "Online" && <FamilyTable embedded />}
             {tab === "Hoy" && (<>
-              {onlineEnabled && <div className="journey-section campaign-ranking-entry">
-                <a href="/play/campaign/online">Jugar en una mesa familiar</a>
-              </div>}
               {data.leaderboard_enabled && <div className="journey-section campaign-ranking-entry">
                 <button type="button" onClick={() => setModal("leaderboard")}>Ver ranking de campaña</button>
               </div>}
@@ -890,13 +888,19 @@ function CampaignSession() {
       </div>
       {!game && data.profile.profile_complete && step === "complete" && (
         <nav className="journey-nav" aria-label="Navegación principal">
-          {["Mapa", "Equipo", "Colección", "Hoy"].map((label, index) => (
+          {[
+            { label: "Mapa", icon: "⌘" },
+            ...(onlineEnabled ? [{ label: "Online", icon: "◎" }] : []),
+            { label: "Equipo", icon: "✿" },
+            { label: "Colección", icon: "▦" },
+            { label: "Hoy", icon: "☀" },
+          ].map(({ label, icon }) => (
             <button
               key={label}
               aria-current={tab === label ? "page" : undefined}
               onClick={() => setTab(label)}
             >
-              <span aria-hidden="true">{["⌘", "✿", "▦", "☀"][index]}</span>
+              <span aria-hidden="true">{icon}</span>
               {label}
             </button>
           ))}

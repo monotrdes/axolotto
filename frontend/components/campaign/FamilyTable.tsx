@@ -22,7 +22,7 @@ const figures: Record<string, string> = {
   line: "Línea", cuadrito: "Cuadrito", esquinas: "Cuatro esquinas", pocito: "Pocito", full_board: "Tabla llena",
 };
 
-export default function FamilyTable() {
+export default function FamilyTable({ embedded = false }: { embedded?: boolean } = {}) {
   const { getAccessToken, localAccess, userId } = useCampaignAuth();
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [seat, setSeat] = useState<Seat>();
@@ -208,7 +208,7 @@ export default function FamilyTable() {
 
   async function share() {
     if (!room) return;
-    const invite = new URL(location.pathname, location.origin);
+    const invite = new URL("/play/campaign/online", location.origin);
     invite.searchParams.set("mesa", room.code);
     try {
       if (navigator.share) await navigator.share({ title: "Mesa familiar de Axolotto", url: invite.href });
@@ -226,15 +226,21 @@ export default function FamilyTable() {
   const betweenRounds = room?.status === "finished" || (room?.status === "waiting" && room.round > 1);
   const nextRoundSeconds = Math.ceil((room?.waiting_ms ?? 0) / 1000);
   const playing = room?.status === "playing" || room?.status === "claiming";
+  const Container = embedded ? "section" : "main";
+  const Title = embedded ? "h2" : "h1";
   return (
-    <main className="family-table">
+    <Container className={`family-table${embedded ? " family-table--embedded" : ""}`} aria-labelledby="online-title">
       <header className="family-header">
-        <a href="/play/campaign">Volver a la aventura</a>
+        {!embedded && <a href="/play/campaign">Volver a la aventura</a>}
         <button type="button" aria-pressed={voice} onClick={() => { if (voice) stopPregon(); else playPregon(current ?? 55); setVoice(!voice); }}>
           Voz {voice ? "activada" : "desactivada"}
         </button>
       </header>
-      <h1>{room?.public ? "Partida rápida" : "Lotería online"}</h1>
+      <div className={room ? "family-title" : "family-title family-title--lobby"}>
+        <p className="family-title-brand">Axolotto · Festival Lunar</p>
+        <Title id="online-title">{room?.public ? "Partida rápida" : "Lotería online"}</Title>
+        {!room && <p>Juega lotería con tus tablas y comparte la mesa.</p>}
+      </div>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
       {enabled === null && <p role="status">Consultando disponibilidad…</p>}
@@ -252,7 +258,7 @@ export default function FamilyTable() {
           <button type="submit" value="join" disabled={busy}>Unirme a la mesa</button>
           {!invited && <>
             <fieldset>
-              <legend>Crear una mesa</legend>
+              <legend>Mesa familiar</legend>
               <label>Figura <select value={figure} onChange={e => setFigure(e.target.value)}>
                 {Object.entries(figures).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
               </select></label>
@@ -349,6 +355,6 @@ export default function FamilyTable() {
         {room.status === "closed" ? <button onClick={() => { saveSeat(); setRoom(undefined); }}>Volver a Online</button> :
           <button disabled={busy} onClick={() => act("leave")}>Salir de la mesa</button>}
       </>}
-    </main>
+    </Container>
   );
 }
