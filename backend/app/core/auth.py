@@ -164,7 +164,7 @@ def verify_campaign_guest(token: str, request: Request) -> str:
     from app.models.user import User
 
     path = request.url.path
-    if not (path.startswith("/api/v1/campaign/") or path.startswith("/api/v1/campaign-journey/")):
+    if not path.startswith(("/api/v1/campaign/", "/api/v1/campaign-journey/", "/api/v1/online/")):
         raise HTTPException(403, "Este acceso solo sirve para la campaña.")
     if len(token) != 52:
         raise HTTPException(401, "Tu acceso de beta no es válido.")
