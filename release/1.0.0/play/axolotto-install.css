@@ -1,0 +1,76 @@
+.axo-install-entry {
+  display: none;
+  position: fixed;
+  z-index: 25;
+  inset-inline-end: max(.65rem, env(safe-area-inset-right));
+  inset-block-end: max(.65rem, env(safe-area-inset-bottom));
+  width: min(25rem, calc(100% - 1.3rem));
+  padding: .45rem .35rem .45rem .65rem;
+  grid-template-columns: 36px minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: .45rem;
+  border: 1px solid #c86186;
+  border-radius: .9rem;
+  background: #fff7ef;
+  color: #34212b;
+  box-shadow: 0 6px 22px #40103038;
+  font: .82rem/1.25 system-ui, sans-serif;
+}
+
+body:has(.family-lobby, .journey.map-mode) .axo-install-entry { display: grid; }
+body:has(.journey.map-mode) .axo-install-entry {
+  inset-block-end: calc(8.75rem + env(safe-area-inset-bottom));
+}
+body:has(.axo-install-entry) .family-table:has(.family-lobby) {
+  padding-block-end: max(7rem, calc(5rem + env(safe-area-inset-bottom)));
+}
+
+body:has(.family-table--duel, .family-table--results, .journey-match, #root [role="dialog"], .family-lobby :is(input, select):focus) .axo-install-entry,
+body:has(.family-table--duel, .journey-match) .axo-install-dialog {
+  display: none;
+}
+
+.axo-install-entry img { width: 36px; height: 36px; border-radius: .6rem; }
+.axo-install-copy strong { display: block; }
+.axo-install-copy p { margin: .12rem 0 0; }
+.axo-install-action,
+.axo-install-dialog button {
+  min-height: 44px;
+  padding: .3rem .8rem;
+  border: 1px solid #9c5066;
+  border-radius: .65rem;
+  background: #fff5eb;
+  color: #832344;
+  font: 700 .875rem/1.25 system-ui, sans-serif;
+}
+
+.axo-install-entry .axo-install-action { background: #9b194c; color: white; padding-inline: .6rem; }
+.axo-install-dismiss {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: .6rem;
+  background: transparent;
+  color: #6c3850;
+  font: 1.5rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.axo-install-dialog {
+  width: min(28rem, calc(100% - 1.5rem));
+  padding: 1rem;
+  border: 1px solid #9c5066;
+  border-radius: 1rem;
+  background: #fff7e5;
+  color: #432838;
+  font: .95rem/1.5 system-ui, sans-serif;
+}
+
+.axo-install-dialog h2 { margin: 0 0 .55rem; font-size: 1.2rem; }
+.axo-install-dialog p { margin: 0 0 .8rem; }
+.axo-install-dialog form { display: flex; justify-content: flex-end; }
+.axo-install-dialog::backdrop { background: #20131b78; }
+
+@media (display-mode: standalone) {
+  body:has(.family-lobby, .journey.map-mode) .axo-install-entry { display: none; }
+}

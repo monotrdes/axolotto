@@ -1,0 +1,237 @@
+/* One card face across the demo, the game, the workshop and the collection. */
+.af .printed-card, .gg .printed-card, .journey .printed-card {
+  container-type:inline-size;
+  position:relative;
+  display:grid;
+  grid-template-rows:16% minmax(0,1fr) 23%;
+  width:100%;
+  aspect-ratio: .728;
+  min-width:0;
+  overflow:hidden;
+  border:2px solid #191419;
+  border-radius:7px;
+  padding:0;
+  color:#191419;
+  background:var(--printed-paper);
+  isolation:isolate;
+  text-align:center;
+}
+:is(.af,.gg,.journey) .printed-card :is(.printed-number,.printed-picture,.printed-name){
+  position:static;
+  display:grid;
+  aspect-ratio:auto;
+  height:auto;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  padding:0;
+  color:inherit;
+  line-height:1.06;
+  transform:none;
+  background:none;
+  border:0;
+  border-radius:0;
+}
+:is(.af,.gg,.journey) .printed-card .printed-number{
+  justify-items:start;
+  padding-left:7%;
+  color:white;
+  background:var(--printed-rim);
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  font-size:clamp(8px,13cqw,21px);
+}
+:is(.af,.gg,.journey) .printed-card .printed-picture img{
+  position:static;
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:none;
+  min-height:0;
+  object-fit:contain;
+  object-position:center;
+  aspect-ratio:auto;
+  mix-blend-mode:multiply;
+}
+:is(.af,.gg,.journey) .printed-card .printed-name{
+  align-content:center;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  padding:0 3%;
+  background:#fff8f5;
+  font-weight:850;
+  font-size:clamp(7px,9.3cqw,16px);
+  letter-spacing:-.015em;
+}
+.af .af-hand>button,.gg .gg-board>button { padding:0; background:transparent; aspect-ratio:auto; }
+.af .af-hand>button:disabled .printed-card,
+.gg .gg-board>button[aria-pressed=true] .printed-card { outline:3px solid #176b61; outline-offset:-3px; }
+.gg .gg-call>.printed-card { flex:0 0 47px; width:47px; }
+.journey .journey-board-grid> :is(button,div) { aspect-ratio:.728; padding:0; }
+.journey .journey-board-grid> :is(button,div)>.printed-card { height:100%; }
+.journey :is(.journey-current,.journey-training-card) { aspect-ratio:auto; min-height:0; border:0; }
+.journey :is(.journey-board-grid,.journey-current,.journey-training-card) .printed-card > span { line-height:1.05; }
+.journey .copy-picker>button:has(.printed-card) { display:block; padding:1px; }
+.journey .printed-card+.workshop-grip { top:15%; }
+.journey :is(.collection-card,.revealed-card) .printed-card { margin-inline:auto; }
+.journey .revealed-card .printed-card { width:min(100%, 11rem); }
+.journey .revealed-card { background:#fff8f5; }
+.journey .tcg-pack { background:linear-gradient(155deg,#191419,#df005d); color:#fff8f5; }
+.journey .journey-panel { border-color:#ebabc8; }
+.journey :is(.journey-toolbar,.journey-tabs) button[aria-pressed=true] {
+  background:#c30051; border-color:#94003c; color:white;
+}
+.journey :is(.victory-celebration,.journey-dialog) { --paper:#fff8f5; --ink:#191419; --line:#ebabc8; }
+.journey .map-hud { border-color:#ebabc8; }
+
+/* Put the number directly on the card stock and leave the caption unboxed. */
+.af .printed-card, .gg .printed-card, .journey .printed-card {
+  grid-template-rows:minmax(0, 1fr) minmax(1.15em, 17%);
+  background:var(--printed-paper);
+}
+:is(.af,.gg,.journey) .printed-card .printed-number {
+  position:absolute; z-index:1; inset:3% auto auto 5%; width:auto;
+  padding:0; color:#191419; background:transparent;
+}
+:is(.af,.gg,.journey) .printed-card .printed-name { background:transparent; }
+:is(.af,.gg,.journey) .printed-card .printed-picture { overflow:hidden; padding-top:9%; }
+:is(.af,.gg,.journey) .printed-card .printed-picture img { transform:scale(1.06); }
+.gg .gg-call .printed-compact .printed-name { font-size:6px; }
+
+.journey .journey-match {
+  overflow-y:auto; overflow-x:hidden;
+  padding-bottom:max(12px,env(safe-area-inset-bottom));
+  gap:4px;
+}
+.journey-match .duel-strip { flex:0 0 auto; padding:4px 9px; min-height:44px; }
+.journey-match .match-color-rule { flex:0 0 auto; padding:4px 8px; margin:0 auto; font-size:.7rem; border-width:1px; box-shadow:none; }
+.journey-match .journey-stage {
+  flex:0 0 auto; min-height:0; width:min(100%,31rem);
+  display:grid; grid-template-columns:55px minmax(0,1fr); gap:8px; align-items:center;
+  padding:2px 0; margin:0 auto; overflow:visible;
+}
+.journey-match .journey-stage .journey-current { width:54px; max-width:100%; }
+.journey-match .journey-stage > div:nth-child(2) {
+  display:grid; grid-template-columns:auto auto auto; grid-auto-rows:auto;
+  align-items:center; justify-items:center; gap:2px 4px; min-width:0;
+}
+.journey-match .journey-stage .journey-pattern { grid-row:span 2; }
+.journey-match .journey-stage p { margin:0; font-size:.65rem; }
+.journey-match .journey-stage p:nth-of-type(2) { display:none; }
+.journey-match .journey-stage button { min-height:32px; padding:3px 6px; }
+.journey-match .match-feedback { flex:0 0 2.25rem; height:2.25rem; }
+.journey-match .match-claim { min-height:34px; padding:4px 15px; }
+.journey-match .match-board-selector {
+  flex:0 0 auto; width:min(100%,29rem); margin:0 auto; gap:4px;
+  display:flex; flex-wrap:wrap; justify-content:center; padding:0;
+}
+.journey-match .match-board-selector button {
+  min-height:36px; padding:3px 8px; flex:0 1 auto; font-size:.72rem; color:#191419;
+}
+.journey-match .match-board-selector button[aria-pressed=true] { background:#c30051; color:#fff; border-color:#94003c; }
+.journey-match .journey-single-board { flex:0 0 auto; width:min(100%,29rem); margin:0 auto; }
+.journey-match .journey-single-board .journey-live-board {
+  width:100%; min-width:0; height:auto; padding:4px; margin:0; overflow:visible;
+}
+.journey-match .journey-single-board .journey-live-board :is(h2, p) { margin:0; }
+.journey-match .journey-single-board .journey-live-board h2 { font-size:.95rem; }
+.journey-match .journey-single-board .journey-live-board > p { font-size:.7rem; }
+.journey-match .journey-single-board .journey-board-grid { min-width:0; width:min(100%, 42dvh, 25rem); max-width:none; }
+.journey-match .journey-aids-drawer { position:static; inset:auto; width:min(100%,29rem); margin:0 auto; flex:0 0 auto; }
+.journey-match .journey-aids-drawer > summary { min-height:40px; padding:6px 10px; margin:0 auto; background:#191419; border-color:#ebabc8; box-shadow:none; }
+
+@media (max-width: 600px) {
+  .journey-match .duel-strip .guardian-portrait.small,
+  .journey-match .duel-strip .rival-mini-board { width:36px; }
+  .journey-match .duel-strip { min-height:43px; gap:5px; }
+  .journey-match .journey-stage .journey-pattern { max-width:65px; transform:scale(.83); transform-origin: left center; }
+  .journey-match .journey-stage > div:nth-child(2) { grid-template-rows:repeat(2,32px); }
+  .journey-match .match-feedback { height:1.8rem; flex-basis:1.8rem; }
+  .journey-match .match-feedback p { font-size:.72rem; }
+  .journey-match .match-board-selector button { min-height:32px; }
+  .journey-match .journey-single-board .journey-board-grid { width:min(100%, max(176px, calc((100dvh - 319px) * .70)), 23rem); }
+}
+
+/* Campaign surfaces use the Carta 01 palette. Region art and game states retain their own colors. */
+.journey, .journey.journey-access {
+  --ink:#191419; --muted:#654e5b; --paper:#fff8f5; --line:#e9bfd0;
+  --pink:#ffbdd7; --teal:#a9004a; --mint:#ffe6f0;
+  --amate:#f5dce7; --maiz:#f6c3da; --terracota:#a9004a; --bugambilia:#c30051;
+  --jade:#a9004a; --obsidiana:#191419;
+  background:#fff8f5;
+}
+.journey .journey-header,
+.journey.map-mode .journey-header,
+.journey .journey-match .journey-match-header {
+  background:#191419; color:#fff8f5; border:1px solid #191419;
+}
+.journey .journey-match .journey-match-header { border-radius:12px; padding:4px 8px; }
+.journey .journey-header :is(a,span), .journey.map-mode .journey-header :is(a,span),
+.journey .journey-match-header :is(h1,.eyebrow) { color:#fff8f5; }
+.journey .journey-header button, .journey .journey-match-header button {
+  background:#fff8f5; color:#191419; border-color:#e9bfd0;
+}
+.journey .journey-match { background:#fff0f6; }
+.journey .journey-match::before { border-color:transparent; }
+.journey .journey-nav { color:#191419; background:#fff8f5; border-color:#e9bfd0; }
+.journey :is(.journey-nav,.journey-toolbar) button[aria-current],
+.journey :is(.journey-nav,.journey-toolbar) button[aria-pressed=true],
+.journey .journey-node.current { background:#c30051; border-color:#960042; color:#fff; }
+.journey :is(.journey-panel,.journey-welcome,.journey-dialog,.advanced-loadout,.quick-loadout,.level-brief,.journey-live-board,.journey-book,.journey-calendar,.journey-mission,.journey-resume,.victory-rewards article,.pack-summary,.collection-card,.revealed-card) {
+  background-color:#fff8f5; border-color:#e9bfd0; color:#191419;
+}
+.journey :is(.journey-welcome,.journey-dialog,.advanced-loadout,.level-brief,.journey-live-board,.pack-summary,.victory-celebration) {
+  background-image:none;
+}
+.journey :is(.pack-stage,.pack-room,.sealed-pack-scene,.pack-opening,.journey-book-cover) {
+  background-image:linear-gradient(150deg,#191419,#72002f);
+  color:#fff8f5;
+}
+.journey :is(.quick-loadout-heading,.pack-wallet,.map-hud) {
+  background:#191419; color:#fff8f5; border-color:#e9bfd0;
+}
+.journey .map-hud :is(strong,small,span) { color:#fff8f5; }
+.journey .map-hud button { background:#fff8f5; color:#191419; border-color:#e9bfd0; }
+.journey .map-hud .map-companion span { color:#191419; }
+.journey .journey-map-screen { background:#191419; }
+.journey .journey-region header { background:#191419dc; color:#fff8f5; border-color:#e9bfd0; }
+.journey .journey-region header small { color:#ffbdd7; }
+.journey .map-stop-companion {
+  position:absolute; z-index:3; pointer-events:none; inset:auto auto 48% calc(50% + 1.6rem);
+  width:clamp(58px,17vw,96px); display:grid; justify-items:center; gap:0;
+}
+.journey .map-stop-companion svg { width:100%; height:auto; filter:drop-shadow(0 2px 3px #19141988); }
+.journey .map-stop-companion small {
+  max-width:100%; font-size:.66rem; color:#191419; background:#fff8f5;
+  border:1px solid #e9bfd0; padding:0 .35rem; border-radius:20px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.journey :is(.journey-section,.journey-welcome,.journey-dialog,.pack-summary) .primary,
+.journey .victory-continue { background:#c30051; color:#fff; border-color:#94003c; }
+.journey :is(.journey-notice,.comeback-assist,.match-color-rule) { background:#ffe6f0; color:#191419!important; border-color:#e9bfd0; }
+.journey .match-color-rule.activated { background:#ffcee1; }
+.journey .duel-strip { background:#fff8f5; border-color:#e9bfd0; box-shadow:0 2px #e9bfd0; }
+.journey .duel-strip.leader-enemy { border-color:#ad3754; }
+.journey .duel-strip.leader-player { border-color:#297563; }
+.journey .journey-board-grid { background:#ffe1ec; }
+.journey .victory-celebration { background:#fff0f6; color:#191419; }
+.journey .victory-celebration h2 { color:#a9004a; text-shadow:none; }
+.journey .journey-match .match-board-carousel {
+  position:relative; display:flex; gap:8px; align-items:stretch; width:min(100%,31rem);
+  flex:0 0 auto; min-width:0; margin:0 auto; overflow-x:auto; overflow-y:hidden;
+  scroll-snap-type:x mandatory; overscroll-behavior-inline:contain; scrollbar-width:none;
+}
+.journey-match .match-board-carousel::-webkit-scrollbar { display:none; }
+.journey-match .match-board-carousel .journey-live-board {
+  flex:0 0 100%; width:100%; min-width:0; height:auto; min-height:0; padding:4px;
+  margin:0; overflow:hidden; scroll-snap-align:start; scroll-snap-stop:always;
+  box-sizing:border-box;
+}
+.journey-match .match-board-carousel.with-preview .journey-live-board { flex-basis:88%; }
+.journey-match .match-board-carousel.with-preview .journey-live-board:last-child { scroll-snap-align:end; }
+.journey-match .match-board-carousel .journey-live-board:not(.active) { opacity:.72; }
+.journey-match .match-board-carousel .journey-live-board h2 { font-size:.95rem; margin:0; }
+.journey-match .match-board-carousel .journey-live-board > p { font-size:.7rem; margin:0; }
+.journey-match .match-board-carousel .journey-board-grid { min-width:0; width:min(100%,max(176px,calc((100dvh - 335px) * .70)),25rem); max-width:none; }

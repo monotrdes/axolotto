@@ -1,0 +1,18 @@
+{
+  "name": "axolotto-ads-verification",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "main": "worker.js",
+  "vars": {
+    "APRENDE_ADS_ENABLED": "false"
+  },
+  "routes": [
+    { "pattern": "axolot.to/ads.txt", "zone_name": "axolot.to" },
+    { "pattern": "axolot.to/aprende", "zone_name": "axolot.to" },
+    { "pattern": "axolot.to/aprende/*", "zone_name": "axolot.to" }
+  ],
+  "rules": [
+    { "type": "Text", "globs": ["**/*.txt", "**/*.html", "**/*.css", "**/aprende-ads.js"], "fallthrough": true }
+  ]
+}

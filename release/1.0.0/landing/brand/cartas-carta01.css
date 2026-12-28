@@ -1,0 +1,87 @@
+/* One card face across the demo, the game, the workshop and the collection. */
+.af .printed-card, .gg .printed-card, .journey .printed-card {
+  container-type:inline-size;
+  position:relative;
+  display:grid;
+  grid-template-rows:16% minmax(0,1fr) 23%;
+  width:100%;
+  aspect-ratio: .728;
+  min-width:0;
+  overflow:hidden;
+  border:2px solid #191419;
+  border-radius:7px;
+  padding:0;
+  color:#191419;
+  background:var(--printed-paper);
+  isolation:isolate;
+  text-align:center;
+}
+:is(.af,.gg,.journey) .printed-card :is(.printed-number,.printed-picture,.printed-name){
+  position:static;
+  display:grid;
+  aspect-ratio:auto;
+  height:auto;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  padding:0;
+  color:inherit;
+  line-height:1.06;
+  transform:none;
+  background:none;
+  border:0;
+  border-radius:0;
+}
+:is(.af,.gg,.journey) .printed-card .printed-number{
+  justify-items:start;
+  padding-left:7%;
+  color:white;
+  background:var(--printed-rim);
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  font-size:clamp(8px,13cqw,21px);
+}
+:is(.af,.gg,.journey) .printed-card .printed-picture img{
+  position:static;
+  display:block;
+  width:100%;
+  height:100%;
+  max-height:none;
+  min-height:0;
+  object-fit:contain;
+  object-position:center;
+  aspect-ratio:auto;
+  mix-blend-mode:multiply;
+}
+:is(.af,.gg,.journey) .printed-card .printed-name{
+  align-content:center;
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  padding:0 3%;
+  background:#fff8f5;
+  font-weight:850;
+  font-size:clamp(7px,9.3cqw,16px);
+  letter-spacing:-.015em;
+}
+.af .af-hand>button,.gg .gg-board>button { padding:0; background:transparent; aspect-ratio:auto; }
+.af .af-hand>button:disabled .printed-card,
+.gg .gg-board>button[aria-pressed=true] .printed-card { outline:3px solid #176b61; outline-offset:-3px; }
+.gg .gg-call>.printed-card { flex:0 0 47px; width:47px; }
+.journey .journey-board-grid> :is(button,div) { aspect-ratio:.728; padding:0; }
+.journey .journey-board-grid> :is(button,div)>.printed-card { height:100%; }
+.journey :is(.journey-current,.journey-training-card) { aspect-ratio:auto; min-height:0; border:0; }
+.journey :is(.journey-board-grid,.journey-current,.journey-training-card) .printed-card > span { line-height:1.05; }
+.journey .copy-picker>button:has(.printed-card) { display:block; padding:1px; }
+.journey .printed-card+.workshop-grip { top:15%; }
+.journey :is(.collection-card,.revealed-card) .printed-card { margin-inline:auto; }
+.journey .revealed-card .printed-card { width:min(100%, 11rem); }
+.journey .revealed-card { background:#fff8f5; }
+.journey .tcg-pack { background:linear-gradient(155deg,#191419,#df005d); color:#fff8f5; }
+.journey .journey-panel { border-color:#ebabc8; }
+.journey :is(.journey-toolbar,.journey-tabs) button[aria-pressed=true] {
+  background:#c30051; border-color:#94003c; color:white;
+}
+.journey :is(.victory-celebration,.journey-dialog) { --paper:#fff8f5; --ink:#191419; --line:#ebabc8; }
+.journey .map-hud { border-color:#ebabc8; }

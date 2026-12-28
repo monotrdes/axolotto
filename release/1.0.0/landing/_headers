@@ -1,0 +1,4 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: default-src 'self'; connect-src 'self' https://perno-control-v1.tridyland-public.workers.dev/api/axo-visit https://play.axolot.to/api/v1/axolotto-attribution/forget https://play.axolot.to/api/v1/campaign-journey/welcome-pack/stock; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'

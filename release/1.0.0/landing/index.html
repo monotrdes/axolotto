@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Axolotto · Juega lotería mexicana gratis</title>
+  <link rel="canonical" href="https://axolot.to/">
+  <link rel="icon" href="/brand/favicon-carta01.svg">
+  <meta name="theme-color" content="#fff6dc">
+  <meta name="description" content="¿Quién canta ¡Buenas! primero? Juega lotería mexicana en línea con tus amigos o prueba una ronda sin cuenta. La beta de Axolotto es gratis.">
+  <meta property="og:title" content="Axolotto · Lotería mexicana en línea">
+  <meta property="og:description" content="Escucha el canto, marca tu tabla y reta a tus amigos. ¡Juega gratis en la beta!">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://axolot.to/">
+  <meta property="og:image" content="https://axolot.to/brand/axolotto-social-carta01.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="/festival/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/festival/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/home-897fa790ce07.css">
+  <script src="/home-eacba0fa33ed.js" defer></script>
+</head>
+<body id="inicio">
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17M13 4l8 8-8 8"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q7 7 0 14"/></symbol>
+    <symbol id="share" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8 10.5 7-4m-7 7 7 4"/></symbol>
+    <symbol id="mini" viewBox="0 0 24 24"><rect x="2" y="2" width="8" height="8" rx="2"/><rect x="14" y="2" width="8" height="8" rx="2"/><rect x="2" y="14" width="8" height="8" rx="2"/><rect x="14" y="14" width="8" height="8" rx="2"/></symbol>
+  </svg>
+  <a href="#portada" class="skip">Ir al juego</a>
+  <header class="wrap">
+    <a href="#inicio" class="brand"><img src="/brand/favicon-carta01.svg" width="52" height="52" alt="">Axolotto</a>
+    <nav aria-label="Secciones"><a href="#ronda">Cómo jugar</a><a href="#viaje">Modos de juego</a><a href="#dudas">Preguntas</a></nav>
+    <button class="share" type="button" hidden><svg aria-hidden="true"><use href="#share"/></svg><span>Compartir</span></button>
+    <output id="copied" hidden></output>
+  </header>
+  <main>
+    <section id="portada" class="hero wrap" aria-labelledby="titulo">
+      <div class="lead">
+        <span class="eyebrow"><i></i>Beta abierta</span>
+        <h1 id="titulo">¡Lotería<br><em>mexicana!</em></h1>
+        <p>Escucha las cartas, completa la figura y toca <strong>¡Buenas!</strong> antes que tu rival.</p>
+      </div>
+      <div class="play">
+        <a href="https://play.axolot.to/" class="primary">Jugar sin cuenta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        <a href="https://play.axolot.to/play/campaign/online" class="friends">Jugar con amigos</a>
+        <a href="https://play.axolot.to/play/campaign" class="campaign">Campaña <span>Guarda tu avance con Google</span></a>
+        <a href="#ronda" class="secondary"><svg aria-hidden="true"><use href="#mini"/></svg>Cómo jugar</a>
+      </div>
+      <div class="showcase" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="fan">
+          <div class="face left"><small>23</small><img src="/cartas-edicion6/23.webp" alt=""><span>La Luna</span></div>
+          <div class="face right"><small>46</small><img src="/cartas-edicion6/46.webp" alt=""><span>El Sol</span></div>
+          <div class="face center"><small>01</small><img src="/festival/axo.webp" fetchpriority="high" alt=""><span>El Axolotl</span></div>
+        </div>
+        <i class="star a"></i><i class="star b"></i><i class="star c"></i><i class="star d"></i><i class="star e"></i>
+        <svg class="marks" viewBox="0 0 600 520"><path d="M119 59l-24-22m43 11-5-34m-27 64-28-3m475 380 26 21m-45-8 12 31m22-65h23"/></svg>
+      </div>
+      <aside id="source-choice" hidden aria-labelledby="source-title">
+        <div>
+          <h2 id="source-title">¿Qué video te trajo?</h2>
+          <p>Dos cookies de 30 días permiten medir visitas, accesos y partidas. Puedes jugar sin aceptar.</p>
+          <details>
+            <summary>¿Qué se guarda y cómo lo borro?</summary>
+            <p>Perno Studio recibe el código del video para contar visitas. También mide intentos de acceso con Google, inicios de sesión y llegada al mapa con un código aleatorio, sin correo. Axolotto cuenta entradas, inicios y finales de partida. Este permiso es independiente de la medición opcional del perfil. Una cookie guarda el código del primer video. La otra distingue tu navegador con un código aleatorio, sin vincularlo a tu cuenta. En «Medición de enlaces», al pie de esta página, puedes retirar tu permiso y solicitar que se borren las cookies y los registros de juego asociados.</p>
+          </details>
+        </div>
+        <div class="source-buttons">
+          <button type="button" id="source-no">No, gracias</button>
+          <button type="button" id="source-yes">Aceptar</button>
+        </div>
+      </aside>
+      <p id="source-result" role="status" tabindex="-1"></p>
+    </section>
+    <section id="ronda" aria-labelledby="como">
+      <div class="wrap round">
+        <div class="how">
+          <h2 id="como">Prueba una ronda</h2>
+          <p>Toca la carta que canta Nube. Completa la fila y pulsa <b>¡Buenas!</b></p>
+        </div>
+        <noscript>Activa JavaScript para marcar las cartas. <a href="/aprende">Lee cómo jugar.</a></noscript>
+        <div id="practice" hidden>
+          <div class="call">
+            <img src="/campaign-v3/guardians/nube-happy.webp" alt="" width="100" height="100" loading="lazy">
+            <div aria-live="polite" aria-atomic="true"><small id="progress"></small><h3 id="name"></h3></div>
+            <button id="voice" aria-label="Escuchar la carta"><svg aria-hidden="true"><use href="#sound"/></svg></button>
+          </div>
+          <div class="row">
+            <button data-id="01" aria-pressed="false"><small>01</small><img src="/cartas-edicion6/01.webp" loading="lazy" alt="">El Axolotl</button>
+            <button data-id="05" aria-pressed="false"><small>05</small><img src="/cartas-edicion6/05.webp" loading="lazy" alt="">La Piñata</button>
+            <button data-id="07" aria-pressed="false"><small>07</small><img src="/cartas-edicion6/07.webp" loading="lazy" alt="">El Trompo</button>
+            <button data-id="09" aria-pressed="false"><small>09</small><img src="/cartas-edicion6/09.webp" loading="lazy" alt="">El Molcajete</button>
+          </div>
+          <div class="actions">
+            <p role="status" id="hint"></p>
+            <button hidden id="claim" class="primary">¡Buenas!</button>
+            <a hidden class="primary" id="next" href="https://play.axolot.to/">Jugar sin cuenta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+            <button hidden id="replay" class="secondary">Otra ronda</button>
+          </div>
+          <details class="volume"><summary>Sonido de la práctica</summary>
+            <label>Voz <input type="range" min="0" max="100" value="90" id="volume"></label>
+            <label>Efectos <input type="range" min="0" max="100" value="48" id="effects"></label>
+          </details>
+        </div>
+        <a class="learn" href="/aprende">Ver la guía de juego <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+    </section>
+    <section id="viaje" class="wrap modes">
+      <h2>¿Con quién juegas?</h2>
+      <div class="options">
+        <article>
+          <img src="/campaign-v3/guardians/tacho-happy.webp" width="154" height="154" alt="" loading="lazy">
+          <h3>Campaña</h3>
+          <p>Sigue el río y enfréntate a los guardianes. Entra con Google para guardar tu avance.</p>
+          <a href="https://play.axolot.to/play/campaign">Jugar campaña <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+        <article>
+          <img src="/campaign-v3/guardians/chispa-happy.webp" width="154" height="154" alt="" loading="lazy">
+          <h3>Con amigos</h3>
+          <p>Crea una mesa y comparte el código, o usa el de tus amigos. Basta con un alias.</p>
+          <a href="https://play.axolot.to/play/campaign/online">Crear mesa o usar un código <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+        <article>
+          <img src="/campaign-v3/guardians/lola-happy.webp" width="154" height="154" alt="" loading="lazy">
+          <h3>De invitado</h3>
+          <p>Juega una partida sin crear una cuenta. Tu avance no se guarda al salir.</p>
+          <a href="https://play.axolot.to/">Jugar de invitado <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </article>
+      </div>
+    </section>
+    <section id="dudas" class="wrap faq">
+      <h2>Preguntas frecuentes</h2>
+      <details><summary>¿Cómo gano una partida?</summary><p>Fíjate en la figura que pide la ronda. Marca las cartas que salgan, completa la figura en una sola tabla y pulsa <strong>¡Buenas!</strong> antes que tu rival.</p></details>
+      <details><summary>¿Puedo jugar sin cuenta?</summary><p>Sí. Puedes <a href="#ronda">practicar aquí</a> o <a href="https://play.axolot.to/">jugar de invitado</a>. Para guardar tu progreso en la campaña, entra con Google.</p></details>
+      <details><summary>¿Tengo que pagar o descargar algo?</summary><p>La beta es gratis y se juega en el navegador con internet. No hay apuestas ni premios en dinero.</p></details>
+      <details><summary>¿Qué significa que esté en beta?</summary><p>Ya puedes jugar. Seguimos corrigiendo errores y ajustando detalles antes del lanzamiento oficial.</p></details>
+      <a href="https://play.axolot.to/" class="primary">Jugar sin cuenta <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    </section>
+  </main>
+  <footer><div class="wrap">
+    <a class="brand" href="#inicio"><img src="/brand/favicon-carta01.svg" width="44" height="44" loading="lazy" alt="">Axolotto</a>
+    <a href="/aprende">Aprende</a><a href="/privacy">Privacidad</a><a href="/terms">Condiciones</a>
+    <div id="medicion" hidden>
+      <strong>Medición de enlaces</strong>
+      <p>Usamos dos cookies durante 30 días para relacionar el primer enlace con las entradas y partidas de este navegador. Si retiras el permiso, borraremos el código del enlace y pediremos al juego que elimine la otra cookie y los registros asociados.</p>
+      <button id="source-clear" type="button">Retirar permiso y borrar cookies</button>
+      <span id="source-cleared" role="status" tabindex="-1"></span>
+    </div>
+  </div></footer>
+</body>
+</html>
+

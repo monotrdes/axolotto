@@ -1,0 +1,11 @@
+.journey .launch-og {display:inline-grid;place-items:center;align-self:center;vertical-align:middle;flex:0 0 auto;min-width:29px;min-height:23px;padding:1px 5px;margin-inline-end:4px;border-radius:8px 8px 12px 12px;color:#54253c;background:linear-gradient(#fff3aa,#f5bb51);border:1px solid #78481b;box-shadow:inset 0 0 0 2px #fff6c0;font:900 12px/1.3 system-ui;letter-spacing:.04em}
+.journey .og-info{grid-column:1/-1;padding:12px;border:1px solid #d49250;border-radius:16px;background:#fff4ce;color:#482433;text-align:left}
+.journey .og-info p{margin:4px 0 8px;color:inherit;font-size:.92rem;line-height:1.38}
+.journey .og-info button{width:100%}
+.journey .campaign-login .external-entry{padding:12px;grid-column:-2/-1;background:#fff3cd;color:#432033;border:1px solid #e5bb6f;border-radius:16px;overflow-wrap:anywhere;min-width:0}
+.journey .external-entry p,.journey .external-entry span{font-size:.9rem;line-height:1.35;margin:5px 0;color:inherit}
+.journey .external-entry button{min-height:44px;width:100%}
+.journey .campaign-login:has(.external-entry) .beta-loteria-art{display:none}
+@media(min-width:720px){.journey .campaign-login:has(.external-entry){display:flex;flex-direction:column;max-width:520px;align-items:stretch}}
+@media(max-width:460px){.journey-header button:has(.launch-og) .profile-short-label{display:none!important}}
+.journey .journey-header button .launch-og,.journey .profile-progress .launch-og{color:#4b1b34!important;text-shadow:none!important;font:900 12px/1.3 system-ui!important;opacity:1!important;filter:none!important}

@@ -1,0 +1,506 @@
+/* Desktop campaign. Leave touch layouts and the renderer's hit areas intact. */
+@media (min-width:960px){
+.journey:is(.map-mode,:has(.onboarding-welcome,.campaign-team,.journey-section)) > .journey-header{
+ width:100%!important;max-width:none!important;padding:10px max(28px,calc((100vw - 1240px)/2))!important;
+ height:72px!important;min-height:72px!important;background:#19151d;box-shadow:0 2px 8px #13082024
+}
+.journey:has(.onboarding-welcome),.journey.journey-access{
+ background:radial-gradient(ellipse at 15% 80%,#ffe3c0,transparent 52%),radial-gradient(ellipse at 90% 20%,#ffdae7,transparent 60%),#fff7ee!important;
+}
+.journey:has(.onboarding-welcome){padding-bottom:0!important}
+.journey>div:has(>.onboarding-welcome),.journey.journey-access{
+ display:grid!important;place-items:center!important;min-height:calc(100svh - 72px)!important;padding:24px!important;margin:0!important
+}
+.journey.journey-access{min-height:100svh!important}
+.journey :is(.onboarding-welcome,.campaign-login){
+ box-sizing:border-box;display:grid!important;width:min(100%,1000px)!important;max-width:none!important;
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:48px!important;row-gap:14px!important;
+ align-items:center;align-content:center;padding:clamp(30px,4vw,54px)!important;
+ background:#fffaf5!important;border:1px solid #e8ccc6!important;border-radius:30px!important;
+ box-shadow:0 18px 54px #731a4221,0 4px 0 #59243e12!important;margin:auto!important;
+}
+.journey :is(.onboarding-welcome,.campaign-login)>*{grid-column:2;margin-block:0!important}
+.journey :is(.onboarding-welcome,.campaign-login)>h1{font-size:clamp(34px,3.4vw,48px)!important;line-height:1.04!important;text-wrap:balance}
+.journey .onboarding-welcome>:is(.onboarding-egg,.onboarding-hatch){
+ grid-area:1/1/6/2;align-self:center;justify-self:center;
+ width:min(100%,360px)!important;height:auto!important;aspect-ratio:1;display:grid;place-items:center;
+ background:radial-gradient(circle,#ffe0a4 0,#ffeada 48%,transparent 70%)
+}
+.journey .onboarding-hatch>.illustrated-axolotito__portrait{width:100%!important;max-height:100%!important}
+.journey .onboarding-welcome form .primary{width:100%}
+.journey .onboarding-entry{ text-align:left}
+.journey .onboarding-entry>:is(.eyebrow,h1,p){grid-column:1}
+.journey .onboarding-entry>form{grid-area:1/2/5/3}
+.journey .campaign-login>.beta-loteria-art{
+ grid-area:1/1/8/2;height:100%!important;min-height:360px;border-radius:21px;align-self:stretch
+}
+.journey .campaign-login .beta-art-card{scale:1.52}.journey .campaign-login .beta-art-left{translate:-40px 8px}.journey .campaign-login .beta-art-right{translate:40px 8px}.journey .campaign-login .beta-art-token{bottom:18%!important;left:69%!important}
+.journey .campaign-login .beta-intro{max-width:37ch!important}
+.journey .journey-practice{grid-template-columns: .82fr 1.18fr}
+.journey .journey-practice>:is(.eyebrow,h1,.practice-instruction,.onboarding-marks){grid-column:1}
+.journey .journey-practice>.practice-cue{grid-area:1/2/4/3}
+.journey .journey-practice>.journey-board-grid{grid-area:4/2/7/3;width:100%!important}
+.journey .journey-practice>.quiet{grid-column:1;justify-self:center}
+.journey .journey-dialog[open]:has(.level-setup__content){
+ inset:0!important;margin:auto!important;width:min(860px,90vw)!important;max-width:none!important;
+ height:fit-content!important;max-height:92svh!important;border-radius:24px!important;padding-bottom:16px!important;
+ box-shadow:0 22px 90px #10081755
+}
+.journey .level-setup__content{display:grid!important;grid-template-columns:1fr .85fr;gap:12px!important;align-items:center;max-height:calc(92svh - 180px)!important}
+.journey .level-setup__content>*{grid-column:1}
+.journey .level-setup__content>.level-setup__figures{grid-area:1/2/5/3;margin:0;align-self:stretch;align-content:center}
+.journey .level-setup__stars[open]{grid-column:1/-1}
+.journey .level-setup__actions{margin-top:10px;align-items:center}.journey .level-mission-summary{display:flex;gap:10px;flex-wrap:wrap}.journey .journey-practice>.quiet{grid-row:5}.journey .journey-practice>.journey-board-grid{align-self:start}
+.journey .journey-section.campaign-team{
+ width:min(100%,1160px)!important;max-width:none!important;display:grid!important;
+ grid-template-columns:1.14fr 1fr;align-items:start;gap:18px 32px;padding-bottom:130px
+}
+.journey .campaign-team>h1{font-size:40px;margin:0}
+.journey .campaign-team>.pond-door{grid-area:1/2;margin:0}
+.journey .campaign-team>.pet-book{grid-area:2/1/6/2;margin:0}
+.journey .campaign-team>:is(.team-picker,.team-stats,.team-boards){grid-column:2;margin:0}
+.journey .campaign-team .team-companion-info{min-width:0}
+.journey .campaign-team .team-companion{overflow:hidden}
+.journey.map-mode .map-hud{left:24px;top:20px;box-shadow:0 8px 22px #190c243b}
+.journey.map-mode .journey-nav{width:min(620px,65vw)!important;max-width:620px!important}
+}
+
+@media (min-width:960px){
+ .journey .journey-section:is(.campaign-collection-v2,.journey-today,.campaign-shop){width:min(100%,1160px)!important;max-width:1160px!important;padding-inline:32px;padding-bottom:128px}
+ .journey .campaign-collection-v2 .journey-album{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+ .journey .journey-today .dayColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start}
+ .journey .journey-section:is(.campaign-collection-v2,.journey-today,.campaign-shop) h1{font-size:clamp(36px,3vw,48px);line-height:1.1}
+}
+@media(min-width:960px){
+ .journey-today .sunrise{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+ .journey-today .sunrise .caption{flex:1 0 100%;color:#853354;font-weight:700;text-transform:capitalize}
+ .journey-today .sunrise h1{margin:0}
+ .journey-today .totals{display:flex;gap:12px;flex-wrap:wrap}
+ .journey-today .totals>div{display:grid;gap:3px;min-width:116px;text-align:center;padding:9px 16px;border-radius:15px;background:#f9e2ec;font-size:14px;font-weight:650}
+ .journey-today .totals>div:nth-child(2){background:#ffedbe}
+ .journey-today .totals>div:nth-child(3){background:#d4f3ea}
+ .journey-today .totals strong{font-size:24px}
+ .journey-today .dayCard{border-radius:18px;padding:22px;border:1px solid #eedad3;background:#fffcf8;box-shadow:0 4px 0 #efdfd950}
+ .journey-today .dayCard h2{margin:0 0 10px}
+ .journey-today .dayCard.inviteCard{margin:14px 0;padding:11px 20px}
+ .journey-today .task{display:flex;align-items:center;justify-content:space-between;gap:14px;border-top:1px dashed #eac9cd;padding:16px 0;margin:0}
+ .journey-today .task :is(p,h3){margin:4px 0}
+ .journey-today .task button{font-size:15px;padding:10px 12px;min-width:118px;max-width:43%;flex-shrink:0}
+ .journey-today .dayStack{display:grid;gap:14px}
+ .journey:has(.journey-section)>.journey-nav{box-shadow:0 7px 32px #37132520;border:1px solid #ead6d6;background:#fffaf5}
+}
+@media(min-width:1260px){
+ .journey .journey-section:is(.campaign-collection-v2,.journey-today,.campaign-shop,.campaign-team){width:min(calc(100% - 240px),1160px)!important}
+ .journey:has(.journey-section)>.journey-nav{inset:50% auto auto max(12px,calc(50vw - 692px));transform:translateY(-50%);display:flex;flex-direction:column;width:104px;max-width:104px;height:auto;gap:5px;padding:8px;border-radius:22px}
+ .journey:has(.journey-section)>.journey-nav button{width:100%;min-height:72px}
+}
+@media(min-width:960px){
+ .journey-today .moonDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:16px 0}
+ .journey-today .moonDays>div{display:grid;place-items:center;gap:4px;border-radius:12px;padding:10px 0;background:#f5eee8;font-size:14px}
+ .journey-today .moonDays>div span{font-size:18px;font-weight:800}
+}
+
+
+/* Campaign duel: a stable card table and a separate column for the caller. */
+@media (min-width: 960px) {
+  .journey .journey-match.match-table {
+    --desk-board: min(48vw, 72dvh, 40rem);
+    display: grid;
+    grid-template-columns: minmax(0, 33rem) var(--desk-board);
+    grid-auto-rows: max-content;
+    align-content: safe center;
+    justify-content: center;
+    gap: clamp(8px, 1.7dvh, 20px) clamp(18px, 3vw, 60px);
+    padding: 16px 2vw;
+    background: radial-gradient(ellipse at 70% 48%, #ffe4b6aa, transparent 55%), #fff1f5;
+  }
+  .journey .journey-match.match-table > * { grid-column: 1 }
+  .journey .journey-match.match-table > .match-table-space {
+    grid-column: 2 / 3;
+    position: absolute;
+    inset: 16px 0;
+    min-height: 0;
+    width: auto;
+  }
+  .journey .journey-match.match-table .match-table-space .match-board-carousel:not(.with-preview) {
+    width: min(100%, calc(71cqh - 18px), 39rem);
+  }
+  .journey .journey-match.match-table .match-board-carousel .journey-live-board {
+    box-shadow: 0 10px 30px #6b24451c;
+  }
+  .journey .journey-match.match-table .journey-match-header {padding: 10px 12px}
+  .journey .journey-match.match-table .journey-stage {
+    width: min(100%, 32rem);
+    grid-template-columns: clamp(90px, 17dvh, 140px) minmax(0,1fr) 22%;
+    padding: 12px;
+    gap: 12px;
+    align-items: center;
+  }
+  .journey .journey-match.match-table .call-info {align-self: stretch; justify-content:center}
+  .journey .journey-match.match-table .call-actions {flex-wrap: wrap}
+  .journey .journey-match.match-table .call-target {height:100%;justify-content:center}
+  .journey .journey-match.match-table .match-action-row {min-height: 52px}
+  .journey .journey-match.match-table .match-action-hint {text-wrap:balance}
+  .journey .victory-celebration.victory-scene[open] {
+    display:grid;
+    grid-template-columns: minmax(0, 27rem) minmax(0, 25rem);
+    grid-auto-flow: row dense;
+    grid-auto-rows:max-content;
+    justify-items:center;
+    align-content:safe center;
+    justify-content:center;
+    gap: 10px 4vw;
+    padding: 24px;
+    overflow:auto;
+    background: radial-gradient(ellipse at 30% 48%,#ffedbe,transparent 43%),linear-gradient(125deg,#fff0ed,#fff7fa);
+  }
+  .journey .victory-scene[open] > * {grid-column:2}
+  .journey .victory-scene[open] > :is(.eyebrow,h1,h2,.victory-stage,.victory-stars,.public-round-note) {grid-column:1}
+  .journey .victory-scene[open] > .victory-stage {grid-row: span 3}
+  .journey .victory-scene[open] > .match-discovery {
+    margin:0; text-wrap:balance; width:min(100%,21rem); border:1px solid #e7c6ae;
+    border-radius:12px; padding:10px; background:#fffdf9;
+  }
+  .journey .victory-scene[open] > .victory-confetti {grid-column:1/-1}
+  .journey .journey-dialog:has(.defeat-dramatic) {width:min(92vw,42rem);max-height:94dvh;overflow:auto}
+}
+
+
+/* Only the desktop Online surface. Leave campaign and narrow layouts untouched. */
+@media (min-width: 960px) {
+  main.family-table.family-table--polished {
+    width: 100%;
+    max-width: none;
+    padding-inline: max(24px, calc((100% - 1120px) / 2));
+    background: radial-gradient(ellipse at 80% 0%, #fcd3e3, transparent 62%),
+                linear-gradient(120deg, #fff5dd, #fff4ed 55%, #fbe4da);
+  }
+  main.family-table.family-table--lobby {
+    padding-inline: max(24px, calc((100% - 1040px) / 2));
+  }
+  .family-table--lobby .family-lobby {
+    gap: 1rem;
+  }
+  .family-table--lobby .family-lobby > label {
+    padding: 1rem;
+    border-radius: 16px;
+    background: #fffaf3;
+    border: 1px solid #e3ccca;
+    align-self: start;
+  }
+  .family-table--polished:has(.family-room-summary) .family-title {
+    padding: 14px 24px;
+    min-height: 0;
+    background: linear-gradient(115deg, #311c32, #803254);
+  }
+  .family-table--polished:has(.family-room-summary) .family-title h1 {
+    font-size: 1.8rem;
+  }
+  .family-table--polished .family-room-summary .family-invite-code {
+    font-size: 1.15rem;
+    letter-spacing: .12em;
+  }
+  .family-table--duel .online-duel[data-spectating="false"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    align-content: center;
+    align-items: center;
+    gap: clamp(8px, 1.8dvh, 20px) 2rem;
+    min-height: calc(100dvh - 28px);
+    height: auto;
+  }
+  .family-table--duel .online-duel[data-spectating="false"] > :not(.family-boards) {
+    grid-column: 1;
+    width: 100%;
+  }
+  .family-table--duel .online-duel[data-spectating="false"] .family-boards {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    align-items: center;
+    width: 100%;
+    height: clamp(410px, calc(100dvh - 52px), 848px);
+  }
+  .family-table--duel .online-duel-board.family-panel {
+    box-shadow: 0 16px 34px #7e375924, 0 3px 0 #deb3bb;
+    border-radius: 1rem;
+  }
+  .family-table--duel .online-duel[data-spectating="false"] .online-duel-stage {
+    --call-art-size: clamp(96px, 20dvh, 174px);
+    gap: 1rem;
+    box-shadow: 0 6px 22px #80325412;
+  }
+  .family-table--duel .online-duel[data-spectating="false"] .online-duel-heading { align-self: end; }
+  .family-table--duel .online-duel[data-spectating="false"] .online-duel-controls { align-self: start; }
+  .family-table--duel .online-duel[data-spectating="false"] { --duel-score-space: 124px; }
+  .family-table--duel .online-duel-gauge { padding: .65rem .75rem; }
+  .family-table--duel .online-duel-gauge :is(.online-duel-lead, .online-duel-side-info strong, .online-duel-distance) { font-size: .92rem; }
+  .family-table--duel .online-duel-gauge-header > small { font-size: .79rem; }
+  .family-table--duel .online-duel-portrait { width: 34px; }
+  .family-table--duel .online-duel-hp { height: 10px; }
+  .family-table--duel .online-duel-call strong { font-size: clamp(1.35rem, 2vw, 1.85rem); }
+  .family-table--duel .online-duel-controls .online-duel-claim {
+    min-height: 56px;
+    font-size: 1.2rem;
+  }
+  .family-table--duel .online-duel-feedback p { font-size: .95rem; }
+  .family-table--polished .online-result { width: min(100%, 60rem); max-width: none; }
+  .family-table--polished .online-result-actions > a { grid-column: 1 / -1; }
+}
+
+/* Online · talavera trim and embossed playing cards. Decorations do not
+   participate in sizing, intercept taps, or replace level/salinity outlines. */
+.family-table.family-table--duel .online-duel-board.family-panel {
+  --axo-tile: conic-gradient(from 45deg, #f6ba54 0 25%, #0c474a 0 50%, #fb806e 0 75%, #117575 0);
+  background: linear-gradient(152deg, #166362, #073c46 65%, #082e3e);
+  border-color: #653348;
+  box-shadow: var(--board-level-inset, inset 0 0 0 1px #ffe0a1),
+    inset 0 0 0 3px #08625e, 0 2px 0 #9a5734, 0 3px 0 #5d263e, 0 9px 22px #56234233;
+  border-radius: .78rem;
+}
+.family-table--duel .online-duel-board .online-duel-board-label {
+  padding-inline: .32rem;
+  color: #fff8d9;
+  text-shadow: 0 1px #062b39;
+}
+.family-table--duel .online-duel-board-label h3 {
+  display: flex;
+  align-items: center;
+  gap: .48rem;
+  color: inherit;
+  letter-spacing: .04em;
+}
+.family-table--duel .online-duel-board-label h3::after {
+  content: "";
+  flex: 1;
+  min-width: 0;
+  height: 8px;
+  background: var(--axo-tile) center/8px 8px;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+  pointer-events: none;
+}
+.family-table--duel .online-duel-board .online-duel-board-label small { color: #ffe0a1; }
+.family-table--duel .online-duel-board .family-cells button {
+  border-color: #603b37;
+  box-shadow: 0 1px 0 #ebbb75, 0 2px 2px #041a29b0;
+}
+.family-table--duel .online-duel-board .family-cells button > .printed-card {
+  background-image: linear-gradient(145deg, #fff8, transparent 40%, #c5742712);
+  box-shadow: inset 0 0 0 1px #fff9, inset 0 -2px 3px #71341a25;
+  grid-template-rows: 15% minmax(0, 1fr) 25%;
+}
+.family-table--duel .online-duel-board .printed-name {
+  background: #fffaf1bc;
+  color: #32172b;
+  box-shadow: inset 0 1px #77411e26;
+  font-size: clamp(8px, 12.8cqw, 15px);
+  text-wrap: balance;
+  line-height: 1.04;
+}
+.family-table--duel .online-duel-board .printed-number {
+  display: grid;
+  place-items: center;
+  min-width: 2em;
+  padding: 0 .27em;
+  font-size: clamp(8px, 13cqw, 15px);
+  border-radius: 0 0 .5em 0;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -2px #240f2830, 1px 1px #fff8;
+}
+.family-table--duel .online-duel-board .printed-picture img {
+  filter: drop-shadow(0 1px 1px #5a293129);
+}
+.family-table--duel .online-duel-board .family-cells button[data-called="true"][aria-pressed="false"] > .printed-card {
+  box-shadow: inset 0 0 0 2px #e89816;
+}
+.family-table--duel .online-duel-board .family-cells button[data-current="true"][aria-pressed="false"] > .printed-card {
+  box-shadow: inset 0 0 0 2px #ffcd3d, inset 0 0 14px #ffcc5699;
+}
+.family-table--duel .online-duel-board .family-cells button[aria-pressed="true"] > .printed-card {
+  background-color: #ccf0db;
+  box-shadow: inset 0 0 0 2px #1c806b;
+}
+.family-table--duel .online-duel-board .family-cells button[aria-pressed="true"] .printed-picture { opacity: .53; }
+.family-table--duel .online-duel-board .family-cells button[aria-pressed="true"] .printed-name { color: #084738; }
+.family-table--duel .online-duel-board .family-cells button > .board-marker {
+  width: clamp(24px, 68%, 82px);
+  filter: drop-shadow(0 1px 0 #fff4c7) drop-shadow(0 3px 2px #45223ba6);
+}
+.family-table--duel .online-duel-board .family-cells button:focus-visible {
+  outline: 3px solid #ffbc22;
+  outline-offset: -3px;
+  z-index: 2;
+}
+@media (min-width: 960px) {
+  .family-table--duel .online-duel-board .online-duel-board-label h3 { font-size: .86rem; }
+  .family-table--duel .online-duel-board .online-duel-board-label h3::after { height: 10px; background-size: 10px 10px; }
+  .family-table--duel .online-duel-board .family-cells button { border-radius: .55rem; }
+  .family-table--duel .online-duel[data-spectating="false"] .online-duel-stage {
+    background: radial-gradient(circle at 15% 20%, #fffdf0, #fff8e9 74%);
+    border-color: #c28a64;
+    box-shadow: inset 0 0 0 3px #fff5db, inset 0 0 0 4px #e7bc81, 0 3px #a36950, 0 9px 18px #783c5114;
+  }
+  .family-table--duel .online-duel-current > .printed-card {
+    box-shadow: inset 0 0 0 1px #77411e42, 0 1px 3px #481b3230;
+  }
+  .family-table--duel .online-duel-call small {
+    text-transform: uppercase;
+    letter-spacing: .1em;
+  }
+  .family-table--duel .online-duel[data-spectating="false"] .online-duel-heading {
+    border-bottom: 2px solid #efb450;
+    background: linear-gradient(120deg, #32142b, #682747);
+    height: 3.75rem;
+  }
+  .family-table--duel .online-duel-controls .online-duel-claim {
+    box-shadow: inset 0 2px #fff3, 0 4px #661c45, 0 9px 18px #73305129;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .family-table--duel .online-duel-board .family-cells button:enabled:hover {
+    outline: 2px solid #ffca5c;
+    outline-offset: -2px;
+    z-index: 1;
+  }
+}
+
+/* Launch QA: keep the native marker in a reserved column even when form styles set input width:100%. */
+.journey .onboarding-entry form .axo-opt {
+  grid-column:1/-1; min-width:0; padding:12px; border:1px solid #be9ca2; border-radius:14px;
+  background:#fff5eb; text-align:left;
+}
+.journey .onboarding-entry form .axo-opt > p {
+  margin:8px 0 0; font-size:.875rem; line-height:1.42; color:inherit;
+}
+.journey .onboarding-entry form .axo-opt > label,
+.journey .onboarding-entry form label.check,
+.journey details.axo-insights label:has(>input[type=checkbox]),
+.journey .journey-dialog :is(label.check:not(.loadout-choice),label.campaign-ranking-opt),
+.family-table .family-panel label:has(>input[type=checkbox]) {
+  display:flex; flex-flow:row nowrap; align-items:center; min-height:44px;
+  gap:10px; cursor:pointer; line-height:1.4; overflow-wrap:anywhere;
+}
+.journey .onboarding-entry form .axo-opt > label {margin:0; font-size:.95rem}
+.journey .onboarding-entry form label.check {align-items:baseline}
+.journey .onboarding-entry form label.check input {align-self:flex-start}
+.journey :is(.onboarding-welcome,.journey-dialog,.campaign-login,.axo-insights) label > input:is([type=checkbox],[type=radio]),
+.family-table .family-panel label > input[type=checkbox] {
+  position:static!important; display:block!important; box-sizing:border-box!important;
+  width:22px!important; height:22px!important; min-width:22px!important; min-height:22px!important;
+  max-width:22px!important; max-height:22px!important; padding:0!important; margin:0!important;
+  flex:0 0 22px!important; appearance:auto; accent-color:#9b1556;
+}
+.journey .journey-dialog[data-panel="level-setup"] .advanced-loadout .loadout-choice {
+  grid-template-columns:22px minmax(0,1fr); cursor:pointer;
+}
+.journey .journey-dialog[data-panel="level-setup"] .advanced-loadout .loadout-choice:has(> svg) {
+  grid-template-columns:22px 28px minmax(0,1fr);
+}
+.journey .journey-dialog .advanced-loadout :is(fieldset,select,.pace-picker),
+.journey .journey-dialog .advanced-loadout .loadout-choice > :is(span,strong) {min-width:0; overflow-wrap:anywhere}
+.journey.map-mode:has(.onboarding-entry) {overflow:auto; height:auto; min-height:100dvh}
+.journey.map-mode #journey-content:has(>.onboarding-entry) {height:auto; overflow:visible}
+.journey .journey-dialog :is(input,button,select,summary) {scroll-margin-block:12px}
+@media(max-width:1259px) {
+  .journey:not(.map-mode) :is(.journey-section,.family-table--embedded:not(.family-table--duel)) :is(a,input,button,summary,select) {scroll-margin-block-end:calc(108px + env(safe-area-inset-bottom))}
+  .journey:not(.map-mode) > .journey-nav {bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media(min-width:960px) {
+  .journey .level-setup__content > .advanced-loadout {
+    grid-column:1/-1; display:grid; align-content:start; align-items:start;
+    grid-template-columns:minmax(0,1fr) minmax(0,1.32fr); gap:10px 20px;
+  }
+  .journey .advanced-loadout > * {grid-column:1; min-width:0; margin-block:0}
+  .journey .level-setup__content .advanced-loadout > fieldset:has(input[name=level-aid]) {grid-column:2;grid-row:1/span 8}
+  .journey .advanced-loadout > button {width:100%}
+}
+/* Short portrait: fit the secondary controls along with the revealed card. */
+@media(max-height:670px) {
+  .journey .journey-dialog[data-panel="pack"] {padding:10px 12px;max-height:96dvh}
+  .journey .journey-dialog[data-panel="pack"] > header {min-height:46px;padding-block:2px;margin-bottom:6px}
+  .journey .booster-reveal .lunar-table .pack-stage-card {width:min(65%,clamp(124px,22dvh,146px));margin:28px auto 12px}
+  .journey .booster-reveal .pack-featured {gap:5px}
+  .journey .booster-reveal .pack-controls button {margin:0}
+  .journey .booster-reveal .pack-controls {gap:6px}
+  .journey .booster-reveal .lunar-table button.pack-seal {width:min(53%,24dvh)}
+}
+@media(min-width:540px) and (max-height:525px) {
+  .journey .journey-dialog[data-panel="pack"] .booster-reveal:has(.pack-featured,.pack-seal) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px 16px; align-items:center;align-content:center;
+  }
+  .journey .booster-reveal .pack-featured {display:contents}
+  .journey .booster-reveal .lunar-table {grid-area:1/1/3/2}
+  .journey .booster-reveal .lunar-table button.pack-seal {width:min(52%,32dvh);margin:20px auto 36px}
+  .journey .booster-reveal :is(.pack-featured figcaption,.pack-selected-title) {align-self:end}
+  .journey .booster-reveal :is(.pack-controls,button.primary) {align-self:start}
+  .journey .booster-reveal .pack-controls button {font-size:.88rem}
+  .journey.map-mode .journey-dialog[open][data-panel="level-setup"]:has(.level-setup__content) {
+    max-height:96dvh!important; height:96dvh; inset:auto 0 0; padding-bottom:6px;
+  }
+  .journey .journey-dialog[open][data-panel="level-setup"] > header {min-height:48px;padding-block:3px}
+  .journey .journey-dialog[open][data-panel="level-setup"] .level-setup__content {max-height:none!important;flex:1 1 auto}
+  .journey .journey-dialog[open][data-panel="level-setup"] .level-setup__actions {padding-block:2px}
+}
+/* Landscape: put the table beside the call rather than below the fold. */
+@media(min-width:540px) and (max-height:540px) and (min-aspect-ratio:4/3) {
+  .journey .journey-match.match-table {
+    display:grid; grid-template-columns:minmax(0,1fr) min(43vw,76dvh);
+    grid-auto-rows:max-content; align-content:safe center; justify-content:center;
+    gap:4px 10px; padding: max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
+  }
+  .journey .journey-match.match-table > * {grid-column:1}
+  .journey .journey-match.match-table > .match-table-space {
+    grid-column:2; position:absolute; inset:4px 0; min-height:0; width:auto;
+  }
+  .journey .journey-match.match-table .match-table-space .match-board-carousel:not(.with-preview) {width:min(100%,calc(71cqh - 18px),39rem)}
+  .journey .journey-match.match-table .journey-match-header {padding:2px 6px}
+  .journey .journey-match.match-table .journey-stage {padding:4px;gap:6px;grid-template-columns:52px minmax(0,1fr) 70px}
+  .journey .journey-match.match-table .match-action-row {min-height:44px}
+  .journey .victory-celebration.victory-scene[open] {
+    display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;grid-auto-rows:max-content;
+    justify-items:center; align-content:safe center; justify-content:center; gap:6px 16px; padding:12px; overflow:auto;
+  }
+  .journey .victory-scene[open] > * {grid-column:2}
+  .journey .victory-scene[open] > :is(.eyebrow,h1,h2,.victory-stage,.victory-stars,.public-round-note){grid-column:1}
+  .journey .victory-scene[open] > .victory-stage {grid-row:span 3}
+  .journey .victory-scene[open] > .victory-confetti {grid-column:1/-1}
+}
+
+.journey .launch-og {display:inline-grid;place-items:center;align-self:center;vertical-align:middle;flex:0 0 auto;min-width:29px;min-height:23px;padding:1px 5px;margin-inline-end:4px;border-radius:8px 8px 12px 12px;color:#54253c;background:linear-gradient(#fff3aa,#f5bb51);border:1px solid #78481b;box-shadow:inset 0 0 0 2px #fff6c0;font:900 12px/1.3 system-ui;letter-spacing:.04em}
+.journey .og-info{grid-column:1/-1;padding:12px;border:1px solid #d49250;border-radius:16px;background:#fff4ce;color:#482433;text-align:left}
+.journey .og-info p{margin:4px 0 8px;color:inherit;font-size:.92rem;line-height:1.38}
+.journey .og-info button{width:100%}
+.journey .campaign-login .external-entry{padding:12px;grid-column:-2/-1;background:#fff3cd;color:#432033;border:1px solid #e5bb6f;border-radius:16px;overflow-wrap:anywhere;min-width:0}
+.journey .external-entry p,.journey .external-entry span{font-size:.9rem;line-height:1.35;margin:5px 0;color:inherit}
+.journey .external-entry button{min-height:44px;width:100%}
+.journey .campaign-login:has(.external-entry) .beta-loteria-art{display:none}
+@media(min-width:720px){.journey .campaign-login:has(.external-entry){display:flex;flex-direction:column;max-width:520px;align-items:stretch}}
+@media(max-width:460px){.journey-header button:has(.launch-og) .profile-short-label{display:none!important}}
+.journey .journey-header button .launch-og,.journey .profile-progress .launch-og{color:#4b1b34!important;text-shadow:none!important;font:900 12px/1.3 system-ui!important;opacity:1!important;filter:none!important}
+
+/* Give the floating navigation its own space in scrollable views. */
+@media(max-width:1259px) {
+ .journey:not(.map-mode):has(> .journey-nav):has(#journey-content > :is(.family-table--lobby,.journey-section)):not(:has(.journey-match,.family-table--duel)) {
+    min-height:0; height:calc(100dvh - 100px - env(safe-area-inset-bottom)); display:flex; flex-direction:column; overflow:hidden;
+    padding-bottom:0;
+ }
+ .journey:not(.map-mode):has(> .journey-nav):not(:has(.journey-match,.family-table--duel)) > #journey-content:has(> :is(.family-table--lobby,.journey-section)) {
+    min-height:0; overflow:auto; flex:1; padding-bottom:12px; scroll-padding-block:12px 16px;
+ }
+ .journey:not(.map-mode):has(> .journey-nav) :is(.journey-section,.family-table--lobby) :is(a,input,button,summary,select) {scroll-margin-block-end:8px}
+}
+@media(max-height:670px) and (max-width:539px) {
+ .journey .booster-reveal .pack-recap.lunar-recap{padding:8px 5%;gap:10px}
+ .journey .booster-reveal:has(.booster-summary){gap:6px}
+ .journey .booster-reveal .booster-summary .pack-summary-card .printed-card{max-width:70px}
+}
+
+@media(max-width:1259px) {
+ .journey:not(.map-mode):has(> .journey-nav):has(#journey-content > :is(.family-table--lobby,.journey-section)):not(:has(.journey-match,.family-table--duel)) > .journey-header {
+   width:100%; flex:none; margin-block:0; min-height:56px; padding-block:6px;
+ }
+}
+@media(max-height:340px) {
+ .journey:not(.map-mode):has(> .journey-nav):has(#journey-content > :is(.family-table--lobby,.journey-section)):not(:has(.journey-match,.family-table--duel)) {min-height:220px}
+}

@@ -1,0 +1,37 @@
+:root { color-scheme: light; color: #123e38; background: #fff8e8; font: 1rem/1.65 system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main, footer { width: min(100% - 2rem, 52rem); margin-inline: auto; }
+header, footer { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; padding-block: 1.25rem; }
+header { border-bottom: 1px solid #d8cdb2; }
+footer { border-top: 1px solid #d8cdb2; }
+main { padding-block: clamp(2rem, 6vw, 4rem); }
+a { color: #155747; text-underline-offset: .2em; }
+.brand { font-weight: 850; color: #8b184c; font-size: 1.4rem; }
+h1, h2 { line-height: 1.13; text-wrap: balance; }
+h1 { font-size: clamp(2.35rem, 6vw, 4rem); margin: .25rem 0 1rem; }
+h2 { font-size: clamp(1.4rem, 4vw, 2rem); }
+p, li, dd { max-width: 62ch; }
+section { margin-block: 2.5rem; scroll-margin-top: 1rem; }
+.section-name { color: #8b184c; font-weight: 750; margin: 0; }
+.intro, .example { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 1.5rem; }
+.intro img { width: clamp(6rem, 20vw, 11rem); height: auto; border-radius: .75rem; }
+.example, .preferences { padding: clamp(1rem, 4vw, 1.75rem); border-radius: 1rem; background: #e6f1df; }
+.tabla { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; width: 9rem; }
+.tabla span { display: grid; place-items: center; aspect-ratio: 1; border: 1px solid #669085; border-radius: .25rem; background: #fff8e8; }
+.tabla span:nth-child(5n + 1)::after { content: ''; width: 58%; aspect-ratio: 1; border-radius: 50%; background: #8b184c; }
+li { margin-block: .65rem; }
+dt { font-weight: 750; }
+dd { margin: .2rem 0 1rem; }
+.choices { display: flex; gap: .65rem 1rem; flex-wrap: wrap; align-items: center; }
+.play, button { border: 1px solid #155747; border-radius: .65rem; padding: .55rem .85rem; font: inherit; }
+.play { background: #155747; color: white; }
+button { background: white; color: #123e38; cursor: pointer; }
+button:disabled { opacity: .65; cursor: default; }
+:focus-visible { outline: 3px solid #8b184c; outline-offset: 3px; }
+aside { margin-top: 2rem; }
+aside p { color: #354c45; font-size: .9rem; }
+.adsbygoogle { display: block; }
+@media (max-width: 35rem) {
+  .intro, .example { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+}

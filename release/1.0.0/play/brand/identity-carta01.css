@@ -1,0 +1,65 @@
+/* Axolotto · carta 01. Tonos semánticos del juego se definen por separado. */
+:root {
+  --axo-pink: #df005d;
+  --axo-pink-ink: #c30051;
+  --axo-ink: #191419;
+  --axo-paper: #fff8f5;
+  --axo-blush: #ffe1ec;
+  --axo-line: #ebabc8;
+  --axo-peach: #f3b181;
+}
+.af { --ink: var(--axo-ink); --cream: var(--axo-paper); --rose: var(--axo-pink-ink); --gold: #ffaacd; }
+.af .af-brand, .gg header a, .journey .journey-header > a {
+  font-family: Inter, Arial, sans-serif;
+  font-weight: 900;
+  letter-spacing: -.05em;
+}
+.af .af-brand::before, .gg header a::before, .journey .journey-header > a::before {
+  content: "";
+  flex: 0 0 1.32em;
+  width: 1.32em;
+  height: 1.58em;
+  display: inline-block;
+  background: url('/brand/carta-01.svg') center / contain no-repeat;
+  clip-path: none;
+}
+.gg header a, .journey .journey-header > a {
+  display: inline-flex;
+  align-items: center;
+  gap: .34em;
+}
+.af .af-hero { background: var(--axo-ink); }
+.af .af-hero::after { background-image: radial-gradient(ellipse at 50% 100%, var(--axo-paper) 67%, transparent 70%); }
+.af .af-scenery { background-image: linear-gradient(90deg,#191419 0%,#191419b8 23%,transparent 56%),linear-gradient(0deg,#19141945,transparent 46%),url('/campaign-v3/region-manantial.webp'); }
+.af .af-intro .af-btn { background: var(--axo-pink); color: #fff; box-shadow: 0 5px #7b0034; }
+.af .af-share:hover, .af .af-hand button:enabled:hover { background: var(--axo-blush); }
+.af .af-hand button { border-color: var(--axo-ink); box-shadow: 0 5px var(--axo-ink); }
+.af .af-voice { border-color: var(--axo-line); }
+.af .af-voice:hover { background: var(--axo-blush); }
+.af .af-round { color: var(--axo-ink); }
+.af .af-trip { background-color: var(--axo-blush); }
+.gg { background-image: linear-gradient(#19141989,#191419ee),url('/campaign-v3/region-manantial.webp'); color: var(--axo-paper); }
+.gg .gg-intro { background: var(--axo-paper); color: var(--axo-ink); }
+.gg .gg-intro button, .gg .gg-controls button { background: var(--axo-pink); color: #fff; box-shadow: 0 3px #9b0042; }
+.gg .gg-intro .gg-light, .gg .gg-controls .gg-light { background: var(--axo-paper); color: var(--axo-ink); border-color: var(--axo-ink); }
+.gg .gg-call { background: var(--axo-paper); color: var(--axo-ink); }
+.gg .gg-score b { color: #ffafcf; }
+.gg .gg-intro small { color: var(--axo-pink-ink); }
+.journey { --paper: var(--axo-paper); --ink: var(--axo-ink); --muted: #604b57; --line: var(--axo-line); }
+.journey .journey-header { background: var(--axo-ink); color: var(--axo-paper); }
+.journey .journey-header > a, .journey .journey-header > a span { color: #fff; }
+.journey .journey-header > a small { display: none; }
+.journey :is(.journey-access, .campaign-login) { border-color: var(--axo-line); }
+.journey.journey-access { background: linear-gradient(130deg,var(--axo-paper),var(--axo-blush)); }
+.journey .campaign-login { background-color: var(--axo-paper); color: var(--axo-ink); }
+.journey .campaign-login > p:first-child,
+.journey .campaign-login a { color: var(--axo-pink-ink); }
+.journey .campaign-login form button, .journey .map-continue, .journey .match-claim,
+.journey .companion-actions > .primary {
+  background: var(--axo-pink-ink);
+  color: #fff;
+  border-color: #94003c;
+}
+@media (max-width: 760px) {
+  .af .af-scenery { background-image: linear-gradient(0deg,#191419,transparent 38%),url('/campaign-v3/region-manantial.webp'); }
+}
