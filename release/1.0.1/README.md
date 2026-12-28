@@ -1,6 +1,6 @@
-# Axolotto v1.0.0
+# Axolotto v1.0.1
 
-Primera versión de lanzamiento del 28 de diciembre de 2026. Las partidas son gratuitas. La etiqueta `v1.0.0` fija la referencia inicial para las versiones siguientes.
+Actualización del 28 de diciembre de 2026. La pantalla de acceso muestra la tabla del invitado y el tutorial presenta las 16 cartas antes de la práctica. El botón HTML de [Google](https://developers.google.com/identity/branding-guidelines#render_html_button_element) mantiene el flujo OAuth existente. Las partidas son gratuitas. La etiqueta `v1.0.0` fija la referencia inicial para las versiones siguientes.
 
 ## Comprobar esta versión
 
@@ -21,7 +21,7 @@ La última prueba requiere FastAPI. La primera contrasta las huellas de los arch
 - `play/` contiene el cliente de invitado, la campaña, Online, las cartas, la música y los recursos visuales de la versión activa.
 - `source/landing/` contiene las fuentes de la portada. `source/game/` conserva el cliente previo verificado y las modificaciones de lanzamiento que se compilan sobre él. Las anclas de código y huellas están fijadas para detectar cambios de base.
 - `source/api/` conserva los dos módulos de rutas modificados, el reconocimiento OG, el validador de nombres y la atribución por fuente. Los dos módulos de rutas pertenecen a app/api/v1/endpoints y los servicios de Python a app/services. Son componentes del despliegue privado y requieren sus dependencias del servidor.
-- `preview.png` es una captura de la partida móvil con el cliente publicado.
+- `preview.png` y `tutorial.png` muestran la pantalla de acceso y la primera tabla con datos de prueba en móvil.
 
 ## Próximas versiones
 

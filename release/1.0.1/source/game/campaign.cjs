@@ -49,7 +49,8 @@ replace('children:(l.starter?.guest_board?', 'children:og?.badge==="OG"&&og.seal
 js=require('./shop.cjs')(js);
 replace('I.startsWith("auto_mark")?" Puedes ganar hasta dos estrellas.":""','I.startsWith("auto_mark")&&!/dos estrellas|2 estrellas/i.test(Ll[I]?.description||"")?" Máximo dos estrellas.":""')
 js+=require('./names.cjs')()
-const css=[source(style,'c52479754b2ca4788ec2c982040e5d460912793569a4e9e669fd5924a792778e'),...['fix.css','launch.css','extra.css'].map(n=>fs.existsSync(path.join(__dirname,n))?read(__dirname,n):'')].join('\n');
+js=require('./brand.cjs')(js)
+const css=[source(style,'c52479754b2ca4788ec2c982040e5d460912793569a4e9e669fd5924a792778e'),...['fix.css','launch.css','extra.css','brand.css','google.css'].map(n=>fs.existsSync(path.join(__dirname,n))?read(__dirname,n):'')].join('\n');
 let next=html,files=[];
 for(const [previous,data,type] of [[old,js,'js'],[style,css,'css']]){
  const file='journey-'+sha(data).slice(0,12)+'.'+type;
